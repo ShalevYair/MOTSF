@@ -224,6 +224,11 @@ FIELDS = [
     ("user","email","דואל","Email",True,None,None,None,None),
     ("user","role","תפקיד","Picklist",True,"מייצג,מנהל תחום יבוא,כלכלן,תחום מוסכים,מנהל אגף א שירותי תחזוקה",None,None,None),
     ("user","status","סטטוס","Picklist",True,"פעיל,לא פעיל","פעיל",None,None),
+
+    # request — שדות מחושבים (מעודכנים על ידי Flows)
+    ("request","products_count","מספר תוצרים","Number",False,None,None,None,None),
+    ("request","documents_count","מספר מסמכים","Number",False,None,None,None,None),
+    ("request","request_status_date","תאריך עדכון סטטוס אחרון","DateTime",False,None,None,None,None),
 ]
 
 
