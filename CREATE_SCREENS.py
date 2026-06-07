@@ -39,18 +39,20 @@ def already_exists(err_str):
 # ---------------------------------------------------------------------------
 
 REQUEST_COLUMNS = [
-    "Name", "Status__c", "RequestTypeCd__c", "CompanyName__c",
-    "ApplicantFirstName__c", "ApplicantLastName__c",
-    "ApplicantEmail__c", "ApplicantPhoneNumber__c",
-    "ImporterTypeCd__c", "ImporterEntityCd__c",
-    "PermitId__c", "CreatedDate", "LastModifiedDate",
+    "REQUEST__C.NAME", "REQUEST__C.STATUS__C", "REQUEST__C.REQUEST_TYPE_CD__C",
+    "REQUEST__C.COMPANY_NAME__C", "REQUEST__C.APPLICANT_FIRST_NAME__C",
+    "REQUEST__C.APPLICANT_LAST_NAME__C", "REQUEST__C.APPLICANT_EMAIL__C",
+    "REQUEST__C.APPLICANT_PHONE_NUMBER__C", "REQUEST__C.IMPORTER_TYPE_CD__C",
+    "REQUEST__C.IMPORTER_ENTITY_CD__C", "REQUEST__C.PERMIT_ID__C",
+    "REQUEST__C.CREATEDDATE", "REQUEST__C.LASTMODIFIEDDATE",
 ]
 
 PERMIT_COLUMNS = [
-    "Name", "Status__c", "CompanyName__c",
-    "ApplicantFirstName__c", "ApplicantLastName__c",
-    "ApplicantEmail__c", "ImporterTypeCd__c",
-    "ImporterEntityCd__c", "CreateDate__c", "CreatedDate",
+    "PERMIT__C.NAME", "PERMIT__C.STATUS__C", "PERMIT__C.COMPANY_NAME__C",
+    "PERMIT__C.APPLICANT_FIRST_NAME__C", "PERMIT__C.APPLICANT_LAST_NAME__C",
+    "PERMIT__C.APPLICANT_EMAIL__C", "PERMIT__C.IMPORTER_TYPE_CD__C",
+    "PERMIT__C.IMPORTER_ENTITY_CD__C", "PERMIT__C.CREATE_DATE__C",
+    "PERMIT__C.CREATEDDATE",
 ]
 
 LIST_VIEWS = [
@@ -66,7 +68,7 @@ LIST_VIEWS = [
         "filterScope": "Everything",
         "columns": REQUEST_COLUMNS,
         "filters": [
-            {"field": "Status__c", "operation": "equals",
+            {"field": "REQUEST__C.STATUS__C", "operation": "equals",
              "value": "ממתינה לאישור מנהל,ממתינה להפקת רישיון"},
         ],
     },
@@ -82,7 +84,7 @@ LIST_VIEWS = [
         "filterScope": "Everything",
         "columns": PERMIT_COLUMNS,
         "filters": [
-            {"field": "Status__c", "operation": "equals", "value": "פעיל"},
+            {"field": "PERMIT__C.STATUS__C", "operation": "equals", "value": "פעיל"},
         ],
     },
 ]
@@ -194,7 +196,7 @@ def create_reports(mdapi):
             report = mdapi.Report(
                 fullName=r["fullName"],
                 name=r["name"],
-                reportType=mdapi.ReportType(baseObject=r["baseObject"]),
+                reportType=r["baseObject"],
                 format=mdapi.ReportFormat(r["format"]),
                 columns=columns,
                 groupingsDown=groupings if groupings else None,
