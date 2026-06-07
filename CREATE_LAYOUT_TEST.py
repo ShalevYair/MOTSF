@@ -45,6 +45,10 @@ def run(instance_url, access_token):
                     layoutColumns=[
                         mdapi.LayoutColumn(layoutItems=[
                             mdapi.LayoutItem(
+                                field="Name",
+                                behavior=mdapi.UiBehavior("Required"),
+                            ),
+                            mdapi.LayoutItem(
                                 field="RequestTypeCd__c",
                                 behavior=mdapi.UiBehavior("Required"),
                             ),
