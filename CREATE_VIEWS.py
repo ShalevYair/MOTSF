@@ -98,15 +98,198 @@ FIELD_MAP = {
     "company_identification_number":"CompanyIdentificationNumber__c",
 }
 
+# ---------------------------------------------------------------------------
+# טפסים
+# כל סעיף: {"title", "columns": 1|2, "fields": [{"field", "span"}]}
+# span = רוחב ב-grid של 12 עמודות
+# ---------------------------------------------------------------------------
+
+FORMS = [
+    {
+        "id": "request_submission_form",
+        "entity": "Request__c",
+        "title": "הגשת בקשה",
+        "default": True,
+        "sections": [
+            {
+                "title": "סוג בקשה",
+                "columns": 1,
+                "fields": [
+                    {"field": "request_cd", "span": 12},
+                ],
+            },
+            {
+                "title": "נתוני מבקש",
+                "columns": 2,
+                "fields": [
+                    {"field": "applicant_first_name",          "span": 6},
+                    {"field": "applicant_last_name",           "span": 6},
+                    {"field": "applicant_identification_number","span": 6},
+                    {"field": "applicant_email",               "span": 6},
+                    {"field": "applicant_phone_number",        "span": 6},
+                    {"field": "importer_entity_cd",            "span": 6},
+                    {"field": "importer_type_cd",              "span": 6},
+                    {"field": "company_name",                  "span": 12},
+                    {"field": "company_identification_number", "span": 6},
+                ],
+            },
+            {
+                "title": "הגדרת תוצר וסיווגים (רישיון חדש - יבואן ישיר)",
+                "columns": 2,
+                "fields": [
+                    {"field": "product_cd",         "span": 6},
+                    {"field": "manufacturer_name",  "span": 6},
+                    {"field": "classification_cd",  "span": 12},
+                ],
+            },
+            {
+                "title": "הוספת תוצר וסיווגים (הוספת תוצר/ים - יבואן ישיר)",
+                "columns": 2,
+                "fields": [
+                    {"field": "product_cd",         "span": 6},
+                    {"field": "manufacturer_name",  "span": 6},
+                    {"field": "classification_cd",  "span": 12},
+                ],
+            },
+            {
+                "title": "עדכון סיווגים לתוצר קיים (יבואן ישיר)",
+                "columns": 2,
+                "fields": [
+                    {"field": "product_cd",         "span": 6},
+                    {"field": "manufacturer_name",  "span": 6},
+                    {"field": "classification_cd",  "span": 12},
+                ],
+            },
+            {
+                "title": "הגדרת סוכנים, תוצרים וסיווגים (רישיון חדש - יבואן עקיף)",
+                "columns": 2,
+                "fields": [
+                    {"field": "first_agent_name",   "span": 6},
+                    {"field": "second_agent_name",  "span": 6},
+                    {"field": "product_cd",         "span": 6},
+                    {"field": "manufacturer_name",  "span": 6},
+                    {"field": "classification_cd",  "span": 12},
+                ],
+            },
+            {
+                "title": "הוספת סוכנים, תוצרים וסיווגים (הוספת תוצר/ים - יבואן עקיף)",
+                "columns": 2,
+                "fields": [
+                    {"field": "first_agent_name",   "span": 6},
+                    {"field": "second_agent_name",  "span": 6},
+                    {"field": "product_cd",         "span": 6},
+                    {"field": "manufacturer_name",  "span": 6},
+                    {"field": "classification_cd",  "span": 12},
+                ],
+            },
+            {
+                "title": "עדכון סיווגים לתוצר קיים (יבואן עקיף)",
+                "columns": 2,
+                "fields": [
+                    {"field": "first_agent_name",   "span": 6},
+                    {"field": "second_agent_name",  "span": 6},
+                    {"field": "product_cd",         "span": 6},
+                    {"field": "manufacturer_name",  "span": 6},
+                    {"field": "classification_cd",  "span": 12},
+                ],
+            },
+            {
+                "title": "מסמכים",
+                "columns": 1,
+                "fields": [
+                    {"field": "document_cd",        "span": 6},
+                    {"field": "document_file_name", "span": 6},
+                ],
+            },
+            {
+                "title": "סקירה והגשה",
+                "columns": 1,
+                "fields": [
+                    {"field": "company_name",       "span": 12},
+                    {"field": "importer_entity_cd", "span": 6},
+                    {"field": "importer_type_cd",   "span": 6},
+                    {"field": "request_cd",         "span": 6},
+                    {"field": "applicant_first_name","span": 6},
+                    {"field": "applicant_last_name", "span": 6},
+                ],
+            },
+        ],
+    },
+    {
+        "id": "request_review_form",
+        "entity": "Request__c",
+        "title": "בחינת בקשה",
+        "default": True,
+        "sections": [
+            {
+                "title": "נתוני בקשה",
+                "columns": 2,
+                "fields": [
+                    {"field": "applicant_first_name",           "span": 6},
+                    {"field": "applicant_last_name",            "span": 6},
+                    {"field": "applicant_identification_number","span": 6},
+                    {"field": "applicant_email",                "span": 6},
+                    {"field": "applicant_phone_number",         "span": 6},
+                    {"field": "company_name",                   "span": 12},
+                    {"field": "company_identification_number",  "span": 6},
+                    {"field": "importer_entity_cd",             "span": 6},
+                    {"field": "importer_type_cd",               "span": 6},
+                    {"field": "request_cd",                     "span": 6},
+                ],
+            },
+            {
+                "title": "תוצרים",
+                "columns": 1,
+                "fields": [
+                    {"field": "product_cd",        "span": 6},
+                    {"field": "manufacturer_name", "span": 6},
+                    {"field": "classification_cd", "span": 12},
+                    {"field": "first_agent_name",  "span": 6},
+                    {"field": "second_agent_name", "span": 6},
+                    {"field": "restriction",       "span": 12},
+                ],
+            },
+            {
+                "title": "מסמכים",
+                "columns": 1,
+                "fields": [
+                    {"field": "document_cd",             "span": 6},
+                    {"field": "document_file_name",      "span": 6},
+                    {"field": "document_status_date",    "span": 6},
+                    {"field": "document_status_cd",      "span": 6},
+                    {"field": "document_status_comment", "span": 12},
+                ],
+            },
+            {
+                "title": "החלטה",
+                "columns": 1,
+                "fields": [
+                    {"field": "internal_remark", "span": 12},
+                ],
+            },
+            {
+                "title": "הפקת רישיון",
+                "columns": 1,
+                "fields": [],
+            },
+        ],
+    },
+]
+
+# ---------------------------------------------------------------------------
+# כתיבה ל-JSON
+# ---------------------------------------------------------------------------
+
 output = {
     "views": VIEWS,
+    "forms": FORMS,
     "field_map": FIELD_MAP,
 }
 
 out_path = Path(__file__).parent / "views_config.json"
 out_path.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
 print(f"✅ נוצר: {out_path}")
-print(f"   {len(VIEWS)} תצוגות הוגדרו")
+print(f"   {len(VIEWS)} תצוגות, {len(FORMS)} טפסים")
 
 # הצג TODO fields
 todos = {k: v for k, v in FIELD_MAP.items() if "TODO" in v}
