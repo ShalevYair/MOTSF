@@ -79,10 +79,6 @@ def make_item(mdapi, field_logical, required=False):
 
 
 def make_section(mdapi, label, fields_left, fields_right=None):
-    """
-    fields_left  — רשימת שדות לעמודה שמאל
-    fields_right — רשימת שדות לעמודה ימין (None = עמודה אחת)
-    """
     style = "TwoColumnsTopToBottom" if fields_right is not None else "OneColumn"
     cols = [mdapi.LayoutColumn(layoutItems=[make_item(mdapi, f) for f in fields_left])]
     if fields_right is not None:
@@ -99,18 +95,23 @@ def make_section(mdapi, label, fields_left, fields_right=None):
 # ---------------------------------------------------------------------------
 
 def build_submission_layout(mdapi):
-    """request_submission_form — הגשת בקשה"""
+    """request_submission_form — הגשת בקשה
+    הערה: כל שדה יכול להופיע פעם אחת בלבד ב-Layout.
+    הסעיפים השונים לפי סוג יבואן אוחדו לסעיף "תוצרים וסיווגים" אחד.
+    """
     return mdapi.Layout(
         fullName="Request__c-הגשת בקשה",
         layoutSections=[
-            # Name חייב להיות בכל Layout
-            make_section(mdapi, "שם בקשה",
-                ["name"],
-                []),
+            mdapi.LayoutSection(
+                label="שם בקשה",
+                style=mdapi.LayoutSectionStyle("OneColumn"),
+                layoutColumns=[mdapi.LayoutColumn(layoutItems=[
+                    mdapi.LayoutItem(field="Name", behavior=mdapi.UiBehavior("Required")),
+                ])],
+            ),
 
             make_section(mdapi, "סוג בקשה",
-                ["request_cd"],
-                []),
+                ["request_cd"], []),
 
             make_section(mdapi, "נתוני מבקש",
                 ["applicant_first_name", "applicant_identification_number",
@@ -118,37 +119,16 @@ def build_submission_layout(mdapi):
                 ["applicant_last_name", "applicant_email",
                  "importer_type_cd", "company_identification_number"]),
 
-            make_section(mdapi, "הגדרת תוצר וסיווגים (רישיון חדש - יבואן ישיר)",
-                ["product_cd", "classification_cd"],
-                ["manufacturer_name"]),
-
-            make_section(mdapi, "הוספת תוצר וסיווגים (הוספת תוצר/ים - יבואן ישיר)",
-                ["product_cd", "classification_cd"],
-                ["manufacturer_name"]),
-
-            make_section(mdapi, "עדכון סיווגים לתוצר קיים (יבואן ישיר)",
-                ["product_cd", "classification_cd"],
-                ["manufacturer_name"]),
-
-            make_section(mdapi, "הגדרת סוכנים תוצרים וסיווגים (רישיון חדש - יבואן עקיף)",
-                ["first_agent_name", "product_cd", "classification_cd"],
-                ["second_agent_name", "manufacturer_name"]),
-
-            make_section(mdapi, "הוספת סוכנים תוצרים וסיווגים (הוספת תוצר - יבואן עקיף)",
-                ["first_agent_name", "product_cd", "classification_cd"],
-                ["second_agent_name", "manufacturer_name"]),
-
-            make_section(mdapi, "עדכון סיווגים לתוצר קיים (יבואן עקיף)",
-                ["first_agent_name", "product_cd", "classification_cd"],
-                ["second_agent_name", "manufacturer_name"]),
+            # כל שדות התוצרים פעם אחת — הסעיפים לפי סוג יבואן אוחדו
+            make_section(mdapi, "תוצרים וסיווגים",
+                ["product_cd", "classification_cd", "first_agent_name"],
+                ["manufacturer_name", "second_agent_name"]),
 
             make_section(mdapi, "מסמכים",
-                ["document_cd", "document_file_name"],
-                []),
+                ["document_cd", "document_file_name"], []),
 
-            make_section(mdapi, "סקירה והגשה",
-                ["company_name", "importer_type_cd", "applicant_first_name"],
-                ["importer_entity_cd", "request_cd", "applicant_last_name"]),
+            make_section(mdapi, "הערות",
+                ["general_remark", "internal_remark"], []),
         ],
     )
 
@@ -158,9 +138,13 @@ def build_review_layout(mdapi):
     return mdapi.Layout(
         fullName="Request__c-בחינת בקשה",
         layoutSections=[
-            make_section(mdapi, "שם בקשה",
-                ["name"],
-                []),
+            mdapi.LayoutSection(
+                label="שם בקשה",
+                style=mdapi.LayoutSectionStyle("OneColumn"),
+                layoutColumns=[mdapi.LayoutColumn(layoutItems=[
+                    mdapi.LayoutItem(field="Name", behavior=mdapi.UiBehavior("Required")),
+                ])],
+            ),
 
             make_section(mdapi, "נתוני בקשה",
                 ["applicant_first_name", "applicant_identification_number",
