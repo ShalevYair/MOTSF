@@ -230,6 +230,11 @@ FIELDS = [
 # פונקציות יצירה
 # ---------------------------------------------------------------------------
 
+ALREADY_EXISTS_MARKERS = ("already exists", "duplicate", "DUPLICATE_DEVELOPER_NAME", "DUPLICATE_VALUE")
+
+def already_exists(err_str):
+    return any(m.lower() in err_str.lower() for m in ALREADY_EXISTS_MARKERS)
+
 def make_picklist_values(mdapi, values_str, default_val):
     values = [v.strip() for v in values_str.split(",")]
     custom_values = []
@@ -273,7 +278,10 @@ def create_objects(mdapi):
             mdapi.CustomObject.create(obj)
             created.add(system)
         except Exception as e:
-            failures.append((api, str(e)))
+            if already_exists(str(e)):
+                created.add(system)  # קיים כבר — מתייחסים כהצלחה
+            else:
+                failures.append((api, str(e)))
     print(f"\n  ✅ עברו: {len(created)}  |  ❌ נכשלו: {len(failures)}")
     if failures:
         print("\n  כשלונות:")
@@ -345,7 +353,8 @@ def create_fields(mdapi, created_objects):
             mdapi.CustomField.create(mdapi.CustomField(**kwargs))
             success += 1
         except Exception as e:
-            failures.append((full_name, str(e)))
+            if not already_exists(str(e)):
+                failures.append((full_name, str(e)))
 
     print(f"\n  ✅ עברו: {success}  |  ❌ נכשלו: {len(failures)}")
     if failures:
