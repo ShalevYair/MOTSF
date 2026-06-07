@@ -94,21 +94,34 @@ def make_section(mdapi, label, fields_left, fields_right=None):
 # הגדרת Layouts
 # ---------------------------------------------------------------------------
 
+def required_name_section(mdapi):
+    return mdapi.LayoutSection(
+        label="שם בקשה",
+        style=mdapi.LayoutSectionStyle("OneColumn"),
+        layoutColumns=[mdapi.LayoutColumn(layoutItems=[
+            mdapi.LayoutItem(field="Name", behavior=mdapi.UiBehavior("Required")),
+        ])],
+    )
+
+
+# Related Lists — שמות הקשרים כפי שנוצרו ב-CREATE_ENTITY.py (rel_name(obj, field))
+RELATED_LISTS = [
+    mdapi.RelatedListItem(relatedList="RequestProduct_RequestId"),   # תוצרים בבקשה
+    mdapi.RelatedListItem(relatedList="Document_RequestId"),         # מסמכים
+    mdapi.RelatedListItem(relatedList="RequestLog_RequestId"),       # לוג סטטוס
+    mdapi.RelatedListItem(relatedList="RequestApproval_RequestId"),  # אישורים
+]
+
+
 def build_submission_layout(mdapi):
-    """request_submission_form — הגשת בקשה
-    הערה: כל שדה יכול להופיע פעם אחת בלבד ב-Layout.
-    הסעיפים השונים לפי סוג יבואן אוחדו לסעיף "תוצרים וסיווגים" אחד.
+    """הגשת בקשה — רק שדות של Request__c.
+    תוצרים/מסמכים מוצגים כ-Related Lists בתחתית.
     """
     return mdapi.Layout(
         fullName="Request__c-הגשת בקשה",
+        relatedLists=RELATED_LISTS,
         layoutSections=[
-            mdapi.LayoutSection(
-                label="שם בקשה",
-                style=mdapi.LayoutSectionStyle("OneColumn"),
-                layoutColumns=[mdapi.LayoutColumn(layoutItems=[
-                    mdapi.LayoutItem(field="Name", behavior=mdapi.UiBehavior("Required")),
-                ])],
-            ),
+            required_name_section(mdapi),
 
             make_section(mdapi, "סוג בקשה",
                 ["request_cd"], []),
@@ -119,32 +132,21 @@ def build_submission_layout(mdapi):
                 ["applicant_last_name", "applicant_email",
                  "importer_type_cd", "company_identification_number"]),
 
-            # כל שדות התוצרים פעם אחת — הסעיפים לפי סוג יבואן אוחדו
-            make_section(mdapi, "תוצרים וסיווגים",
-                ["product_cd", "classification_cd", "first_agent_name"],
-                ["manufacturer_name", "second_agent_name"]),
-
-            make_section(mdapi, "מסמכים",
-                ["document_cd", "document_file_name"], []),
-
             make_section(mdapi, "הערות",
-                ["general_remark", "internal_remark"], []),
+                ["general_remark"], []),
         ],
     )
 
 
 def build_review_layout(mdapi):
-    """request_review_form — בחינת בקשה"""
+    """בחינת בקשה — רק שדות של Request__c.
+    תוצרים/מסמכים מוצגים כ-Related Lists בתחתית.
+    """
     return mdapi.Layout(
         fullName="Request__c-בחינת בקשה",
+        relatedLists=RELATED_LISTS,
         layoutSections=[
-            mdapi.LayoutSection(
-                label="שם בקשה",
-                style=mdapi.LayoutSectionStyle("OneColumn"),
-                layoutColumns=[mdapi.LayoutColumn(layoutItems=[
-                    mdapi.LayoutItem(field="Name", behavior=mdapi.UiBehavior("Required")),
-                ])],
-            ),
+            required_name_section(mdapi),
 
             make_section(mdapi, "נתוני בקשה",
                 ["applicant_first_name", "applicant_identification_number",
@@ -154,22 +156,10 @@ def build_review_layout(mdapi):
                  "company_identification_number",
                  "importer_type_cd"]),
 
-            make_section(mdapi, "תוצרים",
-                ["product_cd", "classification_cd", "first_agent_name", "restriction"],
-                ["manufacturer_name", "second_agent_name"]),
-
-            make_section(mdapi, "מסמכים",
-                ["document_cd", "document_file_name",
-                 "document_status_cd", "document_status_comment"],
-                ["document_status_date"]),
-
+            # תוצרים/מסמכים → Related Lists בתחתית
             make_section(mdapi, "החלטה",
-                ["internal_remark"],
-                []),
-
-            make_section(mdapi, "הפקת רישיון",
-                ["permit_id"],
-                []),
+                ["status", "internal_remark"],
+                ["permit_id"]),
         ],
     )
 
