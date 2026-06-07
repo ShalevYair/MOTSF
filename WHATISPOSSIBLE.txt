@@ -1,0 +1,116 @@
+מה אפשר ליצור דרך API?
+📊 נתונים (REST API — כבר עובד אצלך)
+
+רשומות בכל אובייקט (Account, Contact, Case, וכו' — וכל Custom Object)
+קשרים בין רשומות
+
+🏗️ מטאדאטה (Metadata API / Tooling API)
+
+Custom Objects (ישויות חדשות)
+Custom Fields (שדות)
+Validation Rules
+Page Layouts
+Permission Sets
+Profiles
+Flows ✅ (כן, אפשר ליצור Flow דרך Metadata API)
+Apex Classes & Triggers
+Custom Labels
+Custom Metadata Types + רשומות שלהם
+Named Credentials — כן, גם סודות/חיבורים חיצוניים
+
+
+⚠️ הבחנה חשובה
+מהAPI לשימושיצירת רשומה ב-AccountREST APIיצירת Custom Object חדשMetadata APIיצירת FlowMetadata APIיצירת Named CredentialMetadata API
+
+🎯 לגבי ה-sandbox שלך ספציפית
+השאלה הקריטית: האם ל-Connected App של ה-JWT יש הרשאות Metadata API?
+זה לא אוטומטי — צריך לבדוק ב-Salesforce Setup → Connected Apps → OAuth Scopes.
+הסקופים הנדרשים:
+
+api — REST API (כבר עובד)
+full — כולל Metadata
+web — לפעמים נדרש
+
+
+רוצה לנסות יצירת משהו ספציפי? מה הכיוון שמעניין אותך — ישויות, פלוז, או משהו אחר?You said: אני לא מכיר ס sales force אז תסביר לי במשפט קצרצר כל דבר שאפשר ליצור או לעשותאני לא מכיר ס sales force אז תסביר לי במשפט קצרצר כל דבר שאפשר ליצור או לעשות9:11 PMClaude responded: Salesforce — מה אפשר לעשותSalesforce — מה אפשר לעשות
+📊 נתונים (Data)
+
+רשומות — שורה בטבלה (למשל: לקוח, תיק, בקשה)
+קשרים — חיבור בין שתי רשומות (לקוח ←→ תיק)
+
+🏗️ מבנה (Metadata)
+
+Custom Object — טבלה/ישות חדשה שאתה ממציא (כמו "בקשת רישיון")
+Custom Field — עמודה חדשה בטבלה קיימת (כמו "מספר תעודת זהות")
+Validation Rule — חוק שמונע שמירת נתון לא תקין ("ת.ז. חייבת 9 ספרות")
+
+⚡ אוטומציה
+
+Flow — תהליך אוטומטי ויזואלי ("כשנוצרת בקשה → שלח מייל → עדכן סטטוס")
+Apex Trigger — קוד שרץ אוטומטית כשקורה אירוע (Java-like)
+Apex Class — לוגיקה עסקית בקוד
+
+🔐 הרשאות
+
+Permission Set — חבילת הרשאות שנותנים למשתמש ("מנהל תיקים")
+Profile — תבנית הרשאות בסיסית למשתמש
+
+🔗 אינטגרציות
+
+Named Credential — חיבור מאובטח לשירות חיצוני (URL + סיסמה שמורה)
+Connected App — מאפשר למערכת חיצונית להתחבר ל-Salesforce (כמו ה-JWT שלך)
+
+📋 תצוגה
+
+Page Layout — סידור השדות על מסך הרשומה
+Custom Label — טקסט/תרגום גלובלי לכל הorg
+
+
+בקיצור: Salesforce = מסד נתונים + אוטומציות + ממשק משתמש + הרשאות — הכל ניהן דרך API.You said: תסביר לי על האוטומציות על ההרשאות ועל התצוגותתסביר לי על האוטומציות על ההרשאות ועל התצוגות9:13 PMClaude responded: אוטומציותאוטומציות
+Flow — הכלי המרכזי. בונים תהליך ויזואלי מצעדים:
+
+"כשנוצרה בקשה → בדוק תנאי → שלח מייל → עדכן שדה"
+יש 4 סוגים: מופעל מרשומה, מתזמן (Scheduled), ממשתמש (Screen Flow), מ-API
+
+Apex Trigger — קוד שרץ על אירועי DB (before insert, after update וכו'). כשFlow לא מספיק.
+Apex Class — ספריית קוד. ה-Trigger קורא לה.
+Scheduled Job — Flow או Apex שרץ בזמן קבוע (כמו Cron).
+Platform Event — מסר שמישהו שולח, ומישהו אחר מאזין לו (event-driven).
+
+הרשאות
+Profile — כל משתמש חייב Profile אחד. קובע גישה בסיסית לאובייקטים ולפיצ'רים.
+Permission Set — תוספת הרשאות מעל ה-Profile. אפשר לתת כמה למשתמש אחד.
+Role — מגדיר היררכיה (מנהל רואה את הנתונים של הכפופים לו).
+Sharing Rule — פותח גישה לרשומות ספציפיות מעבר להיררכיה.
+Field-Level Security (FLS) — לכל שדה אפשר להגדיר: נראה/לא נראה/עריכה לכל Profile.
+
+תצוגות
+Page Layout — סידור השדות על מסך הרשומה (איזה שדה למעלה, מה חובה).
+Lightning App Builder — בונה עמוד ויזואלי מ-Components (ללא קוד).
+List View — תצוגת רשימה עם פילטרים ("כל הבקשות הפתוחות שלי").
+Report — שאילתה + טבלת תוצאות (כמו Excel Pivot).
+Dashboard — גרפים מעל Reports.
+LWC (Lightning Web Component) — קומפוננט UI בקוד (HTML+JS) לתצוגות מורכבות.
+
+מה מעניין אותך לממש ב-sandbox?You said: מה ההבדל בין lwc lightningמה ההבדל בין lwc lightning9:16 PMClaude responded: LWC (Lightning Web Component) ו-Lightning הם לא אותו דבר:LWC (Lightning Web Component) ו-Lightning הם לא אותו דבר:
+
+Lightning = שם המסגרת הכללית של Salesforce UI
+
+Lightning Experience = ממשק המשתמש החדש (vs. ה-Classic הישן)
+Lightning App Builder = כלי ויזואלי לבניית עמודים
+Aura Components = דור קודם של קומפוננטים (מיושן)
+
+LWC = הטכנולוגיה לכתיבת קומפוננטים מותאמים אישית
+
+HTML + JavaScript + CSS רגיל
+הדור החדש (החליף את Aura)
+משתמשים בו כשצריך לוגיקה/תצוגה שאי אפשר לבנות ב-App Builder
+
+
+באנלוגיה: Lightning = React framework, LWC = כתיבת React Component בפועל.You said: אני לא בטוח שהבנתי יעל wc הוא הכי משוכלל?אני לא בטוח שהבנתי יעל wc הוא הכי משוכלל?9:16 PMClaude responded: לא בהכרח "משוכלל" — אלא הכי גמיש.לא בהכרח "משוכלל" — אלא הכי גמיש.
+
+סדר הכלים מהפשוט למורכב:
+כלימי משתמשמתיPage LayoutAdminסידור שדות פשוטApp BuilderAdminגרור-שחרר קומפוננטיםFlowAdmin/מפתחלוגיקה ואוטומציהLWCמפתחUI מותאם לחלוטין
+
+LWC הוא לא "יותר טוב" — הוא פשוט נדרש רק כשהכלים הפשוטים לא מספיקים.
+90% מהדברים אפשר לעשות בלי LWC בכלל.You said: כרגע אני עובד מהטרמינל מהסי אליי והמחשב האישי שלי על ורסל אפשר לעבוד?
