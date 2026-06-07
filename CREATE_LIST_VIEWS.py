@@ -1,10 +1,32 @@
 """
 יצירת List Views ב-Salesforce דרך Metadata API.
 
-פורמט עמודות נכון לפי Metadata API:
-- ללא prefix אובייקט — Salesforce מסיק את האובייקט מה-fullName
-- שדות רגילים: NAME, CREATED_DATE, LAST_MODIFIED_DATE
-- Custom fields: STATUS__C, COMPANY_NAME__C (ללא prefix)
+=== מה גילינו עד כה ===
+
+ניסיון 1 — עם prefix אובייקט: "REQUEST__C.NAME"
+  ❌ נכשל — Could not resolve list view column: REQUEST__C.NAME
+
+ניסיון 2 — ללא prefix: "NAME", "STATUS__C"
+  ✅ NAME עובד
+  ❌ STATUS__C נכשל — Could not resolve list view column: STATUS__C
+
+מסקנה:
+- שדות רגילים (Name, CreatedDate וכו') — עובד ללא prefix: "NAME", "CREATED_DATE"
+- Custom fields — השם "STATUS__C" לא מזוהה. Salesforce משתמש בשם עמודה פנימי
+  שאינו זהה לאחד מהשניים שניסינו.
+
+=== מה לעשות בהמשך ===
+
+לשלוף ListView קיים מ-Salesforce כדי לראות את השם הפנימי של עמודות custom fields.
+אפשר דרך Tooling API:
+  GET /services/data/vXX.0/tooling/sobjects/ListView/{id}
+או דרך SOQL על ListView object:
+  SELECT Id, Name, SobjectType, IsSoqlCompatible FROM ListView WHERE SobjectType = 'Request__c'
+ואז לקרוא את ה-ListViewChartData או לעשות readMetadata על ListView קיים.
+
+הדרך הכי ישירה: ליצור List View אחד ידנית ב-Salesforce UI, ואז לעשות:
+  mdapi.ListView.read("Request__c.AllRequests")
+ולראות בדיוק איך Salesforce מייצג את העמודות.
 """
 
 import jwt, time, requests, sys
