@@ -104,13 +104,13 @@ def required_name_section(mdapi):
     )
 
 
-# Related Lists — שמות הקשרים כפי שנוצרו ב-CREATE_ENTITY.py (rel_name(obj, field))
-RELATED_LISTS = [
-    mdapi.RelatedListItem(relatedList="RequestProduct_RequestId"),   # תוצרים בבקשה
-    mdapi.RelatedListItem(relatedList="Document_RequestId"),         # מסמכים
-    mdapi.RelatedListItem(relatedList="RequestLog_RequestId"),       # לוג סטטוס
-    mdapi.RelatedListItem(relatedList="RequestApproval_RequestId"),  # אישורים
-]
+def make_related_lists(mdapi):
+    return [
+        mdapi.RelatedListItem(relatedList="RequestProduct_RequestId"),   # תוצרים בבקשה
+        mdapi.RelatedListItem(relatedList="Document_RequestId"),         # מסמכים
+        mdapi.RelatedListItem(relatedList="RequestLog_RequestId"),       # לוג סטטוס
+        mdapi.RelatedListItem(relatedList="RequestApproval_RequestId"),  # אישורים
+    ]
 
 
 def build_submission_layout(mdapi):
@@ -119,7 +119,7 @@ def build_submission_layout(mdapi):
     """
     return mdapi.Layout(
         fullName="Request__c-הגשת בקשה",
-        relatedLists=RELATED_LISTS,
+        relatedLists=make_related_lists(mdapi),
         layoutSections=[
             required_name_section(mdapi),
 
@@ -144,7 +144,7 @@ def build_review_layout(mdapi):
     """
     return mdapi.Layout(
         fullName="Request__c-בחינת בקשה",
-        relatedLists=RELATED_LISTS,
+        relatedLists=make_related_lists(mdapi),
         layoutSections=[
             required_name_section(mdapi),
 
