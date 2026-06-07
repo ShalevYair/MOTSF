@@ -39,18 +39,18 @@ def already_exists(err_str):
 # ---------------------------------------------------------------------------
 
 REQUEST_COLUMNS = [
-    "NAME", "STATUS__C", "REQUEST_TYPE_CD__C", "COMPANY_NAME__C",
-    "APPLICANT_FIRST_NAME__C", "APPLICANT_LAST_NAME__C",
-    "APPLICANT_EMAIL__C", "APPLICANT_PHONE_NUMBER__C",
-    "IMPORTER_TYPE_CD__C", "IMPORTER_ENTITY_CD__C",
-    "PERMIT_ID__C", "CREATEDDATE", "LASTMODIFIEDDATE",
+    "Name", "Status__c", "RequestTypeCd__c", "CompanyName__c",
+    "ApplicantFirstName__c", "ApplicantLastName__c",
+    "ApplicantEmail__c", "ApplicantPhoneNumber__c",
+    "ImporterTypeCd__c", "ImporterEntityCd__c",
+    "PermitId__c", "CreatedDate", "LastModifiedDate",
 ]
 
 PERMIT_COLUMNS = [
-    "NAME", "STATUS__C", "COMPANY_NAME__C",
-    "APPLICANT_FIRST_NAME__C", "APPLICANT_LAST_NAME__C",
-    "APPLICANT_EMAIL__C", "IMPORTER_TYPE_CD__C",
-    "IMPORTER_ENTITY_CD__C", "CREATE_DATE__C", "CREATEDDATE",
+    "Name", "Status__c", "CompanyName__c",
+    "ApplicantFirstName__c", "ApplicantLastName__c",
+    "ApplicantEmail__c", "ImporterTypeCd__c",
+    "ImporterEntityCd__c", "CreateDate__c", "CreatedDate",
 ]
 
 LIST_VIEWS = [
@@ -66,7 +66,7 @@ LIST_VIEWS = [
         "filterScope": "Everything",
         "columns": REQUEST_COLUMNS,
         "filters": [
-            {"field": "STATUS__C", "operation": "equals",
+            {"field": "Status__c", "operation": "equals",
              "value": "ממתינה לאישור מנהל,ממתינה להפקת רישיון"},
         ],
     },
@@ -82,7 +82,7 @@ LIST_VIEWS = [
         "filterScope": "Everything",
         "columns": PERMIT_COLUMNS,
         "filters": [
-            {"field": "STATUS__C", "operation": "equals", "value": "פעיל"},
+            {"field": "Status__c", "operation": "equals", "value": "פעיל"},
         ],
     },
 ]
@@ -133,34 +133,34 @@ REPORTS = [
     {
         "fullName": "MOTSF_Requests_By_Status",
         "name": "בקשות לפי סטטוס",
-        "reportType": "Request__c",
+        "baseObject": "Request__c",
         "format": "Summary",
-        "groupingsDown": [{"field": "STATUS__C", "sortOrder": "Asc"}],
-        "columns": ["NAME", "STATUS__C", "REQUEST_TYPE_CD__C", "COMPANY_NAME__C", "CREATEDDATE"],
+        "groupingsDown": [{"field": "Status__c", "sortOrder": "Asc"}],
+        "columns": ["Name", "Status__c", "RequestTypeCd__c", "CompanyName__c", "CreatedDate"],
     },
     {
         "fullName": "MOTSF_Pending_My_Action",
         "name": "בקשות ממתינות לטיפול שלי",
-        "reportType": "Request__c",
+        "baseObject": "Request__c",
         "format": "Tabular",
         "filters": [
-            {"column": "STATUS__C", "operator": "equals",
+            {"column": "Status__c", "operator": "equals",
              "value": "ממתינה לאישור מנהל,ממתינה להפקת רישיון"},
         ],
-        "columns": ["NAME", "STATUS__C", "COMPANY_NAME__C",
-                    "APPLICANT_FIRST_NAME__C", "APPLICANT_LAST_NAME__C", "CREATEDDATE"],
+        "columns": ["Name", "Status__c", "CompanyName__c",
+                    "ApplicantFirstName__c", "ApplicantLastName__c", "CreatedDate"],
     },
     {
         "fullName": "MOTSF_Products_Near_Expiration",
         "name": "תוצרים קרובים לפקיעת תוקף",
-        "reportType": "PermitProduct__c",
+        "baseObject": "PermitProduct__c",
         "format": "Tabular",
         "filters": [
-            {"column": "EXPIRATION_DATE__C", "operator": "lessThan", "value": "NEXT_N_DAYS:30"},
-            {"column": "STATUS__C", "operator": "equals", "value": "פעיל"},
+            {"column": "ExpirationDate__c", "operator": "lessThan", "value": "NEXT_N_DAYS:30"},
+            {"column": "Status__c", "operator": "equals", "value": "פעיל"},
         ],
-        "columns": ["NAME", "PERMIT_ID__C", "PRODUCT_CD__C",
-                    "MANUFACTURER_NAME__C", "EXPIRATION_DATE__C", "STATUS__C"],
+        "columns": ["Name", "PermitId__c", "ProductCd__c",
+                    "ManufacturerName__c", "ExpirationDate__c", "Status__c"],
     },
 ]
 
@@ -183,9 +183,9 @@ def create_reports(mdapi):
                     dateGranularity=mdapi.UserDateGranularity("None"),
                 ))
 
-            filters = []
+            criteria = []
             for f in r.get("filters", []):
-                filters.append(mdapi.ReportFilter(
+                criteria.append(mdapi.ReportFilterItem(
                     column=f["column"],
                     operator=mdapi.FilterOperation(f["operator"]),
                     value=f["value"],
@@ -194,14 +194,11 @@ def create_reports(mdapi):
             report = mdapi.Report(
                 fullName=r["fullName"],
                 name=r["name"],
-                reportType=mdapi.ReportType(r["reportType"]),
+                reportType=mdapi.ReportType(baseObject=r["baseObject"]),
                 format=mdapi.ReportFormat(r["format"]),
                 columns=columns,
                 groupingsDown=groupings if groupings else None,
-                filter=mdapi.ReportFilter(
-                    booleanFilter=None,
-                    criteriaItems=filters,
-                ) if filters else None,
+                filter=mdapi.ReportFilter(criteriaItems=criteria) if criteria else None,
                 showDetails=True,
             )
             mdapi.Report.create(report)
