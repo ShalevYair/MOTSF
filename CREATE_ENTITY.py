@@ -43,10 +43,11 @@ def to_field_api(obj_system, field_system):
     return f"{to_api(obj_system)}.{field_part}"
 
 def rel_name(obj_system, field_system):
-    """relationship name must be unique per parent — prefix with child object name"""
+    """relationship name must be unique per parent and max 40 chars"""
     obj_part = "".join(p.capitalize() for p in obj_system.split("_"))
     field_part = "".join(p.capitalize() for p in field_system.split("_"))
-    return f"{obj_part}_{field_part}"
+    name = f"{obj_part}_{field_part}"
+    return name[:40]
 
 
 # ---------------------------------------------------------------------------
@@ -314,6 +315,7 @@ def create_fields(mdapi, created_objects):
                     kwargs["type"] = mdapi.FieldType("LongTextArea")
                     kwargs["length"] = 32768
                     kwargs["visibleLines"] = 5
+                    kwargs.pop("required")  # LongTextArea אינו תומך ב-required
                 else:
                     kwargs["type"] = mdapi.FieldType("Text")
                     kwargs["length"] = length
@@ -322,6 +324,7 @@ def create_fields(mdapi, created_objects):
                 kwargs["type"] = mdapi.FieldType("LongTextArea")
                 kwargs["length"] = 32768
                 kwargs["visibleLines"] = 5
+                kwargs.pop("required")  # LongTextArea אינו תומך ב-required
 
             elif ftype == "Number":
                 kwargs["type"] = mdapi.FieldType("Number")
