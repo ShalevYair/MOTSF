@@ -1,3 +1,23 @@
+# ⚠️ שגיאות ידועות — לא נפתרו, כיוון זה ננטש:
+#
+# List Views:
+#   - ניסינו עמודות בפורמטים: "Name", "STATUS__C", "REQUEST__C.NAME" — כולם נכשלו עם
+#     FIELD_INTEGRITY_EXCEPTION: Could not resolve list view column
+#   - הפורמט הנכון לא ברור מהתיעוד ומהניסויים
+#
+# Reports:
+#   - שגיאת "Incomplete folder path" — Reports ב-Salesforce חייבים להיות בתוך folder
+#     ולא ניתן ליצור folder ציבורי דרך Metadata API בקלות
+#   - reportType כ-string גרם לשגיאת "deployed", כ-ReportType object גרם לשגיאת "baseObject"
+#
+# Dashboard:
+#   - נוצר בהצלחה (ריצה ראשונה) אך ללא Reports תקינים הוא חסר תוכן
+#
+# Lightning App:
+#   - נוצר בהצלחה
+#
+# ➡️  יש לבנות את המסכים ידנית דרך ממשק Salesforce, או לחקור גישה אחרת (LWC / Tooling API)
+
 import jwt, time, requests, sys
 from pathlib import Path
 from simple_salesforce import Salesforce
