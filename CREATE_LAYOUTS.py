@@ -1,3 +1,18 @@
+# ⚠️ כיוון זה ננטש — שגיאות ידועות שלא נפתרו:
+#
+# 1. שדות מישויות קשורות (ProductCd__c, DocumentCd__c וכו') לא ניתן לשים
+#    בתוך Page Layout של Request__c — Layout תומך רק בשדות של הישות הראשית.
+#
+# 2. Related Lists — ניסינו להוסיף Related Lists עם שמות הקשרים שנוצרו
+#    (RequestProduct_RequestId, Document_RequestId וכו'), אבל Salesforce
+#    לא מזהה אותם בפורמט זה:
+#    FIELD_INTEGRITY_EXCEPTION: Cannot find related list: RequestProduct_RequestId
+#    שם הקשר הנכון ל-RelatedListItem אינו ידוע ולא הצלחנו לאתר אותו.
+#
+# ➡️  יש לבחור כיוון אחר:
+#    א) בניית LWC מותאם שמציג את הנתונים מכמה ישויות על מסך אחד
+#    ב) שימוש בממשק Salesforce ידנית להגדרת Page Layouts
+
 import jwt, time, requests, sys
 from pathlib import Path
 from simple_salesforce import Salesforce
