@@ -247,6 +247,7 @@ def create_objects(mdapi):
     print("\n" + "="*60)
     print("🏗️  שלב 1: יצירת ישויות")
     print("="*60)
+    created = set()
     for system, label, plural, name_label in OBJECTS:
         api = to_api(system)
         print(f"\n  יוצר {api} ({label}) ...")
@@ -261,24 +262,29 @@ def create_objects(mdapi):
                 ),
                 deploymentStatus=mdapi.DeploymentStatus("Deployed"),
                 sharingModel=mdapi.SharingModel("ReadWrite"),
-                allowReports=True,
-                allowActivities=True,
+                enableReports=True,
+                enableActivities=True,
                 enableBulkApi=True,
                 enableSharing=True,
                 enableStreamingApi=True,
             )
             mdapi.CustomObject.create(obj)
             print(f"  ✅ {api}")
+            created.add(system)
         except Exception as e:
             print(f"  ❌ {api}: {e}")
+    return created
 
 
-def create_fields(mdapi):
+def create_fields(mdapi, created_objects):
     print("\n" + "="*60)
     print("🔤  שלב 2: יצירת שדות")
     print("="*60)
 
     for (obj_sys, field_sys, label, ftype, required, picklist_vals, default, related_obj, max_len) in FIELDS:
+        if obj_sys not in created_objects:
+            print(f"\n  ⏭️  מדלג על {to_field_api(obj_sys, field_sys)} — הישות לא נוצרה")
+            continue
         full_name = to_field_api(obj_sys, field_sys)
         print(f"\n  יוצר {full_name} ...")
         try:
@@ -334,8 +340,8 @@ def create_fields(mdapi):
 def run(instance_url, access_token):
     sf = Salesforce(instance_url=instance_url, session_id=access_token)
     mdapi = sf.mdapi
-    create_objects(mdapi)
-    create_fields(mdapi)
+    created = create_objects(mdapi)
+    create_fields(mdapi, created)
     print("\n\n✅ סיום! כל הישויות והשדות עובדו.")
 
 
