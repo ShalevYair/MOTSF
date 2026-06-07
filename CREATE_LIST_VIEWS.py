@@ -1,10 +1,10 @@
 """
 יצירת List Views ב-Salesforce דרך Metadata API.
 
-תיקון מול CREATE_SCREENS.py:
-- CREATEDDATE        → CREATED_DATE
-- LASTMODIFIEDDATE   → LAST_MODIFIED_DATE
-- פורמט נכון: OBJECT_API_NAME.FIELD_COLUMN_NAME (uppercase, underscores)
+פורמט עמודות נכון לפי Metadata API:
+- ללא prefix אובייקט — Salesforce מסיק את האובייקט מה-fullName
+- שדות רגילים: NAME, CREATED_DATE, LAST_MODIFIED_DATE
+- Custom fields: STATUS__C, COMPANY_NAME__C (ללא prefix)
 """
 
 import jwt, time, requests, sys
@@ -37,36 +37,36 @@ print(f"➡️  Base URL: {cfg['base_url']}")
 
 # ---------------------------------------------------------------------------
 # הגדרת List Views
-# פורמט עמודות: OBJECT_API_NAME.FIELD_COLUMN_NAME
+# פורמט עמודות: ללא prefix אובייקט
 #   - שדות רגילים: NAME, CREATED_DATE, LAST_MODIFIED_DATE
-#   - Custom fields: STATUS__C, COMPANY_NAME__C וכו' (עם __C)
+#   - Custom fields: STATUS__C, COMPANY_NAME__C (ללא REQUEST__C. לפני)
 # ---------------------------------------------------------------------------
 
 REQUEST_COLUMNS = [
-    "REQUEST__C.NAME",
-    "REQUEST__C.STATUS__C",
-    "REQUEST__C.REQUEST_TYPE_CD__C",
-    "REQUEST__C.COMPANY_NAME__C",
-    "REQUEST__C.APPLICANT_FIRST_NAME__C",
-    "REQUEST__C.APPLICANT_LAST_NAME__C",
-    "REQUEST__C.APPLICANT_EMAIL__C",
-    "REQUEST__C.APPLICANT_PHONE_NUMBER__C",
-    "REQUEST__C.IMPORTER_TYPE_CD__C",
-    "REQUEST__C.CREATED_DATE",       # תוקן: CREATEDDATE → CREATED_DATE
-    "REQUEST__C.LAST_MODIFIED_DATE", # תוקן: LASTMODIFIEDDATE → LAST_MODIFIED_DATE
+    "NAME",
+    "STATUS__C",
+    "REQUEST_TYPE_CD__C",
+    "COMPANY_NAME__C",
+    "APPLICANT_FIRST_NAME__C",
+    "APPLICANT_LAST_NAME__C",
+    "APPLICANT_EMAIL__C",
+    "APPLICANT_PHONE_NUMBER__C",
+    "IMPORTER_TYPE_CD__C",
+    "CREATED_DATE",
+    "LAST_MODIFIED_DATE",
 ]
 
 PERMIT_COLUMNS = [
-    "PERMIT__C.NAME",
-    "PERMIT__C.STATUS__C",
-    "PERMIT__C.COMPANY_NAME__C",
-    "PERMIT__C.APPLICANT_FIRST_NAME__C",
-    "PERMIT__C.APPLICANT_LAST_NAME__C",
-    "PERMIT__C.APPLICANT_EMAIL__C",
-    "PERMIT__C.IMPORTER_TYPE_CD__C",
-    "PERMIT__C.IMPORTER_ENTITY_CD__C",
-    "PERMIT__C.CREATE_DATE__C",
-    "PERMIT__C.CREATED_DATE",        # תוקן: CREATEDDATE → CREATED_DATE
+    "NAME",
+    "STATUS__C",
+    "COMPANY_NAME__C",
+    "APPLICANT_FIRST_NAME__C",
+    "APPLICANT_LAST_NAME__C",
+    "APPLICANT_EMAIL__C",
+    "IMPORTER_TYPE_CD__C",
+    "IMPORTER_ENTITY_CD__C",
+    "CREATE_DATE__C",
+    "CREATED_DATE",
 ]
 
 LIST_VIEWS = [
@@ -83,7 +83,7 @@ LIST_VIEWS = [
         "columns": REQUEST_COLUMNS,
         "filters": [
             {
-                "field": "REQUEST__C.STATUS__C",
+                "field": "STATUS__C",
                 "operation": "equals",
                 "value": "ממתינה לאישור מנהל,ממתינה להפקת רישיון",
             },
@@ -102,7 +102,7 @@ LIST_VIEWS = [
         "columns": PERMIT_COLUMNS,
         "filters": [
             {
-                "field": "PERMIT__C.STATUS__C",
+                "field": "STATUS__C",
                 "operation": "equals",
                 "value": "פעיל",
             },
