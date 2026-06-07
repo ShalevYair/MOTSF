@@ -1,9 +1,11 @@
 # MOTSF — מערכת ניהול רישיונות יבואן על Salesforce
 
 ## על הפרויקט
-מערכת לניהול בקשות רישיון יבואן רכב, בנויה על גבי Salesforce Sandbox.
+מערכת, בנויה על גבי Salesforce Sandbox.
 כל הישויות, השדות והקונפיגורציה נוצרים דרך Salesforce Metadata API ו-REST API
 באמצעות Python + `simple_salesforce`.
+הקבצים יורדים על ידי המשתמש למחשב מקומי ושם הוא מריץ אותם. 
+המטרה זה ללמוד איך יוצרים ומעדכנים את SALESFORCE באמצעות API.
 
 ## אימות
 JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, Consumer Key).
