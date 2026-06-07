@@ -42,9 +42,11 @@ def to_field_api(obj_system, field_system):
     field_part = "".join(p.capitalize() for p in field_system.split("_")) + "__c"
     return f"{to_api(obj_system)}.{field_part}"
 
-def rel_name(field_system):
-    """relationship name = field without __c, CamelCase"""
-    return "".join(p.capitalize() for p in field_system.split("_"))
+def rel_name(obj_system, field_system):
+    """relationship name must be unique per parent — prefix with child object name"""
+    obj_part = "".join(p.capitalize() for p in obj_system.split("_"))
+    field_part = "".join(p.capitalize() for p in field_system.split("_"))
+    return f"{obj_part}_{field_part}"
 
 
 # ---------------------------------------------------------------------------
@@ -248,9 +250,9 @@ def create_objects(mdapi):
     print("🏗️  שלב 1: יצירת ישויות")
     print("="*60)
     created = set()
+    failures = []
     for system, label, plural, name_label in OBJECTS:
         api = to_api(system)
-        print(f"\n  יוצר {api} ({label}) ...")
         try:
             obj = mdapi.CustomObject(
                 fullName=api,
@@ -269,10 +271,14 @@ def create_objects(mdapi):
                 enableStreamingApi=True,
             )
             mdapi.CustomObject.create(obj)
-            print(f"  ✅ {api}")
             created.add(system)
         except Exception as e:
-            print(f"  ❌ {api}: {e}")
+            failures.append((api, str(e)))
+    print(f"\n  ✅ עברו: {len(created)}  |  ❌ נכשלו: {len(failures)}")
+    if failures:
+        print("\n  כשלונות:")
+        for name, err in failures:
+            print(f"    ❌ {name}: {err}")
     return created
 
 
@@ -280,13 +286,13 @@ def create_fields(mdapi, created_objects):
     print("\n" + "="*60)
     print("🔤  שלב 2: יצירת שדות")
     print("="*60)
+    success = 0
+    failures = []
 
     for (obj_sys, field_sys, label, ftype, required, picklist_vals, default, related_obj, max_len) in FIELDS:
         if obj_sys not in created_objects:
-            print(f"\n  ⏭️  מדלג על {to_field_api(obj_sys, field_sys)} — הישות לא נוצרה")
             continue
         full_name = to_field_api(obj_sys, field_sys)
-        print(f"\n  יוצר {full_name} ...")
         try:
             kwargs = dict(
                 fullName=full_name,
@@ -295,8 +301,14 @@ def create_fields(mdapi, created_objects):
             )
 
             if ftype == "Text":
-                kwargs["type"] = mdapi.FieldType("Text")
-                kwargs["length"] = max_len or 255
+                length = max_len or 255
+                if length > 255:
+                    kwargs["type"] = mdapi.FieldType("LongTextArea")
+                    kwargs["length"] = 32768
+                    kwargs["visibleLines"] = 5
+                else:
+                    kwargs["type"] = mdapi.FieldType("Text")
+                    kwargs["length"] = length
 
             elif ftype == "LongTextArea":
                 kwargs["type"] = mdapi.FieldType("LongTextArea")
@@ -327,14 +339,19 @@ def create_fields(mdapi, created_objects):
             elif ftype == "Lookup":
                 kwargs["type"] = mdapi.FieldType("Lookup")
                 kwargs["referenceTo"] = to_api(related_obj)
-                kwargs["relationshipName"] = rel_name(field_sys)
-                kwargs.pop("required")  # Lookup required is handled differently
+                kwargs["relationshipName"] = rel_name(obj_sys, field_sys)
+                kwargs.pop("required")
 
-            field = mdapi.CustomField(**kwargs)
-            mdapi.CustomField.create(field)
-            print(f"  ✅ {full_name}")
+            mdapi.CustomField.create(mdapi.CustomField(**kwargs))
+            success += 1
         except Exception as e:
-            print(f"  ❌ {full_name}: {e}")
+            failures.append((full_name, str(e)))
+
+    print(f"\n  ✅ עברו: {success}  |  ❌ נכשלו: {len(failures)}")
+    if failures:
+        print("\n  כשלונות:")
+        for name, err in failures:
+            print(f"    ❌ {name}: {err}")
 
 
 def run(instance_url, access_token):
