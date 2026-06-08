@@ -51,6 +51,22 @@ def upsert_record(sf_obj, name_field, name_value, data):
     return None  # placeholder — ראה שימוש למטה
 
 
+def get_fields(instance_url, access_token, obj_api):
+    """מחזיר סט שמות השדות הקיימים באובייקט."""
+    headers = {"Authorization": f"Bearer {access_token}"}
+    r = requests.get(
+        f"{instance_url}/services/data/v60.0/sobjects/{obj_api}/describe",
+        headers=headers, timeout=30,
+    )
+    r.raise_for_status()
+    return {f["name"] for f in r.json()["fields"]}
+
+
+def filter_data(data, allowed_fields):
+    """מסיר שדות שלא קיימים באובייקט."""
+    return {k: v for k, v in data.items() if k in allowed_fields}
+
+
 def query_id(sf, obj_api, name_field, name_value):
     """שולף Id של רשומה קיימת. מחזיר None אם לא קיימת."""
     result = sf.query_all(
@@ -60,12 +76,13 @@ def query_id(sf, obj_api, name_field, name_value):
     return records[0]["Id"] if records else None
 
 
-def create_or_skip(sf, obj_api, name_field, name_value, data):
+def create_or_skip(sf, obj_api, name_field, name_value, data, allowed_fields):
     """יוצר רשומה אם לא קיימת. מחזיר (Id, created)."""
     existing = query_id(sf, obj_api, name_field, name_value)
     if existing:
         return existing, False
-    result = getattr(sf, obj_api).create(data)
+    clean = filter_data(data, allowed_fields)
+    result = getattr(sf, obj_api).create(clean)
     return result["id"], True
 
 
@@ -82,6 +99,16 @@ def run(instance_url, access_token):
         else:
             print(f"  ⏭  קיים    {obj}: {name}")
             skipped_total += 1
+
+    # שליפת שדות קיימים לכל אובייקט
+    print("\n🔍  שולף שדות קיימים מ-Salesforce ...")
+    fields = {
+        obj: get_fields(instance_url, access_token, obj)
+        for obj in ("Importer__c", "Request__c", "RequestProduct__c", "Permit__c", "PermitProduct__c")
+    }
+    for obj, flds in fields.items():
+        custom = [f for f in flds if f.endswith("__c")]
+        print(f"   {obj}: {len(custom)} custom fields")
 
     # -------------------------------------------------------------------------
     # יבואנים
@@ -121,7 +148,7 @@ def run(instance_url, access_token):
     ]
 
     for imp in importers:
-        _id, created = create_or_skip(sf, "Importer__c", "Name", imp["Name"], imp)
+        _id, created = create_or_skip(sf, "Importer__c", "Name", imp["Name"], imp, fields["Importer__c"])
         log("Importer__c", imp["Name"], created)
 
     # -------------------------------------------------------------------------
@@ -206,7 +233,7 @@ def run(instance_url, access_token):
 
     request_ids = {}
     for req in requests_data:
-        _id, created = create_or_skip(sf, "Request__c", "Name", req["Name"], req)
+        _id, created = create_or_skip(sf, "Request__c", "Name", req["Name"], req, fields["Request__c"])
         request_ids[req["Name"]] = _id
         log("Request__c", req["Name"], created)
 
@@ -236,7 +263,7 @@ def run(instance_url, access_token):
             "ManufacturerName__c": manufacturer,
             "Status__c": status,
         }
-        _id, created = create_or_skip(sf, "RequestProduct__c", "Name", prod_name, data)
+        _id, created = create_or_skip(sf, "RequestProduct__c", "Name", prod_name, data, fields["RequestProduct__c"])
         log("RequestProduct__c", prod_name, created)
 
     # -------------------------------------------------------------------------
@@ -279,7 +306,7 @@ def run(instance_url, access_token):
 
     permit_ids = {}
     for permit in permits:
-        _id, created = create_or_skip(sf, "Permit__c", "Name", permit["Name"], permit)
+        _id, created = create_or_skip(sf, "Permit__c", "Name", permit["Name"], permit, fields["Permit__c"])
         permit_ids[permit["Name"]] = _id
         log("Permit__c", permit["Name"], created)
 
@@ -309,7 +336,7 @@ def run(instance_url, access_token):
             "ExpirationDate__c": expiry,
             "Status__c": "פעיל",
         }
-        _id, created = create_or_skip(sf, "PermitProduct__c", "Name", prod_name, data)
+        _id, created = create_or_skip(sf, "PermitProduct__c", "Name", prod_name, data, fields["PermitProduct__c"])
         log("PermitProduct__c", prod_name, created)
 
     # -------------------------------------------------------------------------
