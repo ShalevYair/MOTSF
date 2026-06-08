@@ -39,20 +39,6 @@ def create_app(mdapi):
         app = mdapi.CustomApplication(
             fullName="MOTSF_Import_Manager",
             label="מנהלת תחום יבוא",
-            description="מסך ראשי למנהלת תחום יבוא",
-            formFactors=["Large"],
-            isNavAutoTempTabsDisabled=False,
-            isNavPersonalizationDisabled=False,
-            navType=mdapi.NavType("Standard"),
-            uiType=mdapi.UiType("Lightning"),
-            appPreferences=mdapi.AppPreferences(
-                enableCustomizeMyTabs=True,
-                enableKeyboardShortcuts=True,
-                enableListViewHover=True,
-                enableListViewReskin=True,
-                enablePathAssistant=True,
-                progressIndicatorType=mdapi.ProgressIndicatorType("DefaultWizard"),
-            ),
             tabs=["standard-home", "Request__c", "Permit__c", "Importer__c"],
         )
         mdapi.CustomApplication.create(app)
