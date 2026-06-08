@@ -47,7 +47,7 @@ def create_tabs(mdapi):
             tab = mdapi.CustomTab(
                 fullName=full_name,
                 label=label,
-                sobjectName=obj,
+                customObject=True,
                 motif="Custom62: Handsaw",
             )
             mdapi.CustomTab.create(tab)
