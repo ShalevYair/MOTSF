@@ -36,13 +36,14 @@ private_key = KEY_FILE.read_text()
 print(f"➡️  Username: {cfg['username']}")
 
 # ישויות ראשיות שצריכות טאב (לא כולל לוגים וסיווגים שהם sub-objects)
+# motif — פורמט Salesforce: "Custom{N}: {Label}" עם ערכים תקינים
 TABS = [
-    ("Importer__c",    "יבואנים",          "custom85"),
-    ("Request__c",     "בקשות",            "custom14"),
-    ("Permit__c",      "רישיונות",         "custom13"),
-    ("Document__c",    "מסמכים",           "custom53"),
-    ("RequestAgent__c","סוכנים בבקשות",    "custom21"),
-    ("PermitAgent__c", "סוכנים ברישיונות", "custom22"),
+    ("Importer__c",    "יבואנים",          "Custom74: Custom74"),
+    ("Request__c",     "בקשות",            "Custom74: Custom74"),
+    ("Permit__c",      "רישיונות",         "Custom74: Custom74"),
+    ("Document__c",    "מסמכים",           "Custom74: Custom74"),
+    ("RequestAgent__c","סוכנים בבקשות",    "Custom74: Custom74"),
+    ("PermitAgent__c", "סוכנים ברישיונות", "Custom74: Custom74"),
 ]
 
 APP_FULL_NAME = "MOTSF_Import_Manager"
@@ -83,7 +84,7 @@ def run(instance_url, access_token):
                 fullName=tab_name,
                 label=label,
                 customObject=True,
-                motif=f"Custom: {motif}",
+                motif=motif,
             )
             mdapi.CustomTab.create(tab)
             print(f"  ✅ {obj} — '{label}'")
@@ -115,14 +116,6 @@ def run(instance_url, access_token):
             isNavPersonalizationDisabled=False,
             navType=mdapi.NavType("Standard"),
             uiType=mdapi.UiType("Lightning"),
-            appPreferences=mdapi.AppPreferences(
-                enableCustomizeMyTabs=True,
-                enableKeyboardShortcuts=True,
-                enableListViewHover=True,
-                enableListViewReskin=True,
-                enablePathAssistant=True,
-                progressIndicatorType=mdapi.ProgressIndicatorType("DefaultWizard"),
-            ),
             tabs=tab_refs,
         )
         mdapi.CustomApplication.update(app)
@@ -139,8 +132,12 @@ def run(instance_url, access_token):
     print("👤  עדכון נראות טאבים לפרופיל Admin")
     print("="*60)
 
+    if not created_tabs:
+        print("  ⚠️  אין טאבים שנוצרו — מדלג")
+        return
+
     admin_tabs = []
-    for obj, _, _ in TABS:
+    for obj in created_tabs:
         admin_tabs.append(mdapi.ProfileTabVisibility(
             tab=obj,
             visibility=mdapi.TabVisibility("DefaultOn"),
