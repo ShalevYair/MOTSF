@@ -129,7 +129,6 @@ def deploy(instance_url, access_token, zip_b64):
         <met:performRetrieve>false</met:performRetrieve>
         <met:purgeOnDelete>false</met:purgeOnDelete>
         <met:rollbackOnError>false</met:rollbackOnError>
-        <met:runTests/>
         <met:singlePackage>true</met:singlePackage>
         <met:testLevel>NoTestRun</met:testLevel>
       </met:DeployOptions>
