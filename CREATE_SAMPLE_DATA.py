@@ -53,7 +53,7 @@ def upsert_record(sf_obj, name_field, name_value, data):
 
 def query_id(sf, obj_api, name_field, name_value):
     """שולף Id של רשומה קיימת. מחזיר None אם לא קיימת."""
-    result = getattr(sf, obj_api).query_all(
+    result = sf.query_all(
         f"SELECT Id FROM {obj_api} WHERE {name_field} = '{name_value}'"
     )
     records = result.get("records", [])
