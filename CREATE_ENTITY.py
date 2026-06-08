@@ -328,6 +328,7 @@ def create_fields(mdapi, created_objects):
     print("=" * 60)
     success = 0
     failures = []
+    skipped = []
 
     for (obj_sys, field_sys, label, ftype, required, picklist_vals, default, related_obj, max_len) in FIELDS:
         if obj_sys not in created_objects:
@@ -374,18 +375,24 @@ def create_fields(mdapi, created_objects):
             elif ftype == "Lookup":
                 kwargs.update(type=mdapi.FieldType("Lookup"),
                                referenceTo=to_api(related_obj),
-                               relationshipName=rel_name(obj_sys, field_sys))
+                               relationshipName=rel_name(obj_sys, field_sys),
+                               deleteConstraint="SetNull")
                 kwargs.pop("required")
 
             mdapi.CustomField.create(mdapi.CustomField(**kwargs))
             success += 1
         except Exception as e:
-            if not already_exists(str(e)):
-                failures.append((full_name, str(e)))
+            err_str = str(e)
+            if already_exists(err_str):
+                skipped.append(full_name)
+            else:
+                failures.append((full_name, err_str))
 
-    print(f"\n  ✅ עברו: {success}  |  ❌ נכשלו: {len(failures)}")
+    print(f"\n  ✅ נוצרו: {success}  |  ⏭️ קיימים: {len(skipped)}  |  ❌ נכשלו: {len(failures)}")
+    if skipped:
+        print(f"\n  ⏭️ דולגו (קיימים): {', '.join(skipped)}")
     if failures:
-        print("\n  כשלונות:")
+        print("\n  ❌ כשלונות:")
         for name, err in failures:
             print(f"    ❌ {name}: {err}")
 
