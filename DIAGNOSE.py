@@ -117,8 +117,8 @@ def run(instance_url, access_token):
     print("\n" + "="*60)
     print("🖥️   UserAppInfo — אפליקציה פעילה למשתמש")
     print("="*60)
-    r = requests.get(f"{api}/query?q={quote(f\"SELECT AppDefinitionId, FormFactor FROM UserAppInfo WHERE UserId = '{user_id}'\")}",
-                     headers=headers, timeout=30)
+    q = f"SELECT AppDefinitionId, FormFactor FROM UserAppInfo WHERE UserId = '{user_id}'"
+    r = requests.get(f"{api}/query?q={quote(q)}", headers=headers, timeout=30)
     app_infos = r.json().get("records", [])
     if app_infos:
         for ai in app_infos:
