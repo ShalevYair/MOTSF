@@ -29,8 +29,14 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 מזריע נתוני דמו לסביבה: 3 יבואנים, 5 בקשות, 5 תוצרי בקשה, 2 רישיונות, 3 תוצרי רישיון.
 בטוח להרצה חוזרת. מדפיס קישורים ל-UI בסיום.
 
+### CREATE_APP.py ✅ עובד (חלקי)
+יוצר Custom Tabs (בקשות, רישיונות, יבואנים) ו-Lightning App "Import Manager".
+- האפליקציה נוצרת ב-Salesforce אך **לא מוקצית אוטומטית לפרופיל**
+- כדי לראות אותה ב-App Launcher: Setup → App Manager → Import Manager → Edit → User Profiles → הוסף System Administrator
+- Navigation Items (הטאבים) קיימים באפליקציה אך לא נראים בשורת הניווט — בעיה פתוחה
+
 ### CREATE_SCREENS.py ⚠️ חלקי
-- ✅ Dashboard ו-Lightning App נוצרו
+- ✅ Dashboard ו-Lightning App נוצרו (ישן — הוחלף ב-CREATE_APP.py)
 - ❌ Reports נכשלו (folder path + ReportType issues) — פתוח
 
 ### CREATE_VIEWS.py ✅ עובד (JSON בלבד)
@@ -52,6 +58,12 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 ### TEST_LIST_VIEW_FORMAT.py
 בדק אוטומטית את פורמט שמות עמודות ב-ListView — ראה `conclusions.md`.
 
+### FIND_APP.py
+שולף רשימת כל האפליקציות (AppDefinition + AppMenuItem) לאבחון.
+
+### ASSIGN_APP_TO_PROFILE.py
+ניסיון לשייך אפליקציה לפרופיל דרך API — נכשל, ראה `conclusions.md`.
+
 ## קבצי תוצאה
 - `views_config.json` — נוצר על ידי `CREATE_VIEWS.py`
 - `conclusions.md` — מסקנות ולקחים מהפיתוח
@@ -68,6 +80,7 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 - `RequestStatusDate__c` על `Request__c` — תאריך עדכון סטטוס אחרון (דרך Flow)
 
 ## כיוונים פתוחים
+- **טאבי ניווט באפליקציה** — בקשות/רישיונות/יבואנים לא מופיעים בשורת הניווט למרות שהוגדרו
 - **Flows** — יצירת 3 Flows לשדות הספירה ותאריך סטטוס
 - **Reports** — folder path + ReportType עדיין לא נפתר
 - **UI/טפסים** — Page Layouts לא מספיקים; ייתכן שיש צורך ב-LWC
