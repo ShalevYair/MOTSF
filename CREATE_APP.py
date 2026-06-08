@@ -67,9 +67,18 @@ def create_app(mdapi, tab_names):
     print("⚡  יצירת Lightning App")
     print("="*60)
     try:
+        # מחיקת גרסה קיימת אם יש (Classic שנוצרה בטעות)
+        try:
+            mdapi.CustomApplication.delete("MOTSF_Import_Manager")
+            print("  🗑️   מחק גרסה קיימת (Classic)")
+        except Exception:
+            pass
+
         app = mdapi.CustomApplication(
             fullName="MOTSF_Import_Manager",
             label="מנהלת תחום יבוא",
+            uiType=mdapi.UiType("Lightning"),
+            navType=mdapi.NavType("Standard"),
             tabs=["standard-home"] + tab_names,
         )
         mdapi.CustomApplication.create(app)
