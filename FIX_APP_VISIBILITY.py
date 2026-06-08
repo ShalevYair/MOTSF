@@ -75,14 +75,15 @@ def run(instance_url, access_token):
     for p in profiles:
         print(f"  • {p['Name']}")
 
-    # מציאת פרופיל Admin
+    # ב-Metadata API הפרופיל System Administrator נקרא תמיד "Admin"
     admin_profile = next((p for p in profiles if p["Name"] in ("Admin", "System Administrator")), None)
     if not admin_profile:
         print("  ⚠️  לא נמצא פרופיל Admin/System Administrator")
-        admin_profile_name = profiles[0]["Name"] if profiles else "Admin"
+        admin_profile_name = "Admin"
     else:
-        admin_profile_name = admin_profile["Name"]
-    print(f"\n  ✅ משתמשים בפרופיל: '{admin_profile_name}'")
+        # REST API מחזיר "System Administrator" אבל Metadata API מצפה ל-"Admin"
+        admin_profile_name = "Admin"
+    print(f"\n  ✅ משתמשים בפרופיל (Metadata API name): '{admin_profile_name}'")
 
     # -----------------------------------------------------------------------
     # 2. שיוך App לפרופיל דרך Metadata API
@@ -124,9 +125,44 @@ def run(instance_url, access_token):
 
         ps_records = soql(api, headers, f"SELECT Id FROM PermissionSet WHERE Name = '{PERMISSION_SET_NAME}'")
         if not ps_records:
-            print(f"  ⚠️  Permission Set '{PERMISSION_SET_NAME}' לא קיים — הרץ FIX_PERMISSIONS2.py קודם")
+            print(f"  ℹ️  Permission Set לא קיים — יוצר...")
+            r = requests.post(f"{api}/sobjects/PermissionSet",
+                headers=headers,
+                json={"Name": PERMISSION_SET_NAME, "Label": "MOTSF Full Access"},
+                timeout=30)
+            if r.status_code not in (200, 201):
+                print(f"  ❌ יצירה נכשלה: {r.text}")
+                ps_id = None
+            else:
+                ps_id = r.json()["id"]
+                print(f"  ✅ נוצר ({ps_id})")
         else:
             ps_id = ps_records[0]["Id"]
+            print(f"  ✅ קיים ({ps_id})")
+
+        if ps_id:
+            # הוספת הרשאות לאובייקטים
+            MOTSF_OBJECTS = [
+                "Importer__c", "Request__c", "RequestProduct__c", "RequestProductClassification__c",
+                "RequestAgent__c", "RequestApproval__c", "Document__c", "RequestLog__c",
+                "RequestProductLog__c", "DocumentStatusLog__c", "Permit__c", "PermitProduct__c",
+                "PermitAgent__c", "PermitProductClassification__c", "PermitStatusLog__c",
+                "PermitProductStatusLog__c", "User__c",
+            ]
+            existing_op = {r["SobjectType"] for r in soql(api, headers,
+                f"SELECT SobjectType FROM ObjectPermissions WHERE ParentId = '{ps_id}'")}
+            for obj in MOTSF_OBJECTS:
+                if obj in existing_op:
+                    continue
+                requests.post(f"{api}/sobjects/ObjectPermissions", headers=headers, json={
+                    "ParentId": ps_id, "SobjectType": obj,
+                    "PermissionsRead": True, "PermissionsCreate": True,
+                    "PermissionsEdit": True, "PermissionsDelete": True,
+                    "PermissionsViewAllRecords": True, "PermissionsModifyAllRecords": True,
+                }, timeout=30)
+            print(f"  ✅ הרשאות אובייקטים הוגדרו")
+
+            # שיוך למשתמש
             existing = soql(api, headers,
                 f"SELECT Id FROM PermissionSetAssignment WHERE PermissionSetId = '{ps_id}' AND AssigneeId = '{user_id}'")
             if existing:
