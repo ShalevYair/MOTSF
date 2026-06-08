@@ -1,32 +1,11 @@
 """
 יצירת List Views ב-Salesforce דרך Metadata API.
 
-=== מה גילינו עד כה ===
+=== פורמט עמודות נכון (נבדק דרך TEST_LIST_VIEW_FORMAT.py) ===
 
-ניסיון 1 — עם prefix אובייקט: "REQUEST__C.NAME"
-  ❌ נכשל — Could not resolve list view column: REQUEST__C.NAME
-
-ניסיון 2 — ללא prefix: "NAME", "STATUS__C"
-  ✅ NAME עובד
-  ❌ STATUS__C נכשל — Could not resolve list view column: STATUS__C
-
-מסקנה:
-- שדות רגילים (Name, CreatedDate וכו') — עובד ללא prefix: "NAME", "CREATED_DATE"
-- Custom fields — השם "STATUS__C" לא מזוהה. Salesforce משתמש בשם עמודה פנימי
-  שאינו זהה לאחד מהשניים שניסינו.
-
-=== מה לעשות בהמשך ===
-
-לשלוף ListView קיים מ-Salesforce כדי לראות את השם הפנימי של עמודות custom fields.
-אפשר דרך Tooling API:
-  GET /services/data/vXX.0/tooling/sobjects/ListView/{id}
-או דרך SOQL על ListView object:
-  SELECT Id, Name, SobjectType, IsSoqlCompatible FROM ListView WHERE SobjectType = 'Request__c'
-ואז לקרוא את ה-ListViewChartData או לעשות readMetadata על ListView קיים.
-
-הדרך הכי ישירה: ליצור List View אחד ידנית ב-Salesforce UI, ואז לעשות:
-  mdapi.ListView.read("Request__c.AllRequests")
-ולראות בדיוק איך Salesforce מייצג את העמודות.
+- שדות סטנדרטיים: uppercase ללא suffix  →  "NAME", "CREATED_DATE"
+- Custom fields:   mixed case עם __c     →  "Status__c", "CompanyName__c"
+- uppercase ("STATUS__C") — לא עובד
 """
 
 import jwt, time, requests, sys
@@ -66,28 +45,27 @@ print(f"➡️  Base URL: {cfg['base_url']}")
 
 REQUEST_COLUMNS = [
     "NAME",
-    "STATUS__C",
-    "REQUEST_TYPE_CD__C",
-    "COMPANY_NAME__C",
-    "APPLICANT_FIRST_NAME__C",
-    "APPLICANT_LAST_NAME__C",
-    "APPLICANT_EMAIL__C",
-    "APPLICANT_PHONE_NUMBER__C",
-    "IMPORTER_TYPE_CD__C",
+    "Status__c",
+    "RequestTypeCd__c",
+    "CompanyName__c",
+    "ApplicantFirstName__c",
+    "ApplicantLastName__c",
+    "ApplicantEmail__c",
+    "ApplicantPhoneNumber__c",
+    "ImporterTypeCd__c",
     "CREATED_DATE",
     "LAST_MODIFIED_DATE",
 ]
 
 PERMIT_COLUMNS = [
     "NAME",
-    "STATUS__C",
-    "COMPANY_NAME__C",
-    "APPLICANT_FIRST_NAME__C",
-    "APPLICANT_LAST_NAME__C",
-    "APPLICANT_EMAIL__C",
-    "IMPORTER_TYPE_CD__C",
-    "IMPORTER_ENTITY_CD__C",
-    "CREATE_DATE__C",
+    "Status__c",
+    "CompanyName__c",
+    "ApplicantFirstName__c",
+    "ApplicantLastName__c",
+    "ApplicantEmail__c",
+    "ImporterTypeCd__c",
+    "ImporterEntityCd__c",
     "CREATED_DATE",
 ]
 
@@ -105,7 +83,7 @@ LIST_VIEWS = [
         "columns": REQUEST_COLUMNS,
         "filters": [
             {
-                "field": "STATUS__C",
+                "field": "Status__c",
                 "operation": "equals",
                 "value": "ממתינה לאישור מנהל,ממתינה להפקת רישיון",
             },
@@ -124,7 +102,7 @@ LIST_VIEWS = [
         "columns": PERMIT_COLUMNS,
         "filters": [
             {
-                "field": "STATUS__C",
+                "field": "Status__c",
                 "operation": "equals",
                 "value": "פעיל",
             },
