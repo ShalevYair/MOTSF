@@ -54,7 +54,6 @@ REQUEST_COLUMNS = [
     "ApplicantPhoneNumber__c",
     "ImporterTypeCd__c",
     "CREATED_DATE",
-    "LastModifiedDate",
 ]
 
 PERMIT_COLUMNS = [
