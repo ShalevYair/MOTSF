@@ -1,19 +1,18 @@
 """
 FIX_PERMISSIONS.py
 ------------------
-מוסיף הרשאות CRUD מלאות לכל האובייקטים המותאמים של MOTSF
-לפרופיל System Administrator (ולכל פרופיל אחר שתגדיר).
+מוסיף הרשאות CRUD מלאות לכל האובייקטים המותאמים של MOTSF.
 
-מה הסקריפט עושה:
-  1. שולף את רשימת הפרופילים הקיימים
-  2. עבור כל אובייקט MOTSF — מוסיף ObjectPermissions ב-Profile דרך Metadata API
-  3. מוסיף גם TabVisibility = DefaultOn לכל הטאבים
-  4. בונה Permission Set "MOTSF_Full" ומוסיף אותו למשתמש הנוכחי
+גישה: REST API בלבד (ללא Metadata API / zeep) —
+  1. יוצר PermissionSet "MOTSF_Full" דרך /sobjects/PermissionSet
+  2. מוסיף ObjectPermissions לכל אובייקט דרך /sobjects/ObjectPermissions
+  3. משייך את ה-PermissionSet למשתמש הנוכחי
+  4. מדפיס סיכום בדיקות נגישות
 """
 
-import jwt, time, requests, sys, json
+import jwt, time, requests, sys
 from pathlib import Path
-from simple_salesforce import Salesforce
+from urllib.parse import quote
 
 FOLDER = Path(__file__).parent
 KEY_FILE = FOLDER / "server.key"
@@ -76,169 +75,138 @@ def try_login(aud):
     )
 
 
+def soql(api, headers, query):
+    r = requests.get(f"{api}/query?q={quote(query)}", headers=headers, timeout=30)
+    r.raise_for_status()
+    return r.json().get("records", [])
+
+
+def post(api, headers, sobject, body):
+    r = requests.post(f"{api}/sobjects/{sobject}", headers=headers, json=body, timeout=30)
+    return r
+
+
 def run(instance_url, access_token):
-    sf = Salesforce(instance_url=instance_url, session_id=access_token)
     headers = {"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"}
     api = f"{instance_url}/services/data/v60.0"
-    mdapi = sf.mdapi
 
     # -----------------------------------------------------------------------
-    # 1. שליפת שמות הפרופילים הקיימים (כדי לדעת מה כבר יש)
-    # -----------------------------------------------------------------------
-    print("\n" + "="*60)
-    print("👤  שליפת פרופילים קיימים")
-    print("="*60)
-    resp = requests.get(f"{api}/query?q=SELECT+Id,Name+FROM+Profile+ORDER+BY+Name",
-                        headers=headers, timeout=30)
-    profiles = resp.json().get("records", [])
-    print("פרופילים זמינים:")
-    for p in profiles:
-        print(f"  • {p['Name']}  ({p['Id']})")
-
-    # -----------------------------------------------------------------------
-    # 2. יצירת Permission Set "MOTSF_Full" דרך Metadata API
+    # 1. שליפת UserId של המשתמש הנוכחי
     # -----------------------------------------------------------------------
     print("\n" + "="*60)
-    print("🔑  יצירת Permission Set MOTSF_Full")
+    print("👤  זיהוי משתמש נוכחי")
     print("="*60)
-
-    obj_perms = []
-    for obj in MOTSF_OBJECTS:
-        obj_perms.append(mdapi.ObjectPermissions(
-            object=obj,
-            allowCreate=True,
-            allowRead=True,
-            allowEdit=True,
-            allowDelete=True,
-            modifyAllRecords=True,
-            viewAllRecords=True,
-        ))
-
-    tab_settings = []
-    for obj in MOTSF_OBJECTS:
-        tab_name = obj  # e.g. "Request__c"
-        tab_settings.append(mdapi.PermissionSetTabSetting(
-            tab=tab_name,
-            visibility=mdapi.PermissionSetTabVisibility("Visible"),
-        ))
-
-    pset = mdapi.PermissionSet(
-        fullName=PERMISSION_SET_NAME,
-        label=PERMISSION_SET_LABEL,
-        objectPermissions=obj_perms,
-        tabSettings=tab_settings,
-    )
-
-    try:
-        mdapi.PermissionSet.create(pset)
-        print(f"  ✅ Permission Set '{PERMISSION_SET_NAME}' נוצר")
-    except Exception as e:
-        err = str(e)
-        if any(m in err.lower() for m in ("already exists", "duplicate", "duplicate_value")):
-            print(f"  ℹ️  כבר קיים — מעדכן...")
-            try:
-                mdapi.PermissionSet.update(pset)
-                print(f"  ✅ עודכן בהצלחה")
-            except Exception as e2:
-                print(f"  ⚠️  עדכון נכשל: {e2}")
-        else:
-            print(f"  ❌ נכשל: {err}")
+    users = soql(api, headers, f"SELECT Id, Name FROM User WHERE Username = '{cfg['username']}'")
+    if not users:
+        sys.exit(f"❌ לא נמצא משתמש עם username '{cfg['username']}'")
+    user_id = users[0]["Id"]
+    print(f"  ✅ {users[0]['Name']} ({user_id})")
 
     # -----------------------------------------------------------------------
-    # 3. שיוך Permission Set למשתמש הנוכחי
+    # 2. יצירת / שליפת Permission Set
     # -----------------------------------------------------------------------
     print("\n" + "="*60)
-    print("👤  שיוך Permission Set למשתמש הנוכחי")
+    print("🔑  Permission Set MOTSF_Full")
     print("="*60)
-
-    # שליפת UserId של המשתמש הנוכחי
-    me_resp = requests.get(f"{api}/query?q=SELECT+Id,Name+FROM+User+WHERE+Username='{cfg['username']}'",
-                           headers=headers, timeout=30)
-    me_records = me_resp.json().get("records", [])
-    if not me_records:
-        print(f"  ⚠️  לא נמצא משתמש עם username '{cfg['username']}'")
-        user_id = None
+    existing_ps = soql(api, headers, f"SELECT Id FROM PermissionSet WHERE Name = '{PERMISSION_SET_NAME}'")
+    if existing_ps:
+        ps_id = existing_ps[0]["Id"]
+        print(f"  ℹ️  כבר קיים ({ps_id})")
     else:
-        user_id = me_records[0]["Id"]
-        print(f"  משתמש: {me_records[0]['Name']} ({user_id})")
-
-    # שליפת PermissionSetId
-    ps_resp = requests.get(
-        f"{api}/query?q=SELECT+Id+FROM+PermissionSet+WHERE+Name='{PERMISSION_SET_NAME}'",
-        headers=headers, timeout=30)
-    ps_records = ps_resp.json().get("records", [])
-
-    if not ps_records:
-        print(f"  ⚠️  Permission Set '{PERMISSION_SET_NAME}' לא נמצא — דלג על שיוך")
-    elif user_id:
-        ps_id = ps_records[0]["Id"]
-        # בדיקה אם כבר שויך
-        existing = requests.get(
-            f"{api}/query?q=SELECT+Id+FROM+PermissionSetAssignment+WHERE+PermissionSetId='{ps_id}'+AND+AssigneeId='{user_id}'",
-            headers=headers, timeout=30).json().get("records", [])
-
-        if existing:
-            print(f"  ✅ Permission Set כבר שויך למשתמש")
-        else:
-            assign_resp = requests.post(
-                f"{api}/sobjects/PermissionSetAssignment",
-                headers=headers,
-                json={"PermissionSetId": ps_id, "AssigneeId": user_id},
-                timeout=30,
-            )
-            if assign_resp.status_code in (200, 201):
-                print(f"  ✅ שויך בהצלחה!")
-            else:
-                print(f"  ❌ שיוך נכשל: {assign_resp.text}")
+        r = post(api, headers, "PermissionSet", {
+            "Name": PERMISSION_SET_NAME,
+            "Label": PERMISSION_SET_LABEL,
+        })
+        if r.status_code not in (200, 201):
+            sys.exit(f"❌ יצירת PermissionSet נכשלה: {r.text}")
+        ps_id = r.json()["id"]
+        print(f"  ✅ נוצר ({ps_id})")
 
     # -----------------------------------------------------------------------
-    # 4. עדכון Profile System Administrator — TabVisibility
+    # 3. הוספת ObjectPermissions לכל אובייקט
     # -----------------------------------------------------------------------
     print("\n" + "="*60)
-    print("📑  עדכון Profile System Administrator — נראות טאבים")
+    print("🛡️  הוספת ObjectPermissions")
     print("="*60)
 
-    admin_tabs = []
-    for obj in MOTSF_OBJECTS:
-        admin_tabs.append(mdapi.ProfileTabVisibility(
-            tab=obj,
-            visibility=mdapi.TabVisibility("DefaultOn"),
-        ))
+    # שליפת ObjectPermissions קיימים כדי לא לכפול
+    existing_op = soql(api, headers,
+        f"SELECT SobjectType FROM ObjectPermissions WHERE ParentId = '{ps_id}'")
+    already_granted = {r["SobjectType"] for r in existing_op}
 
-    try:
-        profile_meta = mdapi.Profile(
-            fullName="Admin",
-            tabVisibilities=admin_tabs,
-        )
-        mdapi.Profile.update(profile_meta)
-        print("  ✅ Profile Admin עודכן — טאבים פעילים")
-    except Exception as e:
-        print(f"  ⚠️  עדכון Profile נכשל (לא קריטי): {e}")
-        print("     ניתן לפתוח ידנית: Setup → Profiles → System Administrator → Object Settings")
+    ok, fail = [], []
+    for obj in MOTSF_OBJECTS:
+        if obj in already_granted:
+            print(f"  ℹ️  {obj} — כבר קיים")
+            ok.append(obj)
+            continue
+        r = post(api, headers, "ObjectPermissions", {
+            "ParentId": ps_id,
+            "SobjectType": obj,
+            "PermissionsRead": True,
+            "PermissionsCreate": True,
+            "PermissionsEdit": True,
+            "PermissionsDelete": True,
+            "PermissionsViewAllRecords": True,
+            "PermissionsModifyAllRecords": True,
+        })
+        if r.status_code in (200, 201):
+            print(f"  ✅ {obj}")
+            ok.append(obj)
+        else:
+            err = r.json()
+            # אובייקט לא קיים ב-Salesforce — דלג
+            if any(e.get("errorCode") == "INVALID_TYPE" for e in err if isinstance(err, list)):
+                print(f"  ⚠️  {obj} — לא קיים ב-Salesforce (דלג)")
+            else:
+                print(f"  ❌ {obj}: {err}")
+                fail.append(obj)
+
+    print(f"\n  סה\"כ: ✅ {len(ok)}  ❌ {len(fail)}")
 
     # -----------------------------------------------------------------------
-    # 5. בדיקת הרשאות קיימות דרך REST
+    # 4. שיוך Permission Set למשתמש
+    # -----------------------------------------------------------------------
+    print("\n" + "="*60)
+    print("👤  שיוך Permission Set למשתמש")
+    print("="*60)
+    existing_assign = soql(api, headers,
+        f"SELECT Id FROM PermissionSetAssignment WHERE PermissionSetId = '{ps_id}' AND AssigneeId = '{user_id}'")
+    if existing_assign:
+        print(f"  ✅ כבר שויך")
+    else:
+        r = post(api, headers, "PermissionSetAssignment", {
+            "PermissionSetId": ps_id,
+            "AssigneeId": user_id,
+        })
+        if r.status_code in (200, 201):
+            print(f"  ✅ שויך בהצלחה!")
+        else:
+            print(f"  ❌ שיוך נכשל: {r.text}")
+
+    # -----------------------------------------------------------------------
+    # 5. בדיקת נגישות סופית
     # -----------------------------------------------------------------------
     print("\n" + "="*60)
     print("🔍  בדיקת נגישות לאובייקטים")
     print("="*60)
-    ok, fail = [], []
+    accessible, inaccessible = [], []
     for obj in MOTSF_OBJECTS:
         r = requests.get(f"{api}/sobjects/{obj}", headers=headers, timeout=15)
         if r.status_code == 200:
-            ok.append(obj)
+            accessible.append(obj)
         else:
-            fail.append((obj, r.status_code))
+            inaccessible.append((obj, r.status_code))
 
-    print(f"  ✅ נגישים: {len(ok)}")
-    if fail:
+    print(f"  ✅ נגישים: {len(accessible)}")
+    if inaccessible:
         print(f"  ❌ לא נגישים:")
-        for name, code in fail:
+        for name, code in inaccessible:
             print(f"     {name}: HTTP {code}")
     else:
         print("  🎉 כל האובייקטים נגישים!")
 
-    print("\n\n✅ סיום! רענן את הדפדפן ב-Salesforce ובדוק את הטאבים.")
+    print("\n✅ סיום! רענן את הדפדפן ב-Salesforce ובדוק את הטאבים.")
 
 
 for aud in ("https://test.salesforce.com", cfg["base_url"]):
