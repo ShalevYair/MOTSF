@@ -76,7 +76,7 @@ def create_app(mdapi, tab_names):
 
         app = mdapi.CustomApplication(
             fullName="MOTSF_Import_Manager",
-            label="מנהלת תחום יבוא",
+            label="Import Manager",
             uiType=mdapi.UiType("Lightning"),
             navType=mdapi.NavType("Standard"),
             formFactors=["Large"],
