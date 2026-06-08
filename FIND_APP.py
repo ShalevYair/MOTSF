@@ -32,16 +32,24 @@ for aud in ("https://test.salesforce.com", cfg["base_url"]):
     headers = {"Authorization": f"Bearer {data['access_token']}"}
     api = f"{data['instance_url']}/services/data/v60.0"
 
+    # --- AppDefinition (מסונן לפי פרופיל) ---
     r = requests.get(f"{api}/query",
-        params={"q": "SELECT DurableId, DeveloperName, Label, Description FROM AppDefinition ORDER BY Label"},
+        params={"q": "SELECT DurableId, DeveloperName, Label FROM AppDefinition ORDER BY Label"},
         headers=headers, timeout=30)
-
     apps = r.json().get("records", [])
-    print(f"\n📱  נמצאו {len(apps)} אפליקציות:\n")
+    print(f"\n📱  AppDefinition ({len(apps)} אפליקציות):")
     for a in apps:
-        label = a.get("Label", "")
-        dev = a.get("DeveloperName", "")
-        mark = "⭐" if "motsf" in dev.lower() or "import" in dev.lower() or "מנהלת" in label else "  "
-        print(f"  {mark}  DeveloperName={dev!r:40}  Label={label!r}")
+        mark = "⭐" if "import" in a.get("DeveloperName","").lower() or "import" in a.get("Label","").lower() else "  "
+        print(f"  {mark}  {a.get('DeveloperName',''):40}  {a.get('Label','')}")
+
+    # --- AppMenuItem (ללא סינון פרופיל) ---
+    r2 = requests.get(f"{api}/query",
+        params={"q": "SELECT ApplicationId, Name, Label, IsVisible, Type FROM AppMenuItem WHERE Type = 'TabSet' ORDER BY Label"},
+        headers=headers, timeout=30)
+    items = r2.json().get("records", [])
+    print(f"\n📋  AppMenuItem / TabSet ({len(items)} סה\"כ):")
+    for a in items:
+        mark = "⭐" if "import" in a.get("Name","").lower() or "import" in a.get("Label","").lower() else "  "
+        print(f"  {mark}  Name={a.get('Name',''):40}  Label={a.get('Label',''):30}  Visible={a.get('IsVisible','')}")
 
     sys.exit(0)
