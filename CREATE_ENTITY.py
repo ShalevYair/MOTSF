@@ -387,6 +387,9 @@ def create_fields(mdapi, created_objects):
                 skipped.append(full_name)
             else:
                 failures.append((full_name, err_str))
+            # DEBUG: הדפס תמיד כדי לגלות מה נבלע
+            if ftype in ("Lookup", "Checkbox"):
+                print(f"  🔍 DEBUG {full_name} [{ftype}]: {err_str[:200]}")
 
     print(f"\n  ✅ נוצרו: {success}  |  ⏭️ קיימים: {len(skipped)}  |  ❌ נכשלו: {len(failures)}")
     if skipped:
