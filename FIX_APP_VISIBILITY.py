@@ -35,6 +35,7 @@ private_key = KEY_FILE.read_text()
 print(f"➡️  Username: {cfg['username']}")
 
 APP_FULL_NAME = "MOTSF_Import_Manager"
+APP_LABEL     = "מנהלת תחום יבוא"
 PERMISSION_SET_NAME = "MOTSF_Full"
 
 
