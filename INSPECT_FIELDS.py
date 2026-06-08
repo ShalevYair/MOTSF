@@ -33,6 +33,14 @@ OBJECTS_TO_CHECK = [
     "RequestDocument__c",
     "License__c",
     "LicenseProduct__c",
+    "LicenseAgent__c",
+    "LicenseProductClassification__c",
+    "RequestApproval__c",
+    "RequestLog__c",
+    "RequestProductLog__c",
+    "RequestDocumentLog__c",
+    "LicenseStatusLog__c",
+    "LicenseProductStatusLog__c",
 ]
 
 
