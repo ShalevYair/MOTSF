@@ -1,5 +1,5 @@
 """
-יוצר Lightning App ב-Salesforce — "מנהלת תחום יבוא".
+יוצר Custom Tabs ו-Lightning App ב-Salesforce — "מנהלת תחום יבוא".
 
 האפליקציה תופיע ב-App Launcher ותכלול טאבים:
 בית, בקשות, רישיונות, יבואנים.
@@ -30,8 +30,39 @@ for req in ("base_url", "username", "consumer_key"):
 
 private_key = KEY_FILE.read_text()
 
+TABS = [
+    ("Request__c",  "Request__c",  "בקשות"),
+    ("Permit__c",   "Permit__c",   "רישיונות"),
+    ("Importer__c", "Importer__c", "יבואנים"),
+]
 
-def create_app(mdapi):
+
+def create_tabs(mdapi):
+    print("\n" + "="*60)
+    print("🗂️   יצירת Custom Tabs")
+    print("="*60)
+    tab_names = []
+    for full_name, obj, label in TABS:
+        try:
+            tab = mdapi.CustomTab(
+                fullName=full_name,
+                label=label,
+                sobjectName=obj,
+                motif="Custom62: Handsaw",
+            )
+            mdapi.CustomTab.create(tab)
+            print(f"  ✅ נוצר: {full_name}")
+        except Exception as e:
+            err = str(e)
+            if any(m.lower() in err.lower() for m in ("already exists", "duplicate")):
+                print(f"  ⏭  קיים:  {full_name}")
+            else:
+                print(f"  ❌ נכשל: {full_name} — {err}")
+        tab_names.append(full_name)
+    return tab_names
+
+
+def create_app(mdapi, tab_names):
     print("\n" + "="*60)
     print("⚡  יצירת Lightning App")
     print("="*60)
@@ -39,24 +70,23 @@ def create_app(mdapi):
         app = mdapi.CustomApplication(
             fullName="MOTSF_Import_Manager",
             label="מנהלת תחום יבוא",
-            tabs=["standard-home", "Request__c", "Permit__c", "Importer__c"],
+            tabs=["standard-home"] + tab_names,
         )
         mdapi.CustomApplication.create(app)
         print("  ✅ App נוצר בהצלחה!")
-        print(f"\n  🔗  חפש 'מנהלת תחום יבוא' ב-App Launcher")
+        print("  🔗  חפש 'מנהלת תחום יבוא' ב-App Launcher")
     except Exception as e:
         err = str(e)
         if any(m.lower() in err.lower() for m in ("already exists", "duplicate")):
             print("  ✅ App כבר קיים")
         else:
             print(f"  ❌ נכשל: {err}")
-            return False
-    return True
 
 
 def run(instance_url, access_token):
     sf = Salesforce(instance_url=instance_url, session_id=access_token)
-    create_app(sf.mdapi)
+    tab_names = create_tabs(sf.mdapi)
+    create_app(sf.mdapi, tab_names)
     print("\n✅ סיום!")
 
 
