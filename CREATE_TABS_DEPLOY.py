@@ -140,9 +140,11 @@ def deploy(instance_url, access_token, zip_b64):
                       headers=headers, data=soap.encode("utf-8"), timeout=60)
     # חילוץ asyncProcessId
     text = r.text
-    if "<asyncProcessId>" in text:
-        pid = text.split("<asyncProcessId>")[1].split("</asyncProcessId>")[0]
-        return pid
+    # Salesforce מחזיר <id> (לא <asyncProcessId>)
+    for tag in ("<id>", "<asyncProcessId>"):
+        if tag in text:
+            end_tag = tag.replace("<", "</")
+            return text.split(tag)[1].split(end_tag)[0]
     print(f"  ❌ Deploy נכשל: {text[:500]}")
     return None
 
