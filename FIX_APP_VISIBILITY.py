@@ -109,6 +109,30 @@ def run(instance_url, access_token):
     except Exception as e:
         print(f"  ❌ שיוך App נכשל: {e}")
 
+    # עדכון ה-App עם navItems (נדרש ב-Lightning Experience)
+    try:
+        nav_items = [mdapi.AppMenuItem(name="Home", type=mdapi.AppMenuItemType("Standard"))]
+        for obj in ["Importer__c", "Request__c", "Permit__c", "Document__c",
+                    "RequestAgent__c", "PermitAgent__c"]:
+            nav_items.append(mdapi.AppMenuItem(name=obj, type=mdapi.AppMenuItemType("Entity")))
+
+        app = mdapi.CustomApplication(
+            fullName=APP_FULL_NAME,
+            label=APP_LABEL,
+            formFactors=["Large"],
+            isNavAutoTempTabsDisabled=False,
+            isNavPersonalizationDisabled=False,
+            navType=mdapi.NavType("Standard"),
+            uiType=mdapi.UiType("Lightning"),
+            navItems=nav_items,
+            tabs=["standard-home", "Importer__c", "Request__c", "Permit__c",
+                  "Document__c", "RequestAgent__c", "PermitAgent__c"],
+        )
+        mdapi.CustomApplication.update(app)
+        print(f"  ✅ App עודכן עם navItems ל-Lightning")
+    except Exception as e:
+        print(f"  ❌ עדכון navItems נכשל: {e}")
+
     # -----------------------------------------------------------------------
     # 3. בדיקת שיוך Permission Set למשתמש
     # -----------------------------------------------------------------------
