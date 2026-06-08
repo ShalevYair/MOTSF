@@ -79,6 +79,7 @@ def create_app(mdapi, tab_names):
             label="מנהלת תחום יבוא",
             uiType=mdapi.UiType("Lightning"),
             navType=mdapi.NavType("Standard"),
+            formFactors=["Large"],
             tabs=["standard-home"] + tab_names,
         )
         mdapi.CustomApplication.create(app)
