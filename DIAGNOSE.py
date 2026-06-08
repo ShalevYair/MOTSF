@@ -97,21 +97,32 @@ def run(instance_url, access_token):
         print("  ❌ אין טאבים של MOTSF!")
     print(f"\n  (סה\"כ {len(tabs)} טאבים בסיסטם)")
 
-    # 5. בדיקת Lightning App
+    # 4b. הדפסת כל הטאבים עם __c (כדי לזהות אם MOTSF נוצר בשם שונה)
+    print("\n  טאבים של Custom Objects (מכילים __c):")
+    custom_tabs = [t for t in tabs if "__c" in t.get("Name", "")]
+    if custom_tabs:
+        for t in custom_tabs:
+            print(f"    • {t['Name']} — '{t.get('Label','')}'")
+    else:
+        print("    (אין טאבים של Custom Objects בכלל)")
+
+    # 5. בדיקת Lightning App דרך Tooling API
     print("\n" + "="*60)
     print("⚡  Lightning App — MOTSF_Import_Manager")
     print("="*60)
-    r = requests.get(f"{api}/query?q={quote('SELECT Id, Name, Label FROM AppDefinition')}",
-                     headers=headers, timeout=30)
-    apps = r.json().get("records", [])
-    motsf_app = next((a for a in apps if a["Name"] == "MOTSF_Import_Manager"), None)
+    r = requests.get(
+        f"{api}/tooling/query?q={quote('SELECT Id, DeveloperName, Label FROM AppDefinition')}",
+        headers=headers, timeout=30)
+    result = r.json()
+    apps = result.get("records", []) if isinstance(result, dict) else []
+    motsf_app = next((a for a in apps if a["DeveloperName"] == "MOTSF_Import_Manager"), None)
     if motsf_app:
         print(f"  ✅ קיים — Id: {motsf_app['Id']}, Label: {motsf_app['Label']}")
     else:
         print(f"  ❌ לא נמצא App בשם MOTSF_Import_Manager")
-        print(f"  אפליקציות קיימות:")
+        print(f"  אפליקציות קיימות (כולן):")
         for a in apps:
-            print(f"    • {a['Name']} — {a['Label']}")
+            print(f"    • {a['DeveloperName']} — {a['Label']}")
 
     # 6. UserAppInfo — מה האפליקציה הפעילה של המשתמש
     print("\n" + "="*60)
