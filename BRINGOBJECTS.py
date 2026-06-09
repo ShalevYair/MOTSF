@@ -2,6 +2,8 @@ import jwt, time, requests, sys
 from pathlib import Path
 
 FOLDER = Path(__file__).parent
+if not (FOLDER / "Agentic.txt").exists():
+    FOLDER = FOLDER.parent
 KEY_FILE = FOLDER / "server.key"
 CONFIG_FILE = FOLDER / "Agentic.txt"
 
@@ -55,7 +57,6 @@ for aud in ("https://test.salesforce.com", cfg["base_url"]):
         print("✅ התחברת בהצלחה!")
         print("   instance_url:", data.get("instance_url"))
 
-        # --- הצגת כל הישויות (objects) ---
         headers = {"Authorization": f"Bearer {data['access_token']}"}
         q = requests.get(
             f"{data['instance_url']}/services/data/v60.0/sobjects",
@@ -69,11 +70,6 @@ for aud in ("https://test.salesforce.com", cfg["base_url"]):
         for o in sorted(objs, key=lambda x: x["name"]):
             mark = "🔧" if o["name"].endswith("__c") else "  "
             print(f"{mark} {o['name']:45} | {o['label']}")
-
-        # רוצה רק את המותאמות אישית? בטל את ההערה מהשורות הבאות:
-        # print("\n--- רק Custom Objects ---")
-        # for o in sorted(custom, key=lambda x: x["name"]):
-        #     print(f"🔧 {o['name']:45} | {o['label']}")
 
         sys.exit(0)
 

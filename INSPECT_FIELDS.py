@@ -2,13 +2,14 @@
 INSPECT_FIELDS.py
 -----------------
 שולף שמות שדות מ-Salesforce עבור הישויות הרלוונטיות ל-Flows.
-הרץ וציין את הפלט כדי לוודא שמות שדות לפני יצירת Flows.
 """
 
 import jwt, time, requests, sys
 from pathlib import Path
 
 FOLDER = Path(__file__).parent
+if not (FOLDER / "Agentic.txt").exists():
+    FOLDER = FOLDER.parent
 KEY_FILE = FOLDER / "server.key"
 CONFIG_FILE = FOLDER / "Agentic.txt"
 
@@ -25,7 +26,6 @@ for i, l in enumerate(lines):
 
 private_key = KEY_FILE.read_text()
 
-# הישויות שנרצה לבדוק
 OBJECTS_TO_CHECK = [
     "RequestProduct__c",
     "Request__c",

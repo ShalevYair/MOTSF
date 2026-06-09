@@ -6,6 +6,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 FOLDER = Path(__file__).parent
+if not (FOLDER / "Agentic.txt").exists():
+    FOLDER = FOLDER.parent
 KEY_FILE = FOLDER / "server.key"
 CONFIG_FILE = FOLDER / "Agentic.txt"
 
@@ -39,7 +41,6 @@ def run(instance_url, access_token):
     headers = {"Authorization": f"Bearer {access_token}", "Content-Type": "application/json"}
     api = f"{instance_url}/services/data/v60.0"
 
-    # 1. פרטי המשתמש הנוכחי
     print("\n" + "="*60)
     print("👤  משתמש נוכחי")
     print("="*60)
@@ -52,9 +53,8 @@ def run(instance_url, access_token):
     else:
         print("  ❌ לא נמצא"); return
 
-    # 2. Permission Sets של המשתמש
     print("\n" + "="*60)
-    print("🔑  Permission Sets מושיים למשתמש")
+    print("🔑  Permission Sets משויים למשתמש")
     print("="*60)
     ps_assigns = soql(api, headers,
         f"SELECT PermissionSet.Name, PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment "
@@ -63,7 +63,6 @@ def run(instance_url, access_token):
         owned = " (מהפרופיל)" if ps["PermissionSet"]["IsOwnedByProfile"] else ""
         print(f"  • {ps['PermissionSet']['Name']}{owned}")
 
-    # 3. הרשאות אובייקטים דרך ה-PS
     print("\n" + "="*60)
     print("🛡️  הרשאות אובייקטים ב-MOTSF_Full")
     print("="*60)
@@ -81,7 +80,6 @@ def run(instance_url, access_token):
     else:
         print("  ❌ Permission Set MOTSF_Full לא קיים!")
 
-    # 4. בדיקת CustomTabs קיימים
     print("\n" + "="*60)
     print("📑  Custom Tabs קיימים ב-Salesforce")
     print("="*60)
@@ -97,16 +95,14 @@ def run(instance_url, access_token):
         print("  ❌ אין טאבים של MOTSF!")
     print(f"\n  (סה\"כ {len(tabs)} טאבים בסיסטם)")
 
-    # 4b. הדפסת כל הטאבים עם __c (כדי לזהות אם MOTSF נוצר בשם שונה)
     print("\n  טאבים של Custom Objects (מכילים __c):")
     custom_tabs = [t for t in tabs if "__c" in t.get("Name", "")]
     if custom_tabs:
         for t in custom_tabs:
-            print(f"    • {t['Name']} — '{t.get('Label','')}'")
+            print(f"    • {t['Name']} — '{t.get('Label','')}'")  
     else:
         print("    (אין טאבים של Custom Objects בכלל)")
 
-    # 5. בדיקת Lightning App דרך Tooling API
     print("\n" + "="*60)
     print("⚡  Lightning App — MOTSF_Import_Manager")
     print("="*60)
@@ -120,11 +116,9 @@ def run(instance_url, access_token):
         print(f"  ✅ קיים — Id: {motsf_app['Id']}, Label: {motsf_app['Label']}")
     else:
         print(f"  ❌ לא נמצא App בשם MOTSF_Import_Manager")
-        print(f"  אפליקציות קיימות (כולן):")
         for a in apps:
             print(f"    • {a['DeveloperName']} — {a['Label']}")
 
-    # 6. UserAppInfo — מה האפליקציה הפעילה של המשתמש
     print("\n" + "="*60)
     print("🖥️   UserAppInfo — אפליקציה פעילה למשתמש")
     print("="*60)
