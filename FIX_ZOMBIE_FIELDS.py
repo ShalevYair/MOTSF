@@ -34,23 +34,23 @@ for i, l in enumerate(lines):
 
 private_key = KEY_FILE.read_text()
 
-# תווית שם API אובייקט → תווית (label) ל-XML
+# (label, pluralLabel)
 OBJ_LABELS = {
-    "Request__c":                       "בקשה",
-    "RequestProduct__c":                "תוצר בבקשה",
-    "RequestProductClassification__c":  "סיווג תוצר בבקשה",
-    "RequestAgent__c":                  "סוכן בבקשה",
-    "RequestApproval__c":               "אישור בקשה",
-    "RequestDocument__c":               "מסמך בבקשה",
-    "RequestLog__c":                    "לוג סטטוס בקשה",
-    "RequestProductLog__c":             "לוג סטטוס תוצר בבקשה",
-    "RequestDocumentLog__c":            "לוג סטטוס מסמך",
-    "License__c":                       "רישיון",
-    "LicenseProduct__c":                "תוצר ברישיון",
-    "LicenseAgent__c":                  "סוכן ברישיון",
-    "LicenseProductClassification__c":  "סיווג תוצר ברישיון",
-    "LicenseStatusLog__c":              "לוג סטטוס רישיון",
-    "LicenseProductStatusLog__c":       "לוג סטטוס תוצר ברישיון",
+    "Request__c":                       ("בקשה",                    "בקשות"),
+    "RequestProduct__c":                ("תוצר בבקשה",           "תוצרים בבקשה"),
+    "RequestProductClassification__c":  ("סיווג תוצר בבקשה",    "סיווגי תוצר בבקשה"),
+    "RequestAgent__c":                  ("סוכן בבקשה",           "סוכנים בבקשה"),
+    "RequestApproval__c":               ("אישור בקשה",           "אישורי בקשה"),
+    "RequestDocument__c":               ("מסמך בבקשה",           "מסמכים בבקשה"),
+    "RequestLog__c":                    ("לוג סטטוס בקשה",       "לוגי סטטוס בקשה"),
+    "RequestProductLog__c":             ("לוג סטטוס תוצר בבקשה", "לוגי סטטוס תוצר בבקשה"),
+    "RequestDocumentLog__c":            ("לוג סטטוס מסמך",       "לוגי סטטוס מסמך"),
+    "License__c":                       ("רישיון",                   "רישיונות"),
+    "LicenseProduct__c":                ("תוצר ברישיון",          "תוצרים ברישיון"),
+    "LicenseAgent__c":                  ("סוכן ברישיון",          "סוכנים ברישיון"),
+    "LicenseProductClassification__c":  ("סיווג תוצר ברישיון",   "סיווגי תוצר ברישיון"),
+    "LicenseStatusLog__c":              ("לוג סטטוס רישיון",      "לוגי סטטוס רישיון"),
+    "LicenseProductStatusLog__c":       ("לוג סטטוס תוצר ברישיון", "לוגי סטטוס תוצר ברישיון"),
 }
 
 # ============================================================
@@ -306,18 +306,13 @@ def wait_deploy(instance_url, access_token, pid, label="Deploy"):
             fail = text.count("<componentFailures>")
             if "<success>true</success>" in text:
                 print(f"  ✅ {label} הצליח — {ok} הצלחות, {fail} כשלונות")
-                for part in text.split("<componentFailures>")[1:21]:
-                    name = part.split("<fullName>")[1].split("</fullName>")[0] if "<fullName>" in part else "?"
-                    msg  = part.split("<problem>")[1].split("</problem>")[0]   if "<problem>"  in part else "?"
-                    print(f"     ❌ {name}: {msg}")
-                return True
             else:
                 print(f"  ❌ {label} נכשל ({fail} שגיאות):")
-                for part in text.split("<componentFailures>")[1:21]:
-                    name = part.split("<fullName>")[1].split("</fullName>")[0] if "<fullName>" in part else "?"
-                    msg  = part.split("<problem>")[1].split("</problem>")[0]   if "<problem>"  in part else "?"
-                    print(f"     ❌ {name}: {msg}")
-                return False
+            for part in text.split("<componentFailures>")[1:21]:
+                name = part.split("<fullName>")[1].split("</fullName>")[0] if "<fullName>" in part else "?"
+                msg  = part.split("<problem>")[1].split("</problem>")[0]   if "<problem>"  in part else "?"
+                print(f"     ❌ {name}: {msg}")
+            return "<success>true</success>" in text
         state = text.split("<status>")[1].split("</status>")[0] if "<status>" in text else "?"
         print(f"  ⏳ [{attempt+1}/40] {label} status={state}")
     print("  ❌ timeout")
@@ -325,7 +320,7 @@ def wait_deploy(instance_url, access_token, pid, label="Deploy"):
 
 
 # ============================================================
-# שלב 1: בניית ZIP למחיקה
+# שלב 1: ZIP למחיקה
 # ============================================================
 
 def build_destructive_zip(zombie_list):
@@ -346,12 +341,10 @@ def build_destructive_zip(zombie_list):
     </types>
     <version>60.0</version>
 </Package>"""
-
     empty_package = """<?xml version="1.0" encoding="UTF-8"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <version>60.0</version>
 </Package>"""
-
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("destructiveChanges.xml", destructive_xml)
@@ -360,7 +353,7 @@ def build_destructive_zip(zombie_list):
 
 
 # ============================================================
-# שלב 2: בניית ZIP לפריסה מחדש
+# שלב 2: ZIP לפריסה מחדש
 # ============================================================
 
 def build_redeploy_zip(field_list_lc, request_extras):
@@ -399,10 +392,11 @@ def build_redeploy_zip(field_list_lc, request_extras):
         zf.writestr("package.xml", package_xml)
         for obj_api, fields_list in by_obj.items():
             fields_block = "\n".join(fields_list)
-            obj_label = escape(OBJ_LABELS.get(obj_api, obj_api.replace("__c", "")))
+            lbl, plbl = OBJ_LABELS.get(obj_api, (obj_api.replace("__c", ""), obj_api.replace("__c", "s")))
             obj_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
-    <label>{obj_label}</label>
+    <label>{escape(lbl)}</label>
+    <pluralLabel>{escape(plbl)}</pluralLabel>
 {fields_block}
 </CustomObject>"""
             zf.writestr(f"objects/{obj_api}.object", obj_xml)
@@ -431,12 +425,9 @@ def run(instance_url, access_token):
     del_zip = build_destructive_zip(zombie_list)
     pid = soap_deploy(instance_url, access_token, del_zip)
     if not pid:
-        print("  ❌ deploy נכשל — עוצר.")
         return
     print(f"  asyncProcessId: {pid}")
-    ok = wait_deploy(instance_url, access_token, pid, "מחיקה")
-    if not ok:
-        print("  ⚠️  המחיקה נכשלה חלקית — ממשיך לפריסה מחדש בכל זאת")
+    wait_deploy(instance_url, access_token, pid, "מחיקה")
 
     print("\n⏳  ממתין 10 שניות...")
     time.sleep(10)
@@ -447,7 +438,6 @@ def run(instance_url, access_token):
     re_zip = build_redeploy_zip(redeploy_lc, redeploy_extra)
     pid2 = soap_deploy(instance_url, access_token, re_zip)
     if not pid2:
-        print("  ❌ deploy נכשל.")
         return
     print(f"  asyncProcessId: {pid2}")
     wait_deploy(instance_url, access_token, pid2, "פריסה מחדש")
