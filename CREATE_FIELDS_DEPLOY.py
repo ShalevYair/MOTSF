@@ -3,6 +3,9 @@ CREATE_FIELDS_DEPLOY.py
 -----------------------
 יוצר שדות Lookup ו-Checkbox דרך Metadata Deploy API (ZIP/SOAP).
 mdapi.CustomField.create() לא עובד לסוגי שדות אלו — זו הדרך הנכונה.
+
+package.xml משתמש ב-CustomObject (לא CustomField) כדי שיתאים
+לקבצי .object שב-ZIP.
 """
 
 import jwt, time, requests, sys, zipfile, io, base64
@@ -118,7 +121,7 @@ LOOKUP_AND_CHECKBOX_FIELDS = [
 
 
 # ---------------------------------------------------------------------------
-# בניית XML לשדה
+# בניית XML לשדה (fullName = שם השדה בלבד, בלי שם האובייקט)
 # ---------------------------------------------------------------------------
 
 def field_xml(obj_sys, field_sys, label, ftype, related_obj_sys):
@@ -151,36 +154,36 @@ def field_xml(obj_sys, field_sys, label, ftype, related_obj_sys):
 
 # ---------------------------------------------------------------------------
 # בניית ZIP
+# package.xml משתמש ב-CustomObject (לא CustomField)
+# והשדות נמצאים בתוך קבצי .object
 # ---------------------------------------------------------------------------
 
 def build_zip():
-    # קיבוץ שדות לפי אובייקט
     by_obj = {}
-    members = []
     for (obj_sys, field_sys, label, ftype, related) in LOOKUP_AND_CHECKBOX_FIELDS:
         obj_api = to_api(obj_sys)
-        field_api = to_field_api(field_sys)
         by_obj.setdefault(obj_api, []).append(
             field_xml(obj_sys, field_sys, label, ftype, related)
         )
-        members.append(f"{obj_api}.{field_api}")
 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
 
-        # package.xml
-        member_tags = "\n".join(f"        <members>{m}</members>" for m in members)
+        # package.xml — CustomObject עם שמות האובייקטים
+        obj_members = "\n".join(
+            f"        <members>{obj_api}</members>" for obj_api in by_obj
+        )
         package_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
-{member_tags}
-        <name>CustomField</name>
+{obj_members}
+        <name>CustomObject</name>
     </types>
     <version>60.0</version>
 </Package>"""
         zf.writestr("package.xml", package_xml)
 
-        # קובץ אובייקט אחד לכל ישות
+        # קובץ .object לכל אובייקט — רק השדות, בלי מטא-נתונים של האובייקט (לא ימחק שדות קיימים)
         for obj_api, fields_xml_list in by_obj.items():
             fields_block = "\n".join(fields_xml_list)
             obj_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -193,7 +196,7 @@ def build_zip():
 
 
 # ---------------------------------------------------------------------------
-# Deploy + StatusCheck (זהה ל-CREATE_TABS_DEPLOY.py)
+# Deploy + StatusCheck
 # ---------------------------------------------------------------------------
 
 def deploy(instance_url, access_token, zip_b64):
@@ -271,7 +274,8 @@ def check_deploy(instance_url, access_token, pid):
         if "<done>true</done>" in text:
             success = "<success>true</success>" in text
             if success:
-                print("  ✅ Deploy הצליח — כל השדות נוצרו!")
+                comp_ok = text.count("<componentSuccesses>")
+                print(f"  ✅ Deploy הצליח ({comp_ok} רכיבים עובדו בהצלחה)")
             else:
                 errors = []
                 for part in text.split("<componentFailures>")[1:]:
