@@ -1,8 +1,7 @@
 """
 DEBUG_FIELD.py
 --------------
-מציג את התגובה הגולמית מ-Tooling API כדי להבין למה השדות לא נוצרים.
-מריץ פעם אחת ומדווח מה קורה.
+מאתר את השדות הקיימים על Request__c בכל הסטטוסים, כולל InDevelopment.
 """
 
 import jwt, time, requests, sys
@@ -27,63 +26,56 @@ private_key = KEY_FILE.read_text()
 
 
 def run(instance_url, access_token):
-    headers = {
-        "Authorization": f"Bearer {access_token}",
-        "Content-Type": "application/json",
-    }
-    tooling_url = f"{instance_url}/services/data/v60.0/tooling"
+    headers = {"Authorization": f"Bearer {access_token}"}
+    tooling = f"{instance_url}/services/data/v60.0/tooling"
 
-    # --- 1. נסיון ליצור שדה Checkbox אחד ---
+    # --- שאילתא 1: לפי EntityDefinition (הדרך הנכונה) ---
     print("\n" + "="*60)
-    print("🔧 נסיון יצירת Request__c.AllProductsApproved__c")
+    print("🔎 שאילתא 1: CustomField לפי EntityDefinition")
     print("="*60)
-    body = {
-        "FullName": "Request__c.AllProductsApproved__c",
-        "Metadata": {
-            "label": "כל התוצרים מאושרים",
-            "type": "Checkbox",
-            "defaultValue": False,
-        }
-    }
-    r = requests.post(f"{tooling_url}/sobjects/CustomField",
-                      headers=headers, json=body, timeout=30)
+    q1 = "SELECT Id, DeveloperName, ManageableState FROM CustomField WHERE EntityDefinition.QualifiedApiName = 'Request__c'"
+    r = requests.get(f"{tooling}/query", headers=headers, params={"q": q1}, timeout=30)
     print(f"  Status: {r.status_code}")
-    print(f"  Body:   {r.text}")
+    data = r.json()
+    print(f"  סה״כ: {data.get('totalSize', '?')}")
+    for rec in data.get("records", []):
+        print(f"    {rec.get('DeveloperName'):50} | ManageableState={rec.get('ManageableState')}")
 
-    # --- 2. נסיון ליצור שדה Lookup אחד ---
+    # --- שאילתא 2: לפי TableEnumOrId עם QualifiedApiName ---
     print("\n" + "="*60)
-    print("🔧 נסיון יצירת Request__c.LicenseId__c")
+    print("🔎 שאילתא 2: CustomField לפי TableEnumOrId (API name)")
     print("="*60)
-    body2 = {
-        "FullName": "Request__c.LicenseId__c",
-        "Metadata": {
-            "label": "מספר רישיון",
-            "type": "Lookup",
-            "referenceTo": "License__c",
-            "relationshipName": "Request_LicenseId",
-            "deleteConstraint": "SetNull",
-        }
-    }
-    r2 = requests.post(f"{tooling_url}/sobjects/CustomField",
-                       headers=headers, json=body2, timeout=30)
+    q2 = "SELECT Id, DeveloperName, ManageableState FROM CustomField WHERE TableEnumOrId = 'Request__c'"
+    r2 = requests.get(f"{tooling}/query", headers=headers, params={"q": q2}, timeout=30)
     print(f"  Status: {r2.status_code}")
-    print(f"  Body:   {r2.text}")
+    data2 = r2.json()
+    print(f"  סה״כ: {data2.get('totalSize', '?')}")
+    for rec in data2.get("records", []):
+        print(f"    {rec.get('DeveloperName'):50} | ManageableState={rec.get('ManageableState')}")
 
-    # --- 3. שאילתא מה CustomFieldים קיימים על Request__c ---
+    # --- שאילתא 3: ה-ID של EntityDefinition ---
     print("\n" + "="*60)
-    print("🔎 שאילתא: אילו CustomFields קיימים על Request__c?")
+    print("🔎 שאילתא 3: EntityDefinition Id של Request__c")
     print("="*60)
-    q = "SELECT Id, DeveloperName, NamespacePrefix FROM CustomField WHERE TableEnumOrId='Request__c'"
-    r3 = requests.get(f"{tooling_url}/query",
-                      headers=headers,
-                      params={"q": q},
-                      timeout=30)
+    q3 = "SELECT Id, QualifiedApiName FROM EntityDefinition WHERE QualifiedApiName = 'Request__c'"
+    r3 = requests.get(f"{tooling}/query", headers=headers, params={"q": q3}, timeout=30)
     print(f"  Status: {r3.status_code}")
-    data = r3.json()
-    records = data.get("records", [])
-    print(f"  סה״כ שדות: {data.get('totalSize', '?')}")
-    for rec in records:
-        print(f"    {rec.get('DeveloperName')}")
+    data3 = r3.json()
+    for rec in data3.get("records", []):
+        entity_id = rec.get("Id")
+        print(f"  EntityDefinition.Id = {entity_id}")
+
+        # שאילתא 4: CustomField לפי ה-ID הספציפי
+        print("\n" + "="*60)
+        print(f"🔎 שאילתא 4: CustomField לפי Id={entity_id}")
+        print("="*60)
+        q4 = f"SELECT Id, DeveloperName, ManageableState FROM CustomField WHERE TableEnumOrId = '{entity_id}'"
+        r4 = requests.get(f"{tooling}/query", headers=headers, params={"q": q4}, timeout=30)
+        print(f"  Status: {r4.status_code}")
+        data4 = r4.json()
+        print(f"  סה״כ: {data4.get('totalSize', '?')}")
+        for rec4 in data4.get("records", []):
+            print(f"    {rec4.get('DeveloperName'):50} | {rec4.get('ManageableState')}")
 
 
 for aud in ("https://test.salesforce.com", cfg["base_url"]):
