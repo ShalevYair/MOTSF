@@ -37,6 +37,20 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 - Lookup ❌
 - Checkbox ❌
 
+### 🔑 תגלית מרכזית — FLS (Field-Level Security)
+- שדה שנוצר דרך ה-API (Metadata/Tooling/Deploy) נוצר **ללא FLS לאף פרופיל** —
+  גם לא ל-System Administrator (מקור: תיעוד Salesforce + Gearset)
+- `describe` של REST **מסתיר** שדות שאין עליהם הרשאת שדה — כלומר שדה יכול
+  להתקיים ב-org ולא להופיע ב-INSPECT_FIELDS.py!
+- Tooling API (`SELECT DeveloperName FROM CustomField WHERE TableEnumOrId=<DurableId>`)
+  מציג את כל השדות **ללא תלות ב-FLS** — זו הדרך לבדוק מה באמת קיים
+- הפתרון: הוספת רשומות `FieldPermissions` דרך REST —
+  `ParentId` = Permission Set, או ה-Permission Set של פרופיל
+  (`IsOwnedByProfile=true AND Profile.Name='System Administrator'`)
+- FIX_PERMISSIONS2.py העניק רק ObjectPermissions, אף סקריפט לא העניק FieldPermissions —
+  ובנוסף רשימת האובייקטים שלו בשמות הישנים (Permit__c, Document__c)
+- שדות חובה (required) ו-Master-Detail לא ניתנים להגדרת FLS — שגיאה צפויה ולא מזיקה
+
 ### Deploy API — פרטים טכניים
 - Endpoint: `POST /services/Soap/m/60.0`
 - תגובה: `<id>` (לא `<asyncProcessId>` — שגוי בדוקומנטציה ישנה)
@@ -95,11 +109,21 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 
 ## קבצים
 
+### CREATE_FIELDS_FINAL.py ⭐ הפתרון המלא ל-Lookup/Checkbox — להריץ!
+מקצה לקצה: (1) מלאי אמיתי דרך Tooling API (עוקף FLS), (2) Deploy ZIP של
+השדות החסרים, (3) הענקת FieldPermissions לכל השדות — גם ל-MOTSF_Full וגם
+לפרופיל System Administrator (+ObjectPermissions בשמות העדכניים),
+(4) אימות סופי דרך describe. בטוח להרצה חוזרת.
+מחליף את: CREATE_FIELDS_DEPLOY.py, CREATE_FIELDS_TOOLING.py, DEBUG_FIELD.py.
+
 ### CREATE_ENTITY.py ⚠️ חלקי
 יוצר את כל הישויות (Custom Objects) והשדות ב-Salesforce.
 17 ישויות. בטוח להרצה חוזרת.
-**בעיה פתוחה:** Lookup ו-Checkbox לא נוצרים — יש שורות DEBUG פעילות.
-**הצעד הבא:** להריץ, לראות שגיאת DEBUG, ולהחליט אם לתקן mdapi או לעבור ל-Deploy API.
+**בעיה פתוחה:** Lookup ו-Checkbox לא נוצרים דרך mdapi — הפתרון עבר ל-CREATE_FIELDS_FINAL.py.
+
+### CREATE_FIELDS_DEPLOY.py / CREATE_FIELDS_TOOLING.py / DEBUG_FIELD.py 🗄️ הוחלפו
+ניסיונות ביניים — הוחלפו על ידי CREATE_FIELDS_FINAL.py (שיוצר גם FLS, בלעדיו
+השדות לא נראים גם אם נוצרו).
 
 ### CREATE_FLOWS_VALIDATION.py ⏳ טיוטה
 Flow ראשון: `validate_importer_small_product_absence` על `RequestProduct__c`.
@@ -145,6 +169,7 @@ Flow ראשון: `validate_importer_small_product_absence` על `RequestProduct_
 ---
 
 ## כיוונים פתוחים לסשן הבא
-1. **לפתור Lookup/Checkbox** — להריץ CREATE_ENTITY.py עם DEBUG ולראות שגיאה מדויקת
-2. **לבחור גישה** — לתקן mdapi או לעבור ל-Deploy API (ZIP) לשדות
-3. **לאחר שהלוקאפים קיימים** — להריץ CREATE_FLOWS_VALIDATION.py
+1. **להריץ CREATE_FIELDS_FINAL.py** — יוצר את כל ה-Lookup/Checkbox + מעניק FLS + מאמת
+2. **אם הכל ירוק** — להריץ CREATE_FLOWS_VALIDATION.py (ה-Lookup RequestId__c יהיה קיים)
+3. **לעדכן את INSPECT_FIELDS.py** — לשקול להוסיף לו השוואה מול Tooling API כדי לזהות
+   פערי FLS (שדה קיים אך מוסתר)
