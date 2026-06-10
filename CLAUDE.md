@@ -125,9 +125,24 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 ניסיונות ביניים — הוחלפו על ידי CREATE_FIELDS_FINAL.py (שיוצר גם FLS, בלעדיו
 השדות לא נראים גם אם נוצרו).
 
-### CREATE_FLOWS_VALIDATION.py ⏳ טיוטה
-Flow ראשון: `validate_importer_small_product_absence` על `RequestProduct__c`.
-**טרם הורץ** — ממתין לכך ש-Lookup `RequestId__c` יקום על `RequestProduct__c`.
+### CREATE_FLOWS.py ⭐ מחולל ולידציות — כל 8 ה-before_save
+יוצר את כל 8 זרימות הולידציה מהאפיון דרך Metadata Deploy API (ZIP).
+כולל בדיקה מוקדמת (preflight) ששדות המפתח קיימים, ואימות FlowDefinition דרך Tooling.
+**להריץ רק אחרי ש-CREATE_FIELDS_FINAL.py ירוק.**
+מחליף את CREATE_FLOWS_VALIDATION.py.
+
+לקחים שמוטמעים בו (פערים בין אפיון הזרימות לסכמה בפועל):
+- `importer_type_cd`/`request_type_cd` הם Picklist בעברית — לא קודים מספריים
+  (1=יבואן ישיר/רישיון חדש, 2=יבואן עקיף/הוספת תוצר, 3=יבואן זעיר/עדכון סיווגים, 4=חידוש)
+- `status_cd` הוא Number
+- traversal ב-Flow לפי שם השדה: `RequestId__c` → `RequestId__r` (לא relationshipName!)
+- `product_count` יושב על `request_product`, לא על `request` כפי שנכתב באפיון
+- אם Deploy של Flow פעיל נכשל: Setup → Process Automation Settings →
+  'Deploy processes and flows as active'
+
+### CREATE_FLOWS_VALIDATION.py 🗄️ הוחלף
+טיוטה ל-Flow בודד — הוחלף על ידי CREATE_FLOWS.py (שגם מתקן בו שני באגים:
+`Request__r` במקום `RequestId__r`, והשוואת Picklist למספר במקום לערך טקסט).
 
 ### INSPECT_FIELDS.py ✅ כלי אבחון
 שולף שמות ושדות מ-Salesforce. בודק 14 ישויות.
@@ -170,6 +185,9 @@ Flow ראשון: `validate_importer_small_product_absence` על `RequestProduct_
 
 ## כיוונים פתוחים לסשן הבא
 1. **להריץ CREATE_FIELDS_FINAL.py** — יוצר את כל ה-Lookup/Checkbox + מעניק FLS + מאמת
-2. **אם הכל ירוק** — להריץ CREATE_FLOWS_VALIDATION.py (ה-Lookup RequestId__c יהיה קיים)
-3. **לעדכן את INSPECT_FIELDS.py** — לשקול להוסיף לו השוואה מול Tooling API כדי לזהות
-   פערי FLS (שדה קיים אך מוסתר)
+2. **אם הכל ירוק** — להריץ CREATE_FLOWS.py (כל 8 הולידציות, כולל preflight)
+3. **שלב הזרימות הבא** — זרימות עדכון סטטוס on_field_change (24 נותרו מתוך 32 ב-CSV):
+   set_field על אותה רשומה = before_save; `call_service: add_request_status` ממופה
+   ליצירת רשומת RequestLog__c; אינטגרציות חיצוניות (רשם חברות, מיסים, פלילי) —
+   דורשות Named Credential או stub
+4. **לעדכן את INSPECT_FIELDS.py** — לשקול השוואה מול Tooling API לזיהוי פערי FLS
