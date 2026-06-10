@@ -181,22 +181,20 @@ def flow_xml(flow):
         for (left, op, right) in flow["conditions"]
     )
 
+    # סדר האלמנטים: אלפביתי — כנדרש בסכמת ה-Metadata API (כמו retrieve של sfdx)
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>{API_VERSION}</apiVersion>
-    <description>{escape(flow["label"])}</description>
-    <label>{escape(flow["label"])}</label>
-    <processType>AutoLaunchedFlow</processType>
-    <start>
+    <customErrors>
+        <name>Raise_Error</name>
+        <label>שגיאת ולידציה</label>
         <locationX>176</locationX>
-        <locationY>48</locationY>
-        <connector>
-            <targetReference>Check_Conditions</targetReference>
-        </connector>
-        <object>{flow["object"]}</object>
-        <recordTriggerType>CreateAndUpdate</recordTriggerType>
-        <triggerType>RecordBeforeSave</triggerType>
-    </start>
+        <locationY>288</locationY>
+        <customErrorMessages>
+            <errorMessage>{escape(flow["error"])}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
     <decisions>
         <name>Check_Conditions</name>
         <label>בדיקת תנאים</label>
@@ -213,16 +211,19 @@ def flow_xml(flow):
             <label>הפרה</label>
         </rules>
     </decisions>
-    <customErrors>
-        <name>Raise_Error</name>
-        <label>שגיאת ולידציה</label>
+    <description>{escape(flow["label"])}</description>
+    <label>{escape(flow["label"])}</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
         <locationX>176</locationX>
-        <locationY>288</locationY>
-        <customErrorMessages>
-            <errorMessage>{escape(flow["error"])}</errorMessage>
-            <isFieldError>false</isFieldError>
-        </customErrorMessages>
-    </customErrors>
+        <locationY>48</locationY>
+        <connector>
+            <targetReference>Check_Conditions</targetReference>
+        </connector>
+        <object>{flow["object"]}</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
     <status>Active</status>
 </Flow>"""
 

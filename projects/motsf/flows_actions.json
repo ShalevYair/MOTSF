@@ -1,0 +1,670 @@
+[
+  {
+    "kind": "action",
+    "name": "Submit_Request",
+    "label": "הגשת בקשה",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.SubmitButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "number",
+            2
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      },
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "number",
+            3
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        3
+      ],
+      "SubmitButton__c": [
+        "boolean",
+        false
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Return_For_Data_Completion",
+    "label": "החזרה להשלמת נתונים/מסמכים",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.SendForCompletionButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          3
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "number",
+            4
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        4
+      ],
+      "SendForCompletionButton__c": [
+        "boolean",
+        false
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Reject_Request",
+    "label": "דחיית בקשה",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.RejectRequestButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          3
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          6
+        ]
+      ]
+    ],
+    "logic": "1 AND (2 OR 3)",
+    "creates": [
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "number",
+            5
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        5
+      ],
+      "RejectRequestButton__c": [
+        "boolean",
+        false
+      ]
+    },
+    "skipped": [
+      "send_notification request_rejected — ממתין להחלטה על תבניות מייל"
+    ]
+  },
+  {
+    "kind": "action",
+    "name": "Approve_Request_By_Import_Manager",
+    "label": "אישור בקשה - מנהל תחום יבוא",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ApproveRequestButtonImportManager__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          3
+        ]
+      ],
+      [
+        "$Record.AllProductsApproved__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.AllDocumentsApproved__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "number",
+            6
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      },
+      {
+        "object": "RequestApproval__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "ApprovalCd__c": [
+            "string",
+            "אישור תחום יבוא"
+          ],
+          "ApprovalDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        6
+      ],
+      "ApproveRequestButtonImportManager__c": [
+        "boolean",
+        false
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Approve_Request_By_Department_Manager",
+    "label": "אישור בקשה - מנהל אגף",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ApproveRequestButtonDepartmentManager__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          6
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "number",
+            7
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      },
+      {
+        "object": "RequestApproval__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "ApprovalCd__c": [
+            "string",
+            "אישור מנהל אגף"
+          ],
+          "ApprovalDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      },
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "number",
+            8
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        8
+      ],
+      "ApproveRequestButtonDepartmentManager__c": [
+        "boolean",
+        false
+      ]
+    },
+    "skipped": [
+      "send_notification request_awaiting_payment — ממתין להחלטה על תבניות מייל"
+    ]
+  },
+  {
+    "kind": "action",
+    "name": "Process_Payment_Confirmation",
+    "label": "קליטת אישור תשלום",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.PaymentStatus__c",
+        "EqualTo",
+        [
+          "string",
+          "confirmed"
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          8
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "number",
+            9
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        9
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Update_Product_Status_Approved",
+    "label": "עדכון סטטוס תוצר - מאושר",
+    "object": "RequestProduct__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ApproveProductButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.AllProductDocumentsApproved__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestProductLog__c",
+        "fields": {
+          "RequestProductId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestProductStatusCd__c": [
+            "number",
+            2
+          ],
+          "RequestProductStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        2
+      ],
+      "ApproveProductButton__c": [
+        "boolean",
+        false
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Update_Product_Status_Awaiting_Completion",
+    "label": "עדכון סטטוס תוצר - ממתין להשלמות",
+    "object": "RequestProduct__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.SendProductForCompletionButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.AllProductDocumentsApproved__c",
+        "EqualTo",
+        [
+          "boolean",
+          false
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestProductLog__c",
+        "fields": {
+          "RequestProductId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestProductStatusCd__c": [
+            "number",
+            3
+          ],
+          "RequestProductStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        3
+      ],
+      "SendProductForCompletionButton__c": [
+        "boolean",
+        false
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Update_Product_Status_Rejected",
+    "label": "עדכון סטטוס תוצר - נדחה",
+    "object": "RequestProduct__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.RejectProductButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestProductLog__c",
+        "fields": {
+          "RequestProductId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestProductStatusCd__c": [
+            "number",
+            4
+          ],
+          "RequestProductStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        4
+      ],
+      "RejectProductButton__c": [
+        "boolean",
+        false
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Update_Document_Status_Approved",
+    "label": "עדכון סטטוס מסמך - מאושר",
+    "object": "RequestDocument__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.StatusCd__c",
+        "IsChanged",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          4
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestDocumentLog__c",
+        "fields": {
+          "DocumentId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "DocumentStatusCd__c": [
+            "number",
+            4
+          ],
+          "DocumentStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {}
+  },
+  {
+    "kind": "action",
+    "name": "Update_Document_Status_Rejected",
+    "label": "עדכון סטטוס מסמך - נדחה",
+    "object": "RequestDocument__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.StatusCd__c",
+        "IsChanged",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          3
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestDocumentLog__c",
+        "fields": {
+          "DocumentId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "DocumentStatusCd__c": [
+            "number",
+            3
+          ],
+          "DocumentStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {},
+    "skipped": [
+      "show_error_message 'הערת בדיקה חובה' — שייך לולידציית before_save נפרדת"
+    ]
+  }
+]

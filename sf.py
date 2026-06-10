@@ -125,19 +125,34 @@ def cmd_fields(client, project):
 
 def cmd_flows(client, project):
     flow_specs = load_json(project, "flows_validations.json")
-    # JSON מחזיר רשימות — המחולל מצפה ל-tuples באיברי conditions
+    actions_path = project["_dir"] / "flows_actions.json"
+    if actions_path.exists():
+        flow_specs += json.loads(actions_path.read_text(encoding="utf-8"))
+    # JSON מחזיר רשימות — המחולל מצפה ל-tuples באיברי conditions ו-values
     for f in flow_specs:
         f["conditions"] = [(c[0], c[1], (c[2][0], c[2][1])) for c in f["conditions"]]
+        for create in f.get("creates", []):
+            create["fields"] = {k: (v[0], v[1]) for k, v in create["fields"].items()}
+        if f.get("updates"):
+            f["updates"] = {k: (v[0], v[1]) for k, v in f["updates"].items()}
 
     header("🔎  בדיקה מוקדמת: שדות שהזרימות תלויות בהם")
     needed = {}
     for f in flow_specs:
         for (left, _op, right) in f["conditions"]:
             for ref in [left] + ([right[1]] if right[0] == "ref" else []):
+                if not ref.startswith("$Record."):
+                    continue
                 # $Record.A__r.B__c — בודקים רק את השדה הראשון בשרשרת על ישות הזרימה
                 first = ref.replace("$Record.", "").split(".")[0]
                 field = first.replace("__r", "__c")
-                needed.setdefault(f["object"], set()).add(field)
+                if field != "Id":
+                    needed.setdefault(f["object"], set()).add(field)
+        for field in f.get("updates", {}):
+            needed.setdefault(f["object"], set()).add(field)
+        for create in f.get("creates", []):
+            for field in create["fields"]:
+                needed.setdefault(create["object"], set()).add(field)
     inv = real_fields(client, list(needed))
     missing = []
     for obj, fields in needed.items():
@@ -150,7 +165,7 @@ def cmd_flows(client, project):
         return False
     print("  ✅ כל השדות הנדרשים קיימים")
 
-    header(f"🚀  Deploy {len(flow_specs)} זרימות ולידציה")
+    header(f"🚀  Deploy {len(flow_specs)} זרימות (ולידציות + פעולות)")
     success, errors = deploy_and_wait(client, build_flows_package(flow_specs))
     if any("active" in msg.lower() for _, msg in errors):
         print("\n  💡 אם השגיאה על Flow פעיל: Setup → Process Automation Settings →")

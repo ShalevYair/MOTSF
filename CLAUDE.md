@@ -23,7 +23,8 @@ sftools/                  ← הערכה הגנרית (רב-פעמית, לכל �
 projects/motsf/           ← הגדרות הפרויקט כדאטה (JSON), לא קוד
   project.json            ← ישויות, Permission Set, פרופיל
   fields.json             ← 38 שדות Lookup/Checkbox
-  flows_validations.json  ← 8 זרימות ולידציה
+  flows_validations.json  ← 8 זרימות ולידציה (before_save + customError)
+  flows_actions.json      ← 11 זרימות פעולה (after_save: לוגים + עדכון סטטוס)
 sf.py                     ← CLI: inspect / fields / flows / all
 ```
 
@@ -208,11 +209,33 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 
 ---
 
+## מצב הזרימות: 19 מתוך 32 ממומשות
+
+### ✅ ממומשות (ב-projects/motsf/)
+- 8 ולידציות before_save (flows_validations.json)
+- 11 זרימות פעולה after_save (flows_actions.json) — דפוס: כפתור → לוגים → עדכון
+  סטטוס → איפוס כפתור (האיפוס מונע לולאת טריגר)
+
+### מיפוי call_service → יצירת רשומות (מוטמע ב-flows_actions.json)
+| service | רשומה שנוצרת |
+|---|---|
+| `add_request_status` | RequestLog__c (RequestId, RequestStatusCd, RequestStatusDate) |
+| `add_product_status` | RequestProductLog__c |
+| `add_document_status` | RequestDocumentLog__c |
+| `add_request_approval` | RequestApproval__c (ApprovalCd = ערך Picklist בעברית) |
+
+### ⏸️ 13 זרימות נדחו — וסיבתן
+- **4 אינטגרציות חיצוניות** (רשם חברות, רשות מיסים, רישום פלילי ×2) — דורשות
+  Named Credential או stub — **החלטת משתמש**
+- **3 התראות מייל** (תזכורת השלמה, התראת מסמכים, התראת חידוש) — דורשות
+  תבניות מייל — **החלטת משתמש**
+- **generate_license_pdf + send_license_to_importer** — הפקת PDF ושליחתו
+- **add_required_document_by_*** — סמנטיקה לא ברורה (רשומה יוצרת רשומה זהה?)
+- **update_importer_on_license_approval** — מערכת MF חיצונית
+- **update_license_product_expiration** — פער סכמה: אין `request_id` על `license_product`
+- חלק מהזרימות הממומשות מדלגות על צעד notification — מתועד בשדה `skipped` ב-JSON
+
 ## כיוונים פתוחים לסשן הבא
-1. **להריץ CREATE_FIELDS_FINAL.py** — יוצר את כל ה-Lookup/Checkbox + מעניק FLS + מאמת
-2. **אם הכל ירוק** — להריץ CREATE_FLOWS.py (כל 8 הולידציות, כולל preflight)
-3. **שלב הזרימות הבא** — זרימות עדכון סטטוס on_field_change (24 נותרו מתוך 32 ב-CSV):
-   set_field על אותה רשומה = before_save; `call_service: add_request_status` ממופה
-   ליצירת רשומת RequestLog__c; אינטגרציות חיצוניות (רשם חברות, מיסים, פלילי) —
-   דורשות Named Credential או stub
-4. **לעדכן את INSPECT_FIELDS.py** — לשקול השוואה מול Tooling API לזיהוי פערי FLS
+1. **להריץ `python sf.py all`** — שדות + FLS + כל 19 הזרימות, עם אימות בכל שלב
+2. **החלטות משתמש לזרימות שנדחו** — stub או Named Credential לאינטגרציות; תבניות מייל
+3. **לעדכן את INSPECT_FIELDS.py** — או פשוט להשתמש ב-`python sf.py inspect` (כבר משווה Tooling מול describe)
