@@ -1,0 +1,250 @@
+[
+  {
+    "name": "Validate_Importer_Small_Product_Absence",
+    "label": "ולידציה: יבואן זעיר ללא תוצרים",
+    "object": "RequestProduct__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.RequestId__r.ImporterTypeCd__c",
+        "EqualTo",
+        [
+          "string",
+          "יבואן זעיר"
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "יבואן זעיר אינו יכול להגדיר תוצרים"
+  },
+  {
+    "name": "Validate_Importer_Direct_Single_Product",
+    "label": "ולידציה: יבואן ישיר - תוצר יחיד",
+    "object": "RequestProduct__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.RequestId__r.ImporterTypeCd__c",
+        "EqualTo",
+        [
+          "string",
+          "יבואן ישיר"
+        ]
+      ],
+      [
+        "$Record.RequestId__r.RequestTypeCd__c",
+        "EqualTo",
+        [
+          "string",
+          "רישיון חדש"
+        ]
+      ],
+      [
+        "$Record.ProductCount__c",
+        "GreaterThan",
+        [
+          "number",
+          1
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "בבקשה לרישיון חדש ליבואן ישיר ניתן להגדיר תוצר אחד בלבד"
+  },
+  {
+    "name": "Validate_Importer_Indirect_Product_Count",
+    "label": "ולידציה: יבואן עקיף - כמות תוצרים",
+    "object": "RequestProduct__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.RequestId__r.ImporterTypeCd__c",
+        "EqualTo",
+        [
+          "string",
+          "יבואן עקיף"
+        ]
+      ],
+      [
+        "$Record.RequestId__r.RequestTypeCd__c",
+        "EqualTo",
+        [
+          "string",
+          "רישיון חדש"
+        ]
+      ],
+      [
+        "$Record.RequestId__r.RequestTypeCd__c",
+        "EqualTo",
+        [
+          "string",
+          "הוספת תוצר"
+        ]
+      ],
+      [
+        "$Record.ProductCount__c",
+        "GreaterThan",
+        [
+          "number",
+          15
+        ]
+      ]
+    ],
+    "logic": "1 AND (2 OR 3) AND 4",
+    "error": "ניתן להגדיר 1 עד 15 תוצרים בלבד תחת סוכן מורשה"
+  },
+  {
+    "name": "Validate_Classification_Removal",
+    "label": "ולידציה: הסרת סיווגים",
+    "object": "RequestProductClassification__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.RequestProductId__r.RequestId__r.RequestTypeCd__c",
+        "EqualTo",
+        [
+          "string",
+          "עדכון סיווג/ים בתוצר קיים"
+        ]
+      ],
+      [
+        "$Record.IsActive__c",
+        "EqualTo",
+        [
+          "boolean",
+          false
+        ]
+      ],
+      [
+        "$Record.RequestProductId__r.ActiveClassificationCount__c",
+        "EqualTo",
+        [
+          "number",
+          1
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "לא ניתן להסיר את כל הסיווגים הקיימים בתוצר. יש להשאיר לפחות סיווג אחד בתוצר"
+  },
+  {
+    "name": "Validate_Duplicate_Product_Classification_Direct",
+    "label": "ולידציה: תוצר/סיווג כפול (יבואן ישיר)",
+    "object": "RequestProduct__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.RequestId__r.ImporterTypeCd__c",
+        "EqualTo",
+        [
+          "string",
+          "יבואן ישיר"
+        ]
+      ],
+      [
+        "$Record.RequestId__r.RequestTypeCd__c",
+        "EqualTo",
+        [
+          "string",
+          "הוספת תוצר"
+        ]
+      ],
+      [
+        "$Record.IsDuplicateProductClassification__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "אין לאפשר הוספת תוצר עם סיווג אחד או יותר כאשר נתוני התוצר והסיווג/ים כבר קיימים ברישיון"
+  },
+  {
+    "name": "Validate_Duplicate_Product_Indirect",
+    "label": "ולידציה: תוצר כפול (יבואן עקיף)",
+    "object": "RequestProduct__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.RequestId__r.ImporterTypeCd__c",
+        "EqualTo",
+        [
+          "string",
+          "יבואן עקיף"
+        ]
+      ],
+      [
+        "$Record.RequestId__r.RequestTypeCd__c",
+        "EqualTo",
+        [
+          "string",
+          "הוספת תוצר"
+        ]
+      ],
+      [
+        "$Record.IsDuplicateProductUnderSameAgent__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "לא ניתן להוסיף תוצר שכבר קיים ברישיון תחת אותו סוכן מורשה"
+  },
+  {
+    "name": "Validate_Required_Fields_On_Submit",
+    "label": "ולידציה: שדות חובה בהגשה",
+    "object": "Request__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          2
+        ]
+      ],
+      [
+        "$Record.ApplicantFirstName__c",
+        "IsNull",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "שדה חובה: שם פרטי של מגיש הבקשה"
+  },
+  {
+    "name": "Validate_Required_Documents_On_Submit",
+    "label": "ולידציה: מסמכי חובה בהגשה",
+    "object": "Request__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          2
+        ]
+      ],
+      [
+        "$Record.RequiredDocumentsAttachedCount__c",
+        "NotEqualTo",
+        [
+          "ref",
+          "$Record.RequiredDocumentsTotalCount__c"
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "יש לצרף את כלל מסמכי החובה"
+  }
+]

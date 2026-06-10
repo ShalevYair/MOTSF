@@ -1,0 +1,68 @@
+"""
+sftools.client — לקוח מאוחד ל-REST API, Tooling API ו-Composite.
+"""
+
+import requests
+from urllib.parse import quote
+
+API_VERSION = "60.0"
+
+
+class SfClient:
+    def __init__(self, instance_url, access_token, api_version=API_VERSION):
+        self.instance_url = instance_url
+        self.access_token = access_token
+        self.api_version = api_version
+        self.api = f"{instance_url}/services/data/v{api_version}"
+        self.headers = {
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json",
+        }
+
+    # ------------------------------------------------------------------ REST
+
+    def soql(self, query):
+        r = requests.get(f"{self.api}/query?q={quote(query)}",
+                         headers=self.headers, timeout=30)
+        r.raise_for_status()
+        return r.json().get("records", [])
+
+    def describe(self, sobject):
+        """describe של REST — מציג רק שדות שיש עליהם FLS למשתמש הנוכחי!"""
+        r = requests.get(f"{self.api}/sobjects/{sobject}/describe",
+                         headers=self.headers, timeout=30)
+        if r.status_code != 200:
+            return None
+        return r.json()
+
+    def insert(self, sobject, body):
+        return requests.post(f"{self.api}/sobjects/{sobject}",
+                             headers=self.headers, json=body, timeout=30)
+
+    def composite_insert(self, records):
+        """הכנסה בצבירים של עד 200. מחזיר (created_count, [(record, error)])."""
+        created, failed = 0, []
+        for i in range(0, len(records), 200):
+            chunk = records[i:i + 200]
+            r = requests.post(f"{self.api}/composite/sobjects", headers=self.headers,
+                              json={"allOrNone": False, "records": chunk}, timeout=60)
+            results = r.json() if r.status_code == 200 else None
+            if not isinstance(results, list):
+                failed.extend((rec, str(results or r.text[:300])) for rec in chunk)
+                continue
+            for rec, res in zip(chunk, results):
+                if res.get("success"):
+                    created += 1
+                else:
+                    errs = "; ".join(e.get("message", "") for e in res.get("errors", []))
+                    failed.append((rec, errs))
+        return created, failed
+
+    # --------------------------------------------------------------- Tooling
+
+    def tooling_query(self, query):
+        """שאילתת Tooling — מציגה מטאדאטה בלי תלות ב-FLS."""
+        url = f"{self.api}/tooling/query"
+        r = requests.get(url, headers=self.headers, params={"q": query}, timeout=30)
+        r.raise_for_status()
+        return r.json().get("records", [])

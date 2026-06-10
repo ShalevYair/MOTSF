@@ -1,0 +1,192 @@
+"""
+sf.py — CLI אחד לכל פעולות ה-Salesforce, מבוסס על חבילת sftools.
+
+כל פרויקט מוגדר בתיקייה משלו (ברירת מחדל: projects/motsf) עם קבצי JSON:
+  project.json            — שם, רשימת ישויות, Permission Set, פרופיל אדמין
+  fields.json             — הגדרות שדות (כל הסוגים, כולל Lookup/Checkbox)
+  flows_validations.json  — זרימות ולידציה (before_save)
+
+שימוש:
+  python sf.py inspect              # מה קיים, ואילו שדות מוסתרים על ידי FLS
+  python sf.py fields               # פריסת שדות חסרים + FLS + אימות
+  python sf.py flows                # פריסת זרימות הולידציה + אימות
+  python sf.py all                  # fields ואז flows
+  python sf.py --project projects/אחר fields
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from sftools import load_config, jwt_login, SfClient
+from sftools.deploy import deploy_and_wait
+from sftools.inventory import real_fields, visible_fields, fls_gaps
+from sftools.fls import ensure_permission_set, profile_permission_set_id, grant_fls
+from sftools.generators.fields import build_fields_package
+from sftools.generators.flows import build_flows_package, verify_flows
+
+
+def load_project(project_dir):
+    p = Path(project_dir)
+    project = json.loads((p / "project.json").read_text(encoding="utf-8"))
+    project["_dir"] = p
+    return project
+
+
+def load_json(project, filename):
+    path = project["_dir"] / filename
+    if not path.exists():
+        sys.exit(f"❌ {path} לא קיים")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def header(text):
+    print("\n" + "=" * 60)
+    print(text)
+    print("=" * 60)
+
+
+# ---------------------------------------------------------------------------
+# פקודות
+# ---------------------------------------------------------------------------
+
+def cmd_inspect(client, project):
+    header("🔎  מלאי אמיתי (Tooling) מול נראה (describe)")
+    objects = project["objects"]
+    inv = real_fields(client, objects)
+    for obj in objects:
+        fields = inv[obj]
+        if fields is None:
+            print(f"  ❌ {obj:<40} הישות לא קיימת")
+            continue
+        visible = visible_fields(client, obj) or set()
+        hidden = fields - visible
+        mark = "✅" if not hidden else "⚠️ "
+        print(f"  {mark} {obj:<40} {len(fields)} שדות, {len(hidden)} מוסתרים (FLS)")
+        for h in sorted(hidden):
+            print(f"        🙈 {h}")
+
+
+def cmd_fields(client, project):
+    objects = project["objects"]
+    field_specs = load_json(project, "fields.json")
+
+    header("🔎  שלב 1: מלאי שדות אמיתי (Tooling API — עוקף FLS)")
+    inv = real_fields(client, objects)
+    missing_objects = [o for o, f in inv.items() if f is None]
+    for obj in missing_objects:
+        print(f"  ⚠️  הישות {obj} לא קיימת ב-org")
+    missing = [s for s in field_specs
+               if inv.get(s["object"]) is not None and s["name"] not in inv[s["object"]]]
+    print(f"  📊 {len(field_specs) - len(missing)} שדות כבר קיימים, {len(missing)} חסרים")
+
+    if missing:
+        header(f"🚀  שלב 2: Deploy {len(missing)} שדות (Metadata ZIP)")
+        ok, _ = deploy_and_wait(client, build_fields_package(missing))
+        inv = real_fields(client, objects)
+    else:
+        print("\n🚀  שלב 2: אין שדות חסרים לפריסה — מדלג")
+
+    header("🔓  שלב 3: FLS — הענקת הרשאות שדה")
+    ps_cfg = project.get("permission_set", {})
+    cfg = client._cfg if hasattr(client, "_cfg") else {}
+    ps_id = ensure_permission_set(
+        client, ps_cfg.get("name", "Project_Full"), ps_cfg.get("label", "Project Full Access"),
+        objects=objects, assign_to_username=cfg.get("username"))
+    if ps_id:
+        grant_fls(client, ps_id, f"Permission Set {ps_cfg.get('name')}", inv)
+    admin_profile = project.get("admin_profile", "System Administrator")
+    admin_ps = profile_permission_set_id(client, admin_profile)
+    if admin_ps:
+        grant_fls(client, admin_ps, f"פרופיל {admin_profile}", inv)
+    else:
+        print(f"  ⚠️  לא נמצא Permission Set של הפרופיל {admin_profile}")
+
+    header("🧪  שלב 4: אימות סופי (REST describe)")
+    all_ok = True
+    by_obj = {}
+    for s in field_specs:
+        by_obj.setdefault(s["object"], set()).add(s["name"])
+    for obj, expected in sorted(by_obj.items()):
+        visible = visible_fields(client, obj)
+        if visible is None:
+            print(f"  ❌ {obj:<40} describe נכשל")
+            all_ok = False
+            continue
+        missing_vis = expected - visible
+        mark = "✅" if not missing_vis else "❌"
+        print(f"  {mark} {obj:<40} {len(expected - missing_vis)}/{len(expected)}")
+        for m in sorted(missing_vis):
+            print(f"      ❌ חסר: {m}")
+            all_ok = False
+    return all_ok
+
+
+def cmd_flows(client, project):
+    flow_specs = load_json(project, "flows_validations.json")
+    # JSON מחזיר רשימות — המחולל מצפה ל-tuples באיברי conditions
+    for f in flow_specs:
+        f["conditions"] = [(c[0], c[1], (c[2][0], c[2][1])) for c in f["conditions"]]
+
+    header("🔎  בדיקה מוקדמת: שדות שהזרימות תלויות בהם")
+    needed = {}
+    for f in flow_specs:
+        for (left, _op, right) in f["conditions"]:
+            for ref in [left] + ([right[1]] if right[0] == "ref" else []):
+                # $Record.A__r.B__c — בודקים רק את השדה הראשון בשרשרת על ישות הזרימה
+                first = ref.replace("$Record.", "").split(".")[0]
+                field = first.replace("__r", "__c")
+                needed.setdefault(f["object"], set()).add(field)
+    inv = real_fields(client, list(needed))
+    missing = []
+    for obj, fields in needed.items():
+        existing = inv.get(obj) or set()
+        missing += [f"{obj}.{fld}" for fld in sorted(fields - existing)]
+    if missing:
+        print("  ❌ שדות חסרים — הרץ קודם: python sf.py fields")
+        for m in missing:
+            print(f"     • {m}")
+        return False
+    print("  ✅ כל השדות הנדרשים קיימים")
+
+    header(f"🚀  Deploy {len(flow_specs)} זרימות ולידציה")
+    success, errors = deploy_and_wait(client, build_flows_package(flow_specs))
+    if any("active" in msg.lower() for _, msg in errors):
+        print("\n  💡 אם השגיאה על Flow פעיל: Setup → Process Automation Settings →")
+        print("     'Deploy processes and flows as active' והרץ שוב.")
+
+    header("🧪  אימות (Tooling — FlowDefinition)")
+    return verify_flows(client, [f["name"] for f in flow_specs])
+
+
+COMMANDS = {
+    "inspect": cmd_inspect,
+    "fields": cmd_fields,
+    "flows": cmd_flows,
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="כלי ניהול Salesforce דרך API")
+    parser.add_argument("command", choices=list(COMMANDS) + ["all"])
+    parser.add_argument("--project", default="projects/motsf", help="תיקיית הגדרות הפרויקט")
+    args = parser.parse_args()
+
+    project = load_project(args.project)
+    cfg = load_config(Path(__file__).parent)
+    instance_url, access_token = jwt_login(cfg)
+    client = SfClient(instance_url, access_token)
+    client._cfg = cfg  # נדרש לשיוך Permission Set למשתמש
+
+    if args.command == "all":
+        if cmd_fields(client, project):
+            cmd_flows(client, project)
+        else:
+            print("\n⚠️  שלב השדות לא ירוק — flows לא הורץ.")
+    else:
+        COMMANDS[args.command](client, project)
+
+
+if __name__ == "__main__":
+    main()

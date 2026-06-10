@@ -1,11 +1,36 @@
 # MOTSF — מערכת ניהול רישיונות יבואן על Salesforce
 
 ## על הפרויקט
-מערכת, בנויה על גבי Salesforce Sandbox.
+**המטרה האמיתית: בניית ערכת כלים (sftools) לניהול Salesforce דרך API** —
+כך שבפרויקט הבא אפשר יהיה להתחבר ל-org חדש ולעבוד מיד.
+MOTSF (מערכת רישיונות יבואן על Sandbox) היא פרויקט הניסוי הראשון של הערכה.
+הרשומות והזרימות הספציפיות הן אמצעי — הכלי הוא התוצר.
+
 כל הישויות, השדות והקונפיגורציה נוצרים דרך Salesforce Metadata API ו-REST API
-באמצעות Python + `simple_salesforce`.
-הקבצים יורדים על ידי המשתמש למחשב מקומי ושם הוא מריץ אותם.
-המטרה זה ללמוד איך יוצרים ומעדכנים את SALESFORCE באמצעות API.
+באמצעות Python. הקבצים יורדים על ידי המשתמש למחשב מקומי ושם הוא מריץ אותם.
+
+## ארכיטקטורה
+
+```
+sftools/                  ← הערכה הגנרית (רב-פעמית, לכל פרויקט)
+  auth.py                 ← JWT Bearer Flow
+  client.py               ← SfClient: SOQL / Tooling / Composite / describe
+  deploy.py               ← Metadata Deploy ZIP (הדרך שמוכחת כעובדת)
+  inventory.py            ← מלאי שדות אמיתי + זיהוי פערי FLS
+  fls.py                  ← Permission Sets / ObjectPermissions / FieldPermissions
+  generators/fields.py    ← XML לכל סוגי השדות (כולל Lookup/Checkbox)
+  generators/flows.py     ← XML לזרימות ולידציה (before_save)
+projects/motsf/           ← הגדרות הפרויקט כדאטה (JSON), לא קוד
+  project.json            ← ישויות, Permission Set, פרופיל
+  fields.json             ← 38 שדות Lookup/Checkbox
+  flows_validations.json  ← 8 זרימות ולידציה
+sf.py                     ← CLI: inspect / fields / flows / all
+```
+
+פרויקט חדש = תיקייה חדשה תחת `projects/` עם שלושה קבצי JSON. אפס קוד חדש.
+
+הסקריפטים הוותיקים (CREATE_*.py) נשארים עד שהערכה תאומת מול ה-org —
+נבדק שהיא מייצרת XML זהה בייט-לבייט לסקריפטים המוכחים.
 
 ## אימות
 JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, Consumer Key).
