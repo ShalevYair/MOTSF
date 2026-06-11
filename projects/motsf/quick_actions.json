@@ -1,0 +1,80 @@
+[
+  {
+    "object": "Request__c",
+    "name": "Submit",
+    "label": "הגש בקשה",
+    "set": { "SubmitButton__c": "true" }
+  },
+  {
+    "object": "Request__c",
+    "name": "Check_Criminal_Record",
+    "label": "בדוק רישום פלילי",
+    "set": { "CheckCriminalRecordButton__c": "true" }
+  },
+  {
+    "object": "Request__c",
+    "name": "Return_For_Completion",
+    "label": "החזר להשלמת נתונים",
+    "set": { "SendForCompletionButton__c": "true" }
+  },
+  {
+    "object": "Request__c",
+    "name": "Reject",
+    "label": "דחה בקשה",
+    "set": { "RejectRequestButton__c": "true" }
+  },
+  {
+    "object": "Request__c",
+    "name": "Approve_Import_Manager",
+    "label": "אשר — מנהל תחום יבוא",
+    "set": { "ApproveRequestButtonImportManager__c": "true" }
+  },
+  {
+    "object": "Request__c",
+    "name": "Approve_Department_Manager",
+    "label": "אשר — מנהל אגף",
+    "set": { "ApproveRequestButtonDepartmentManager__c": "true" }
+  },
+  {
+    "object": "Request__c",
+    "name": "Generate_PDF",
+    "label": "הפק PDF",
+    "set": { "GeneratePdfPreviewButton__c": "true" }
+  },
+  {
+    "object": "Request__c",
+    "name": "Send_License",
+    "label": "שדר רישיון",
+    "set": { "SendLicenseButton__c": "true" }
+  },
+  {
+    "object": "RequestProduct__c",
+    "name": "Approve_Product",
+    "label": "אשר תוצר",
+    "set": { "ApproveProductButton__c": "true" }
+  },
+  {
+    "object": "RequestProduct__c",
+    "name": "Return_Product_For_Completion",
+    "label": "החזר להשלמה",
+    "set": { "SendProductForCompletionButton__c": "true" }
+  },
+  {
+    "object": "RequestProduct__c",
+    "name": "Reject_Product",
+    "label": "דחה תוצר",
+    "set": { "RejectProductButton__c": "true" }
+  },
+  {
+    "object": "RequestDocument__c",
+    "name": "Approve_Document",
+    "label": "אשר מסמך",
+    "set": { "StatusCd__c": "4" }
+  },
+  {
+    "object": "RequestDocument__c",
+    "name": "Reject_Document",
+    "label": "דחה מסמך",
+    "set": { "StatusCd__c": "3" }
+  }
+]
