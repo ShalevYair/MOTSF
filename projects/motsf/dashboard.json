@@ -48,7 +48,7 @@
         "report": "MOTSF_Reports/MOTSF_Requests_By_Status"
       },
       {
-        "type": "HorizontalBarGrouped",
+        "type": "Bar",
         "title": "מסמכים לפי סטטוס",
         "header": "סטטוס מסמכים",
         "report": "MOTSF_Reports/MOTSF_Documents_By_Status"
@@ -56,7 +56,7 @@
     ],
     "right": [
       {
-        "type": "BarGrouped",
+        "type": "Column",
         "title": "תוצרים לפי סטטוס",
         "header": "סטטוס תוצרים",
         "report": "MOTSF_Reports/MOTSF_Products_By_Status"

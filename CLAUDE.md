@@ -164,6 +164,19 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 - טאבים של האפליקציה הצביעו על הישויות הישנות (Permit__c, Document__c) —
   נוצרו טאבים חדשים והוחלפו ב-nav
 
+### Reports & Dashboards — לקחים (2026-06-11)
+- **reportType של custom object: `CustomEntity$Request__c`** — לא `Request__c`!
+  אחרת `invalid report type` (אומת בהרצה)
+- עמודות בדוח על custom object: שדות סטנדרטיים עם קידומת `CUST_`
+  (CUST_NAME, CUST_CREATED_DATE), שדות מותאמים בפורמט `Obj__c$Field__c` (עם `$`)
+- **`HorizontalBarGrouped` לא קיים ב-DashboardComponentType** — הגרף האופקי הוא
+  `Bar`; חוקיים: Bar/Column/Line (+Grouped/Stacked), Donut, Pie, Metric, Funnel
+- תיקיות נפרסות כ-member של Report/Dashboard עם קובץ `<Folder>-meta.xml` —
+  אין טיפוס ReportFolder/DashboardFolder ב-package.xml
+- pre-flight ב-`sf.py dashboard`: `GET /analytics/reportTypes` מאמת שה-report
+  types קיימים לפני deploy — אם חסר (Reports לא מאופשר על הישות) עוצרים
+  עם הסבר במקום להיכשל בלולאה
+
 ### Page Layouts — לקחים (2026-06-11, sf.py layouts עובד!)
 - שדה חדש מה-API לא מתווסף ל-Layout אוטומטית (כמו FLS) — חובה לפרוס Layout
 - שדה Name חייב behavior=Required (לא Edit)
