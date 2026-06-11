@@ -52,6 +52,7 @@ sftools/                  ← הערכה הגנרית (רב-פעמית, לכל �
   auth.py                 ← JWT Bearer Flow
   client.py               ← SfClient: SOQL / Tooling / Composite / describe
   deploy.py               ← Metadata Deploy ZIP (הדרך שמוכחת כעובדת)
+  retrieve.py             ← Metadata Retrieve ZIP — לראות איך SF מקודד רכיב
   inventory.py            ← מלאי שדות אמיתי + זיהוי פערי FLS
   fls.py                  ← Permission Sets / ObjectPermissions / FieldPermissions
   generators/fields.py    ← XML לכל סוגי השדות (כולל Lookup/Checkbox + defaults)
@@ -65,7 +66,7 @@ projects/motsf/           ← הגדרות הפרויקט כדאטה (JSON), ל�
   flows_actions.json      ← 15 זרימות פעולה (11 סטטוס/לוגים + 4 stubs)
   app_home.json           ← עמוד הבית, טאבים, List Views
   seed.json               ← 19 רשומות דמו
-sf.py                     ← CLI: inspect / fields / flows / home / seed / all
+sf.py                     ← CLI: inspect / fields / flows / home / seed / retrieve / all
 ```
 
 פרויקט חדש = תיקייה חדשה תחת `projects/` עם קבצי JSON. אפס קוד חדש.
@@ -229,7 +230,10 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 ## קבצים
 
 ### sf.py + sftools/ + projects/motsf/ ⭐ הכלי הראשי — הכל עובר דרכו
-`python sf.py inspect|fields|flows|home|seed|all`. ראו ארכיטקטורה למעלה.
+`python sf.py inspect|fields|flows|home|seed|retrieve|all`. ראו ארכיטקטורה למעלה.
+`retrieve Type:Member` (למשל `FlexiPage:MOTSF_Home`, תומך `"Flow:*"`) — משיכת
+מטאדאטה ל-`retrieved/`; רכיב בודד מודפס גם למסך. זה הכלי לפענוח קידוד של
+רכיבים שהוספו ידנית (במקום לנחש מול שגיאות deploy).
 
 ### legacy/ 🗄️ הסקריפטים הוותיקים (CREATE_*, FIX_*, INSPECT_*, DIAGNOSE...)
 הועברו לארכיון אחרי שהערכה אומתה מול ה-org (2026-06-10).

@@ -325,6 +325,52 @@ def cmd_layouts(client, project):
     return False
 
 
+RETRIEVE_EXAMPLES = """שימוש: python sf.py retrieve Type:Member [Type:Member ...] [--out DIR]
+דוגמאות:
+  python sf.py retrieve FlexiPage:MOTSF_Home
+  python sf.py retrieve Dashboard:MOTSF_Dashboards/MOTSF_Control_Center
+  python sf.py retrieve CustomObject:Request__c Flow:Submit_Request
+  python sf.py retrieve "Flow:*"          (כל הזרימות)
+  python sf.py retrieve "Layout:*"        (כל ה-Layouts)"""
+
+
+def cmd_retrieve(client, project, items, out_dir="retrieved"):
+    """משיכת מטאדאטה מה-org — לראות איך Salesforce באמת מקודד רכיב."""
+    from sftools.retrieve import retrieve_and_wait
+
+    if not items:
+        print(RETRIEVE_EXAMPLES)
+        return False
+    types = {}
+    for item in items:
+        if ":" not in item:
+            sys.exit(f"❌ פורמט: Type:Member (קיבלתי: {item})\n\n{RETRIEVE_EXAMPLES}")
+        t, m = item.split(":", 1)
+        types.setdefault(t, []).append(m)
+
+    header(f"📥  Retrieve: {', '.join(f'{t} ({len(m)})' for t, m in types.items())}")
+    files, _messages = retrieve_and_wait(client, types)
+    if files is None:
+        return False
+
+    out = Path(out_dir)
+    content_files = {p: c for p, c in files.items() if p != "package.xml"}
+    for path, content in sorted(content_files.items()):
+        target = out / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+        print(f"  💾 {target} ({len(content)} תווים)")
+    if not content_files:
+        print("  ⚠️  לא הוחזרו קבצים — בדוק שהשם והטיפוס נכונים (member רגיש לאותיות)")
+        return False
+    # שימוש נפוץ: רכיב אחד כדי לראות את הקידוד — מדפיסים ישר למסך
+    if len(content_files) == 1:
+        path, content = next(iter(content_files.items()))
+        print(f"\n===== {path} =====")
+        print(content)
+    return True
+
+
 def cmd_debug_fields(client, project):
     """מציג את טיפוסי השדות של אובייקטי ה-Log דרך Tooling API — לאבחון."""
     log_objects = [
@@ -364,8 +410,11 @@ COMMANDS = {
 
 def main():
     parser = argparse.ArgumentParser(description="כלי ניהול Salesforce דרך API")
-    parser.add_argument("command", choices=list(COMMANDS) + ["all"])
+    parser.add_argument("command", choices=list(COMMANDS) + ["all", "retrieve"])
+    parser.add_argument("items", nargs="*",
+                        help="ל-retrieve בלבד: Type:Member (למשל FlexiPage:MOTSF_Home)")
     parser.add_argument("--project", default="projects/motsf", help="תיקיית הגדרות הפרויקט")
+    parser.add_argument("--out", default="retrieved", help="ל-retrieve: תיקיית פלט")
     args = parser.parse_args()
 
     project = load_project(args.project)
@@ -380,6 +429,8 @@ def main():
             cmd_flows(client, project)
         else:
             print("\n⚠️  שלב השדות לא ירוק — flows לא הורץ.")
+    elif args.command == "retrieve":
+        cmd_retrieve(client, project, args.items, args.out)
     else:
         COMMANDS[args.command](client, project)
 
