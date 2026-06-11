@@ -25,7 +25,7 @@ from sftools.inventory import real_fields, visible_fields, fls_gaps
 from sftools.fls import ensure_permission_set, profile_permission_set_id, grant_fls
 from sftools.generators.fields import build_fields_package
 from sftools.generators.flows import build_flows_package, verify_flows
-from sftools.generators.app import build_home_package
+from sftools.generators.app import build_home_packages_split
 from sftools.seed import run_seed
 
 
@@ -185,12 +185,20 @@ def cmd_flows(client, project):
 
 def cmd_home(client, project):
     cfg = load_json(project, "app_home.json")
-    header(f"🏠  Deploy עמוד בית מותאם ({cfg['flexipage']['name']}) + טאבים + שיוך לאפליקציה")
-    ok, errors = deploy_and_wait(client, build_home_package(cfg))
-    if ok and not errors:
+    infra_files, app_files = build_home_packages_split(cfg)
+
+    header(f"🏠  שלב א: טאבים + List Views + עמוד הבית ({cfg['flexipage']['name']})")
+    ok1, errors1 = deploy_and_wait(client, infra_files)
+    if not ok1 or errors1:
+        print("\n  ⚠️  שלב א לא הושלם — ראה שגיאות למעלה.")
+        return False
+
+    header(f"🏠  שלב ב: שיוך עמוד הבית לאפליקציה ({cfg['app']['name']})")
+    ok2, errors2 = deploy_and_wait(client, app_files)
+    if ok2 and not errors2:
         print("\n  🎉 עמוד הבית הוחלף! רענן את הדפדפן (ייתכן שיידרש ריענון מלא Ctrl+F5).")
         return True
-    print("\n  ⚠️  הפריסה לא הושלמה — ראה שגיאות למעלה.")
+    print("\n  ⚠️  שלב ב לא הושלם — ראה שגיאות למעלה.")
     return False
 
 

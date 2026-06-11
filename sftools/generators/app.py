@@ -174,3 +174,32 @@ def build_home_package(cfg, api_version="60.0"):
 
     files["package.xml"] = package_xml(types, api_version)
     return files
+
+
+def build_home_packages_split(cfg, api_version="60.0"):
+    """כמו build_home_package, אבל בשתי חבילות נפרדות:
+    (1) תשתית — טאבים, List Views, FlexiPage; (2) האפליקציה עם ה-actionOverride.
+    ה-override על standard-home מאומת מול FlexiPage קיים — באותה חבילה
+    האימות נכשל (אומת בהרצה), לכן האפליקציה חייבת deploy שני."""
+    all_files = build_home_package(cfg, api_version)
+    app_name = cfg["app"]["name"]
+    app_path = f"applications/{app_name}.app"
+
+    infra_files = {p: c for p, c in all_files.items()
+                   if p not in ("package.xml", app_path)}
+    infra_types = {}
+    fp = cfg["flexipage"]
+    infra_types["FlexiPage"] = [fp["name"]]
+    tabs = [t["name"] for t in cfg["app"].get("create_tabs", [])]
+    if tabs:
+        infra_types["CustomTab"] = tabs
+    lv = [f"{l['object']}.{l.get('filter', 'All')}" for l in fp.get("lists", []) if l.get("columns")]
+    if lv:
+        infra_types["ListView"] = lv
+    infra_files["package.xml"] = package_xml(infra_types, api_version)
+
+    app_files = {
+        "package.xml": package_xml({"CustomApplication": [app_name]}, api_version),
+        app_path: all_files[app_path],
+    }
+    return infra_files, app_files
