@@ -26,6 +26,7 @@ from sftools.fls import ensure_permission_set, profile_permission_set_id, grant_
 from sftools.generators.fields import build_fields_package
 from sftools.generators.flows import build_flows_package, verify_flows
 from sftools.generators.app import build_home_packages_split
+from sftools.generators.layouts import layout_xml
 from sftools.seed import run_seed
 
 
@@ -209,12 +210,51 @@ def cmd_seed(client, project):
     return not failures
 
 
+def cmd_layouts(client, project):
+    from sftools.deploy import package_xml as build_package_xml
+    specs = load_json(project, "layouts.json")
+
+    header("🔎  איתור שמות ה-Layouts הקיימים (Tooling)")
+    files, members = {}, []
+    for spec in specs:
+        obj = spec["object"]
+        ents = client.tooling_query(
+            f"SELECT DurableId FROM EntityDefinition WHERE QualifiedApiName = '{obj}'")
+        if not ents:
+            print(f"  ⚠️  {obj}: הישות לא קיימת — מדלג")
+            continue
+        lays = client.tooling_query(
+            f"SELECT Name FROM Layout WHERE TableEnumOrId = '{ents[0]['DurableId']}'")
+        if not lays:
+            print(f"  ⚠️  {obj}: לא נמצא Layout — מדלג")
+            continue
+        layout_name = lays[0]["Name"]
+        full = f"{obj}-{layout_name}"
+        print(f"  ✅ {obj}: '{layout_name}'")
+        members.append(full)
+        files[f"layouts/{full}.layout"] = layout_xml(spec)
+
+    if not files:
+        print("  ❌ אין Layouts לפריסה")
+        return False
+    files["package.xml"] = build_package_xml({"Layout": members})
+
+    header(f"🚀  Deploy {len(members)} Page Layouts")
+    ok, errors = deploy_and_wait(client, files)
+    if ok and not errors:
+        print("\n  🎉 מסכי הרשומות מסודרים! רענן את הדפדפן.")
+        return True
+    print("\n  ⚠️  ראה שגיאות למעלה.")
+    return False
+
+
 COMMANDS = {
     "inspect": cmd_inspect,
     "fields": cmd_fields,
     "flows": cmd_flows,
     "home": cmd_home,
     "seed": cmd_seed,
+    "layouts": cmd_layouts,
 }
 
 
