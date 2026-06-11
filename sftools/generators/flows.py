@@ -61,7 +61,8 @@ def _value_xml(value):
     if kind == "string":
         return f"<stringValue>{escape(str(val))}</stringValue>"
     if kind == "number":
-        return f"<numberValue>{float(val)}</numberValue>"
+        n = float(val)
+        return f"<numberValue>{int(n) if n == int(n) else n}</numberValue>"
     if kind == "boolean":
         return f"<booleanValue>{str(val).lower()}</booleanValue>"
     if kind == "ref":
