@@ -10,6 +10,23 @@
       "RequestDocument__c",
       "RequestAgent__c",
       "LicenseAgent__c"
+    ],
+    "create_tabs": [
+      {
+        "name": "License__c",
+        "label": "רישיונות",
+        "motif": "Custom74"
+      },
+      {
+        "name": "RequestDocument__c",
+        "label": "מסמכים",
+        "motif": "Custom85"
+      },
+      {
+        "name": "LicenseAgent__c",
+        "label": "סוכנים ברישיון",
+        "motif": "Custom13"
+      }
     ]
   },
   "flexipage": {

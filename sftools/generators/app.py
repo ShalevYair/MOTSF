@@ -1,12 +1,15 @@
 """
-sftools.generators.app — עמוד בית מותאם (FlexiPage) ושיוכו לאפליקציה.
+sftools.generators.app — עמוד בית מותאם (FlexiPage), טאבים, ושיוך לאפליקציה.
 
 מחליף את עמוד ה-Home הדיפולטיבי של Salesforce (ווידג'טים של CRM מכירות)
 בעמוד עם תוכן רלוונטי: ברוכים הבאים + רשימות רשומות (List Views).
 
-השיוך נעשה דרך actionOverride על standard-home ב-CustomApplication —
-לכן ה-deploy כולל גם את הגדרת האפליקציה המלאה (deploy של אפליקציה מחליף,
-לא ממזג — חובה לכלול את כל הטאבים!).
+לקחים:
+- תבנית עמוד הבית: home:desktopTemplate עם אזורים top/bottomLeft/bottomRight/sidebar
+  (flexipage:homeTemplateDesktop לא קיים — אומת בהרצה)
+- השיוך נעשה דרך actionOverride על standard-home ב-CustomApplication.
+  deploy של אפליקציה מחליף (לא ממזג) — חובה לכלול את כל הטאבים!
+- טאב חדש: customObject=true + label + motif (התווית באפליקציה מגיעה מהטאב)
 """
 
 from xml.sax.saxutils import escape
@@ -40,37 +43,65 @@ def _region(name, items):
     </flexiPageRegions>"""
 
 
+def _list_card(lst, identifier):
+    return _component("flexipage:filterListCard", identifier, {
+        "enableInlineEdit": "false",
+        "filterName": lst.get("filter", "All"),
+        "hideActionBar": "false",
+        "objectApiName": lst["object"],
+        "pageSize": lst.get("page_size", 10),
+    })
+
+
 def home_flexipage_xml(cfg):
-    """cfg: name, label, welcome_html, lists [{object, filter, page_size}], sidebar_html"""
-    main_items = []
+    """cfg: name, label, welcome_html, lists [{object, filter, page_size}], sidebar_html.
+
+    פריסה על home:desktopTemplate:
+      top         — טקסט ברוכים הבאים
+      bottomLeft  — הרשימה הראשונה
+      bottomRight — שאר הרשימות
+      sidebar     — טקסט צד (מקרא)
+    """
+    lists = cfg.get("lists", [])
+    regions = []
+
+    top_items = []
     if cfg.get("welcome_html"):
-        main_items.append(_component("flexipage:richText", "main_welcome",
-                                     {"richTextValue": cfg["welcome_html"]}))
-    for i, lst in enumerate(cfg.get("lists", []), start=1):
-        main_items.append(_component("flexipage:filterListCard", f"main_list_{i}", {
-            "enableInlineEdit": "false",
-            "filterName": lst.get("filter", "All"),
-            "hideActionBar": "false",
-            "objectApiName": lst["object"],
-            "pageSize": lst.get("page_size", 10),
-        }))
+        top_items.append(_component("flexipage:richText", "top_welcome",
+                                    {"richTextValue": cfg["welcome_html"]}))
+    regions.append(_region("top", top_items))
 
-    regions = [_region("main", main_items)]
+    left_items = [_list_card(lst, f"left_list_{i+1}") for i, lst in enumerate(lists[:1])]
+    regions.append(_region("bottomLeft", left_items))
+
+    right_items = [_list_card(lst, f"right_list_{i+1}") for i, lst in enumerate(lists[1:])]
+    regions.append(_region("bottomRight", right_items))
+
+    sidebar_items = []
     if cfg.get("sidebar_html"):
-        regions.append(_region("sidebar", [
-            _component("flexipage:richText", "sidebar_info",
-                       {"richTextValue": cfg["sidebar_html"]})]))
-    regions_block = "\n".join(regions)
+        sidebar_items.append(_component("flexipage:richText", "sidebar_info",
+                                        {"richTextValue": cfg["sidebar_html"]}))
+    regions.append(_region("sidebar", sidebar_items))
 
+    regions_block = "\n".join(regions)
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
 {regions_block}
     <masterLabel>{escape(cfg["label"])}</masterLabel>
     <template>
-        <name>flexipage:homeTemplateDesktop</name>
+        <name>home:desktopTemplate</name>
     </template>
     <type>HomePage</type>
 </FlexiPage>"""
+
+
+def custom_tab_xml(label, motif="Custom53"):
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customObject>true</customObject>
+    <label>{escape(label)}</label>
+    <motif>{motif}: {motif}</motif>
+</CustomTab>"""
 
 
 def application_xml(app_cfg, home_flexipage_name):
@@ -93,15 +124,26 @@ def application_xml(app_cfg, home_flexipage_name):
 
 
 def build_home_package(cfg, api_version="60.0"):
-    """cfg: {"app": {...}, "flexipage": {...}} — מחזיר קבצים ל-deploy_and_wait."""
+    """cfg: {"app": {...}, "flexipage": {...}} — מחזיר קבצים ל-deploy_and_wait.
+
+    app יכול לכלול create_tabs: [{"name": "License__c", "label": "רישיונות",
+    "motif": "Custom53"}] — טאבים שייווצרו לפני שהאפליקציה מפנה אליהם."""
     fp = cfg["flexipage"]
     app = cfg["app"]
+    create_tabs = app.get("create_tabs", [])
+
+    types = {
+        "FlexiPage": [fp["name"]],
+        "CustomApplication": [app["name"]],
+    }
+    if create_tabs:
+        types["CustomTab"] = [t["name"] for t in create_tabs]
+
     files = {
-        "package.xml": package_xml({
-            "FlexiPage": [fp["name"]],
-            "CustomApplication": [app["name"]],
-        }, api_version),
+        "package.xml": package_xml(types, api_version),
         f"flexipages/{fp['name']}.flexipage": home_flexipage_xml(fp),
         f"applications/{app['name']}.app": application_xml(app, fp["name"]),
     }
+    for t in create_tabs:
+        files[f"tabs/{t['name']}.tab"] = custom_tab_xml(t["label"], t.get("motif", "Custom53"))
     return files

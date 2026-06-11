@@ -185,11 +185,13 @@ def cmd_flows(client, project):
 
 def cmd_home(client, project):
     cfg = load_json(project, "app_home.json")
-    header(f"🏠  Deploy עמוד בית מותאם ({cfg['flexipage']['name']}) + שיוך לאפליקציה")
-    ok, _ = deploy_and_wait(client, build_home_package(cfg))
-    if ok:
+    header(f"🏠  Deploy עמוד בית מותאם ({cfg['flexipage']['name']}) + טאבים + שיוך לאפליקציה")
+    ok, errors = deploy_and_wait(client, build_home_package(cfg))
+    if ok and not errors:
         print("\n  🎉 עמוד הבית הוחלף! רענן את הדפדפן (ייתכן שיידרש ריענון מלא Ctrl+F5).")
-    return ok
+        return True
+    print("\n  ⚠️  הפריסה לא הושלמה — ראה שגיאות למעלה.")
+    return False
 
 
 def cmd_seed(client, project):
