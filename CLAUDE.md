@@ -182,8 +182,10 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
   עם הסבר במקום להיכשל בלולאה
 - בדוח Summary שדה הקיבוץ אסור שיופיע גם כעמודה; רכיב Metric בדשבורד
   חייב indicatorLow/Middle/HighColor
-- **שיבוץ דשבורד בעמוד בית (FlexiPage)**: componentName הוא `wave:waveDashboard`
-  (גם לדשבורד Lightning רגיל!), `dashboardId` = DeveloperName של הדשבורד
+- **שיבוץ דשבורד Lightning בעמוד בית דרך API — לא עובד**: `wave:waveDashboard`
+  מקבל רק CRM Analytics ("not a valid dashboard devName"); הרכיב הסטנדרטי של
+  App Builder לא ניתן לפריסה ידועה — צעד ידני (MANUAL_STEPS.md), ו-`sf.py home`
+  דורס אותו בכל פריסה
 
 ### Page Layouts — לקחים (2026-06-11, sf.py layouts עובד!)
 - שדה חדש מה-API לא מתווסף ל-Layout אוטומטית (כמו FLS) — חובה לפרוס Layout

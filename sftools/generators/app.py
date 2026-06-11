@@ -52,9 +52,10 @@ def _list_card(lst, identifier):
 
 
 def _dashboard_card(db, identifier):
-    # רכיב ה-Dashboard הסטנדרטי של App Builder נשמר ב-FlexiPage בשם
-    # wave:waveDashboard — גם לדשבורד Lightning רגיל (אומת מול עמודי בית
-    # אמיתיים על home:desktopTemplate). dashboardId = DeveloperName.
+    # ⚠️ wave:waveDashboard מקבל רק דשבורד CRM Analytics — דשבורד Lightning
+    # רגיל נדחה ("not a valid dashboard devName", אומת 2026-06-11).
+    # שיבוץ דשבורד רגיל בעמוד הבית — רק ידנית ב-App Builder (MANUAL_STEPS.md);
+    # ה-cfg "dashboard" ב-app_home.json הוסר עד שתימצא דרך API.
     return _component("wave:waveDashboard", identifier, {
         "dashboardId": db["name"],
         "height": db.get("height", 500),
