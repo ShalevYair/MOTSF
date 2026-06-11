@@ -121,11 +121,24 @@ def application_xml(app_cfg, home_flexipage_name):
 </CustomApplication>"""
 
 
+def list_view_xml(filter_name, label, columns):
+    cols = "\n".join(f"        <columns>{c}</columns>" for c in columns)
+    return f"""    <listViews>
+        <fullName>{filter_name}</fullName>
+{cols}
+        <filterScope>Everything</filterScope>
+        <label>{escape(label)}</label>
+    </listViews>"""
+
+
 def build_home_package(cfg, api_version="60.0"):
     """cfg: {"app": {...}, "flexipage": {...}} — מחזיר קבצים ל-deploy_and_wait.
 
     app יכול לכלול create_tabs: [{"name": "License__c", "label": "רישיונות",
-    "motif": "Custom53"}] — טאבים שייווצרו לפני שהאפליקציה מפנה אליהם."""
+    "motif": "Custom53"}] — טאבים שייווצרו לפני שהאפליקציה מפנה אליהם.
+
+    כל ערך ב-flexipage.lists שכולל "columns" מקבל גם ListView בשם filter —
+    ישויות שנוצרו דרך ה-API לא מקבלות תצוגת 'All' אוטומטית (אומת בהרצה)."""
     fp = cfg["flexipage"]
     app = cfg["app"]
     create_tabs = app.get("create_tabs", [])
@@ -138,10 +151,26 @@ def build_home_package(cfg, api_version="60.0"):
         types["CustomTab"] = [t["name"] for t in create_tabs]
 
     files = {
-        "package.xml": package_xml(types, api_version),
         f"flexipages/{fp['name']}.flexipage": home_flexipage_xml(fp),
         f"applications/{app['name']}.app": application_xml(app, fp["name"]),
     }
     for t in create_tabs:
         files[f"tabs/{t['name']}.tab"] = custom_tab_xml(t["label"], t.get("motif", "Custom53"))
+
+    lv_members = []
+    for lst in fp.get("lists", []):
+        if not lst.get("columns"):
+            continue
+        obj = lst["object"]
+        filter_name = lst.get("filter", "All")
+        lv_members.append(f"{obj}.{filter_name}")
+        lv_block = list_view_xml(filter_name, lst.get("filter_label", "הכל"), lst["columns"])
+        files[f"objects/{obj}.object"] = f"""<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+{lv_block}
+</CustomObject>"""
+    if lv_members:
+        types["ListView"] = lv_members
+
+    files["package.xml"] = package_xml(types, api_version)
     return files

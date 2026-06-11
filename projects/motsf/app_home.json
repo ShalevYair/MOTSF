@@ -37,17 +37,36 @@
       {
         "object": "Request__c",
         "filter": "All",
-        "page_size": 10
+        "filter_label": "כל הבקשות",
+        "columns": [
+          "NAME",
+          "RequestTypeCd__c",
+          "ImporterTypeCd__c",
+          "CompanyName__c",
+          "StatusCd__c"
+        ]
       },
       {
         "object": "License__c",
         "filter": "All",
-        "page_size": 5
+        "filter_label": "כל הרישיונות",
+        "columns": [
+          "NAME",
+          "CompanyName__c",
+          "ImporterTypeCd__c",
+          "StatusCd__c"
+        ]
       },
       {
         "object": "RequestDocument__c",
         "filter": "All",
-        "page_size": 5
+        "filter_label": "כל המסמכים",
+        "columns": [
+          "NAME",
+          "DocumentCd__c",
+          "RequireTypeCd__c",
+          "StatusCd__c"
+        ]
       }
     ],
     "sidebar_html": "<h3>מקרא סטטוסים — בקשה</h3><p>1 — טיוטה<br/>3 — בטיפול<br/>4 — ממתינה להשלמות<br/>5 — נדחתה<br/>6 — אושרה ע&quot;י מנהל תחום<br/>8 — ממתינה לתשלום<br/>9 — שולמה<br/>10 — רישיון הופק</p><h3>תוצר</h3><p>1 — בבדיקה<br/>2 — מאושר<br/>3 — ממתין להשלמות<br/>4 — נדחה</p>"
