@@ -92,7 +92,7 @@
     ],
     "related_lists": [
       {
-        "name": "RequestProduct_RequestId__r",
+        "name": "RequestProduct__c.RequestId__c",
         "fields": [
           "NAME",
           "ProductCd__c",
@@ -100,7 +100,7 @@
         ]
       },
       {
-        "name": "RequestDocument_RequestId__r",
+        "name": "RequestDocument__c.RequestId__c",
         "fields": [
           "NAME",
           "DocumentCd__c",
@@ -109,7 +109,7 @@
         ]
       },
       {
-        "name": "RequestLog_RequestId__r",
+        "name": "RequestLog__c.RequestId__c",
         "fields": [
           "NAME",
           "RequestStatusCd__c",
@@ -117,7 +117,7 @@
         ]
       },
       {
-        "name": "RequestApproval_RequestId__r",
+        "name": "RequestApproval__c.RequestId__c",
         "fields": [
           "NAME",
           "ApprovalCd__c",
@@ -174,7 +174,7 @@
     ],
     "related_lists": [
       {
-        "name": "RequestProductClassification_RequestProd__r",
+        "name": "RequestProductClassification__c.RequestProductId__c",
         "fields": [
           "NAME",
           "ClassificationCd__c",
@@ -182,7 +182,7 @@
         ]
       },
       {
-        "name": "RequestProductLog_RequestProductId__r",
+        "name": "RequestProductLog__c.RequestProductId__c",
         "fields": [
           "NAME",
           "RequestProductStatusCd__c",
@@ -225,7 +225,7 @@
     ],
     "related_lists": [
       {
-        "name": "RequestDocumentLog_DocumentId__r",
+        "name": "RequestDocumentLog__c.DocumentId__c",
         "fields": [
           "NAME",
           "DocumentStatusCd__c",
@@ -280,7 +280,7 @@
     ],
     "related_lists": [
       {
-        "name": "LicenseProduct_LicenseId__r",
+        "name": "LicenseProduct__c.LicenseId__c",
         "fields": [
           "NAME",
           "ProductCd__c",
@@ -289,7 +289,7 @@
         ]
       },
       {
-        "name": "LicenseStatusLog_LicenseId__r",
+        "name": "LicenseStatusLog__c.LicenseId__c",
         "fields": [
           "NAME",
           "LicenseStatusCd__c",
@@ -297,7 +297,7 @@
         ]
       },
       {
-        "name": "Request_LicenseId__r",
+        "name": "Request__c.LicenseId__c",
         "fields": [
           "NAME",
           "RequestTypeCd__c",
@@ -328,14 +328,14 @@
     ],
     "related_lists": [
       {
-        "name": "LicenseProductClassification_ProductId__r",
+        "name": "LicenseProductClassification__c.ProductId__c",
         "fields": [
           "NAME",
           "ClassificationCd__c"
         ]
       },
       {
-        "name": "LicenseProductStatusLog_ProductId__r",
+        "name": "LicenseProductStatusLog__c.ProductId__c",
         "fields": [
           "NAME",
           "ProductStatusCd__c",
