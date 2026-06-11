@@ -40,13 +40,7 @@ Setup → Named Credentials → הזנת ה-URL והאישורים של השיר
 אם יוחלט לממש את 3 התראות המייל — כתובות הנמענים האמיתיות וברירת
 ה-Deliverability של ה-sandbox (Setup → Deliverability → All Email) ידניות.
 
-## שיבוץ הדשבורד בעמוד הבית (חד-פעמי, 2026-06-11)
-ה-API דוחה דשבורד Lightning ברכיב wave:waveDashboard ("not a valid dashboard
-devName") — הרכיב מיועד ל-CRM Analytics בלבד. לכן ידנית:
-1. גלגל שיניים ⚙️ → **Edit Page** (מתוך עמוד הבית של האפליקציה)
-2. גרור מהרשימה משמאל את הרכיב **Dashboard** לאזור העליון
-3. בצד ימין בחר Dashboard: **מרכז בקרה — ניהול רישיונות יבואן**
-4. **Save** (ההפעלה כבר קיימת — אין צורך ב-Activate מחדש)
-
-⚠️ הרצת `python sf.py home` עתידית תדרוס את ה-FlexiPage ותסיר את הרכיב —
-צריך להוסיף אותו שוב ידנית אחרי כל פריסת עמוד בית.
+## ~~שיבוץ הדשבורד בעמוד הבית~~ ✅ נפתר דרך ה-API (2026-06-11)
+הקידוד האמיתי נלמד דרך `sf.py retrieve FlexiPage:MOTSF_Home` אחרי הוספה
+ידנית חד-פעמית: הרכיב הוא `desktopDashboards:embeddedDashboard` עם
+`dashboardName`. הוטמע במחולל — `sf.py home` פורס את הדשבורד בעצמו.

@@ -3,8 +3,8 @@
 ## ✅ אבן דרך (2026-06-11 ערב): דוחות + דשבורד עובדים!
 - `sf.py dashboard` — 3 דוחות Summary + דשבורד "מרכז בקרה" נפרסים ועובדים
 - נדרש סימון ידני של Allow Reports על Request__c (כשל שקט של mdapi ביצירה)
-- שיבוץ הדשבורד בעמוד הבית — ידני בלבד (App Builder), ראו MANUAL_STEPS.md;
-  `sf.py home` דורס את הרכיב בכל פריסה
+- הדשבורד משובץ בעמוד הבית דרך `sf.py home` (רכיב
+  desktopDashboards:embeddedDashboard — פוענח עם sf.py retrieve)
 - כל הלקחים: "Reports & Dashboards — לקחים" למטה
 
 ## ✅ אבן דרך (2026-06-11): כפתור ההגשה עובד! תוקן באג הפיקליסט
@@ -190,10 +190,11 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
   עם הסבר במקום להיכשל בלולאה
 - בדוח Summary שדה הקיבוץ אסור שיופיע גם כעמודה; רכיב Metric בדשבורד
   חייב indicatorLow/Middle/HighColor
-- **שיבוץ דשבורד Lightning בעמוד בית דרך API — לא עובד**: `wave:waveDashboard`
-  מקבל רק CRM Analytics ("not a valid dashboard devName"); הרכיב הסטנדרטי של
-  App Builder לא ניתן לפריסה ידועה — צעד ידני (MANUAL_STEPS.md), ו-`sf.py home`
-  דורס אותו בכל פריסה
+- **שיבוץ דשבורד Lightning בעמוד בית**: הרכיב האמיתי הוא
+  `desktopDashboards:embeddedDashboard` עם `dashboardName` (DeveloperName) —
+  התגלה רק דרך `sf.py retrieve` של עמוד שנשמר ידנית ב-App Builder.
+  `wave:waveDashboard` = CRM Analytics בלבד ("not a valid dashboard devName").
+  מוטמע במחולל — `sf.py home` פורס את הדשבורד בעצמו
 
 ### Page Layouts — לקחים (2026-06-11, sf.py layouts עובד!)
 - שדה חדש מה-API לא מתווסף ל-Layout אוטומטית (כמו FLS) — חובה לפרוס Layout

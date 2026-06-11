@@ -33,6 +33,9 @@
     "name": "MOTSF_Home",
     "label": "MOTSF — מסך הבית",
     "welcome_html": "<h2>מערכת ניהול רישיונות יבואן</h2><p>ניהול בקשות, רישיונות, תוצרים ומסמכים. בקשה חדשה נוצרת בסטטוס 1 (טיוטה); סימון <b>כפתור הגשה</b> מעביר אותה לטיפול.</p>",
+    "dashboard": {
+      "name": "MOTSF_Control_Center"
+    },
     "lists": [
       {
         "object": "Request__c",
