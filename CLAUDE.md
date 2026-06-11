@@ -168,7 +168,11 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 - **reportType של custom object: `CustomEntity$Request__c`** — לא `Request__c`!
   אחרת `invalid report type` (אומת בהרצה)
 - עמודות בדוח על custom object: שדות סטנדרטיים עם קידומת `CUST_`
-  (CUST_NAME, CUST_CREATED_DATE), שדות מותאמים בפורמט `Obj__c$Field__c` (עם `$`)
+  (CUST_NAME, CUST_CREATED_DATE), שדות מותאמים בפורמט `Obj__c.Field__c`
+  (**נקודה!** `$` בעמודה נותן `no CustomField named X found`; אומת 2026-06-11)
+- `showPicturesOnCharts` מותר רק ברכיבי bar אופקיים — להשמיט מכל הרכיבים
+- "Allow Reports" לא נקלט ביצירת האובייקטים דרך mdapi (עוד כשל שקט) —
+  סומן ידנית ב-Object Manager (Request__c) ב-2026-06-11
 - **`HorizontalBarGrouped` לא קיים ב-DashboardComponentType** — הגרף האופקי הוא
   `Bar`; חוקיים: Bar/Column/Line (+Grouped/Stacked), Donut, Pie, Metric, Funnel
 - תיקיות נפרסות כ-member של Report/Dashboard עם קובץ `<Folder>-meta.xml` —

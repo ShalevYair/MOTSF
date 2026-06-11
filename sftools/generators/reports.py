@@ -10,7 +10,8 @@ sftools.generators.reports — מחולל Reports ו-Dashboards.
 - reportType של custom object: CustomEntity$Request__c (לא Request__c!) —
   "invalid report type" אומת בהרצה 2026-06-11
 - עמודות: שדות סטנדרטיים בפורמט CUST_* (CUST_NAME, CUST_CREATED_DATE),
-  שדות מותאמים בפורמט Obj__c$Field__c (עם $, לא נקודה)
+  שדות מותאמים בפורמט Obj__c.Field__c (נקודה; ה-$ שייך רק ל-reportType)
+- showPicturesOnCharts מותר רק ברכיבי bar אופקיים — לא לכלול בכלל
 - תיקיות: ReportFolder + DashboardFolder בפריסה נפרדת (נדרשות לפני הדוחות)
 - dashboardType=SpecifiedUser דורש runningUser (username מה-config)
 - summary report עם groupingsDown + showDetails=false = ספירה לפי קבוצה
@@ -58,12 +59,14 @@ def report_type_name(obj):
 
 
 def _report_column(obj, field):
-    """תרגום שם שדה לשם עמודה בדוח על custom object."""
+    """תרגום שם שדה לשם עמודה בדוח על custom object.
+    שדה מותאם: Obj__c.Field__c (נקודה! ה-$ שייך רק ל-reportType) —
+    אומת מול קובץ דוח אמיתי; $ נותן 'no CustomField named X found'."""
     if field in STD_REPORT_COLUMNS:
         return STD_REPORT_COLUMNS[field]
-    if "$" in field or field.startswith("CUST_"):
+    if "." in field or field.startswith("CUST_"):
         return field  # כבר בפורמט הסופי
-    return f"{obj}${field}"
+    return f"{obj}.{field}"
 
 
 def summary_report_xml(spec):
@@ -118,7 +121,6 @@ def _dashboard_component(comp):
             <maxValuesDisplayed>10</maxValuesDisplayed>
             <report>{report}</report>
             <showPercentage>true</showPercentage>
-            <showPicturesOnCharts>false</showPicturesOnCharts>
             <showTotal>true</showTotal>
             <showValues>true</showValues>
             <sortBy>RowLabelAscending</sortBy>
@@ -139,7 +141,6 @@ def _dashboard_component(comp):
             <enableHover>true</enableHover>
             <header>{header}</header>
             <report>{report}</report>
-            <showPicturesOnCharts>false</showPicturesOnCharts>
             <sortBy>RowLabelAscending</sortBy>
             <title>{title}</title>
             <useReportChart>false</useReportChart>
