@@ -228,11 +228,13 @@ def cmd_layouts(client, project):
         if not lays:
             print(f"  ⚠️  {obj}: לא נמצא Layout — מדלג")
             continue
-        layout_name = lays[0]["Name"]
-        full = f"{obj}-{layout_name}"
-        print(f"  ✅ {obj}: '{layout_name}'")
-        members.append(full)
-        files[f"layouts/{full}.layout"] = layout_xml(spec)
+        # פורסים לכל ה-Layouts של הישות — לא ידוע איזה מהם משויך לפרופיל
+        for lay in lays:
+            layout_name = lay["Name"]
+            full = f"{obj}-{layout_name}"
+            print(f"  ✅ {obj}: '{layout_name}'")
+            members.append(full)
+            files[f"layouts/{full}.layout"] = layout_xml(spec)
 
     if not files:
         print("  ❌ אין Layouts לפריסה")
