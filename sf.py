@@ -27,6 +27,7 @@ from sftools.generators.fields import build_fields_package
 from sftools.generators.flows import build_flows_package, verify_flows
 from sftools.generators.app import build_home_packages_split
 from sftools.generators.layouts import layout_xml
+from sftools.generators.reports import build_reports_dashboard_package
 from sftools.seed import run_seed
 
 
@@ -210,6 +211,40 @@ def cmd_seed(client, project):
     return not failures
 
 
+def cmd_dashboard(client, project):
+    cfg_data = load_json(project, "dashboard.json")
+    running_user = project["_cfg"]["username"]
+
+    header("📁  שלב א: יצירת תיקיות (ReportFolder + DashboardFolder)")
+    from sftools.generators.reports import report_folder_xml, dashboard_folder_xml
+    from sftools.deploy import package_xml as build_pkg
+
+    rf = cfg_data["report_folder"]
+    df = cfg_data["dashboard_folder"]
+    folder_files = {
+        f"reports/{rf}": report_folder_xml(rf, cfg_data["report_folder_label"]),
+        f"dashboards/{df}": dashboard_folder_xml(df, cfg_data["dashboard_folder_label"]),
+        "package.xml": build_pkg({"ReportFolder": [rf], "DashboardFolder": [df]}),
+    }
+    ok1, _ = deploy_and_wait(client, folder_files)
+    if not ok1:
+        print("  ⚠️  יצירת תיקיות נכשלה — ממשיך בכל זאת")
+
+    header(f"📊  שלב ב: Deploy {len(cfg_data['reports'])} דוחות + דשבורד")
+    files = build_reports_dashboard_package(
+        cfg_data["reports"],
+        cfg_data["dashboard"],
+        running_user,
+        rf, df,
+    )
+    ok2, errors = deploy_and_wait(client, files)
+    if ok2 and not errors:
+        print("\n  🎉 הדשבורד מוכן! חפש 'מרכז בקרה' ב-App Launcher → Dashboards.")
+        return True
+    print("\n  ⚠️  ראה שגיאות למעלה.")
+    return False
+
+
 def cmd_actions(client, project):
     """פריסת Quick Actions (כפתורים אמיתיים) ואז Layouts כדי שיופיעו בעמוד."""
     from sftools.generators.quickactions import build_actions_package
@@ -297,6 +332,7 @@ COMMANDS = {
     "seed": cmd_seed,
     "layouts": cmd_layouts,
     "actions": cmd_actions,
+    "dashboard": cmd_dashboard,
     "debug-fields": cmd_debug_fields,
 }
 
@@ -312,6 +348,7 @@ def main():
     instance_url, access_token = jwt_login(cfg)
     client = SfClient(instance_url, access_token)
     client._cfg = cfg  # נדרש לשיוך Permission Set למשתמש
+    project["_cfg"] = cfg  # נדרש ל-dashboard (username)
 
     if args.command == "all":
         if cmd_fields(client, project):
