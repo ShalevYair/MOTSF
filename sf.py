@@ -25,6 +25,8 @@ from sftools.inventory import real_fields, visible_fields, fls_gaps
 from sftools.fls import ensure_permission_set, profile_permission_set_id, grant_fls
 from sftools.generators.fields import build_fields_package
 from sftools.generators.flows import build_flows_package, verify_flows
+from sftools.generators.app import build_home_package
+from sftools.seed import run_seed
 
 
 def load_project(project_dir):
@@ -181,10 +183,28 @@ def cmd_flows(client, project):
     return verify_flows(client, [f["name"] for f in flow_specs])
 
 
+def cmd_home(client, project):
+    cfg = load_json(project, "app_home.json")
+    header(f"🏠  Deploy עמוד בית מותאם ({cfg['flexipage']['name']}) + שיוך לאפליקציה")
+    ok, _ = deploy_and_wait(client, build_home_package(cfg))
+    if ok:
+        print("\n  🎉 עמוד הבית הוחלף! רענן את הדפדפן (ייתכן שיידרש ריענון מלא Ctrl+F5).")
+    return ok
+
+
+def cmd_seed(client, project):
+    records = load_json(project, "seed.json")
+    header(f"🌱  יצירת {len(records)} רשומות דמו")
+    created, skipped, failures = run_seed(client, records)
+    return not failures
+
+
 COMMANDS = {
     "inspect": cmd_inspect,
     "fields": cmd_fields,
     "flows": cmd_flows,
+    "home": cmd_home,
+    "seed": cmd_seed,
 }
 
 

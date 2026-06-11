@@ -1,0 +1,38 @@
+{
+  "app": {
+    "name": "MOTSF_Import_Manager",
+    "label": "מנהלת תחום יבוא",
+    "tabs": [
+      "standard-home",
+      "Importer__c",
+      "Request__c",
+      "License__c",
+      "RequestDocument__c",
+      "RequestAgent__c",
+      "LicenseAgent__c"
+    ]
+  },
+  "flexipage": {
+    "name": "MOTSF_Home",
+    "label": "MOTSF — מסך הבית",
+    "welcome_html": "<h2>מערכת ניהול רישיונות יבואן</h2><p>ניהול בקשות, רישיונות, תוצרים ומסמכים. בקשה חדשה נוצרת בסטטוס 1 (טיוטה); סימון <b>כפתור הגשה</b> מעביר אותה לטיפול.</p>",
+    "lists": [
+      {
+        "object": "Request__c",
+        "filter": "All",
+        "page_size": 10
+      },
+      {
+        "object": "License__c",
+        "filter": "All",
+        "page_size": 5
+      },
+      {
+        "object": "RequestDocument__c",
+        "filter": "All",
+        "page_size": 5
+      }
+    ],
+    "sidebar_html": "<h3>מקרא סטטוסים — בקשה</h3><p>1 — טיוטה<br/>3 — בטיפול<br/>4 — ממתינה להשלמות<br/>5 — נדחתה<br/>6 — אושרה ע&quot;י מנהל תחום<br/>8 — ממתינה לתשלום<br/>9 — שולמה<br/>10 — רישיון הופק</p><h3>תוצר</h3><p>1 — בבדיקה<br/>2 — מאושר<br/>3 — ממתין להשלמות<br/>4 — נדחה</p>"
+  }
+}

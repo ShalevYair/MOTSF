@@ -666,5 +666,177 @@
     "skipped": [
       "show_error_message 'הערת בדיקה חובה' — שייך לולידציית before_save נפרדת"
     ]
+  },
+  {
+    "kind": "action",
+    "name": "Stub_Check_Company_Registrar",
+    "label": "stub: בדיקת רשם החברות",
+    "object": "Request__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.ImporterEntityCd__c",
+        "EqualTo",
+        [
+          "string",
+          "תאגיד רשום"
+        ]
+      ],
+      [
+        "$Record.CompanyIdentificationNumber__c",
+        "IsNull",
+        [
+          "boolean",
+          false
+        ]
+      ],
+      [
+        "$Record.CompanyAddress__c",
+        "IsNull",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [],
+    "updates": {
+      "CompanyAddress__c": [
+        "string",
+        "רחוב הרכב 12, תל אביב (stub — רשם החברות)"
+      ]
+    },
+    "skipped": [
+      "אימות תוקף תעודת תאגיד — יחובר לשירות אמיתי דרך Named Credential בעתיד"
+    ]
+  },
+  {
+    "kind": "action",
+    "name": "Stub_Check_Tax_Authority",
+    "label": "stub: בדיקת רשות המיסים",
+    "object": "Request__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.ImporterEntityCd__c",
+        "EqualTo",
+        [
+          "string",
+          "עוסק מורשה"
+        ]
+      ],
+      [
+        "$Record.ApplicantIdentificationNumber__c",
+        "IsNull",
+        [
+          "boolean",
+          false
+        ]
+      ],
+      [
+        "$Record.CompanyAddress__c",
+        "IsNull",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [],
+    "updates": {
+      "CompanyAddress__c": [
+        "string",
+        "שדרות העצמאות 8, חיפה (stub — רשות המיסים)"
+      ]
+    },
+    "skipped": [
+      "אימות עוסק מורשה בתוקף — יחובר לשירות אמיתי דרך Named Credential בעתיד"
+    ]
+  },
+  {
+    "kind": "action",
+    "name": "Stub_Check_Criminal_Record_Manual",
+    "label": "stub: בדיקת רישום פלילי (יזום)",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.CheckCriminalRecordButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.ImporterEntityCd__c",
+        "EqualTo",
+        [
+          "string",
+          "עוסק מורשה"
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [],
+    "updates": {
+      "CriminalRecordStatus__c": [
+        "string",
+        "נקי"
+      ],
+      "CheckCriminalRecordButton__c": [
+        "boolean",
+        false
+      ]
+    },
+    "skipped": [
+      "קריאה אמיתית למרשם הפלילי — stub שמחזיר תמיד 'נקי'"
+    ]
+  },
+  {
+    "kind": "action",
+    "name": "Stub_Check_Criminal_Record_Auto",
+    "label": "stub: בדיקת רישום פלילי (אוטומטי)",
+    "object": "Request__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          3
+        ]
+      ],
+      [
+        "$Record.ImporterEntityCd__c",
+        "EqualTo",
+        [
+          "string",
+          "עוסק מורשה"
+        ]
+      ],
+      [
+        "$Record.CriminalRecordStatus__c",
+        "IsNull",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [],
+    "updates": {
+      "CriminalRecordStatus__c": [
+        "string",
+        "נקי"
+      ]
+    },
+    "skipped": [
+      "באפיון התנאי הוא status==2, אבל זרימת ההגשה מעבירה ישירות ל-3 — הותאם"
+    ]
   }
 ]
