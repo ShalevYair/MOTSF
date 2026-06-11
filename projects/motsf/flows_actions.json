@@ -25,8 +25,8 @@
             "$Record.Id"
           ],
           "RequestStatusCd__c": [
-            "number",
-            2
+            "string",
+            "נקלטה"
           ],
           "RequestStatusDate__c": [
             "ref",
@@ -42,8 +42,8 @@
             "$Record.Id"
           ],
           "RequestStatusCd__c": [
-            "number",
-            3
+            "string",
+            "בבחינת גורמי המקצוע"
           ],
           "RequestStatusDate__c": [
             "ref",
@@ -97,8 +97,8 @@
             "$Record.Id"
           ],
           "RequestStatusCd__c": [
-            "number",
-            4
+            "string",
+            "ממתינה להשלמת נתונים/מסמכים"
           ],
           "RequestStatusDate__c": [
             "ref",
@@ -160,8 +160,8 @@
             "$Record.Id"
           ],
           "RequestStatusCd__c": [
-            "number",
-            5
+            "string",
+            "נדחתה"
           ],
           "RequestStatusDate__c": [
             "ref",
@@ -234,8 +234,8 @@
             "$Record.Id"
           ],
           "RequestStatusCd__c": [
-            "number",
-            6
+            "string",
+            "ממתינה לאישור מנהל"
           ],
           "RequestStatusDate__c": [
             "ref",
@@ -306,8 +306,8 @@
             "$Record.Id"
           ],
           "RequestStatusCd__c": [
-            "number",
-            7
+            "string",
+            "ממתינה להפקת רישיון"
           ],
           "RequestStatusDate__c": [
             "ref",
@@ -340,8 +340,8 @@
             "$Record.Id"
           ],
           "RequestStatusCd__c": [
-            "number",
-            8
+            "string",
+            "מאושרת"
           ],
           "RequestStatusDate__c": [
             "ref",
@@ -398,8 +398,8 @@
             "$Record.Id"
           ],
           "RequestStatusCd__c": [
-            "number",
-            9
+            "string",
+            "אושר תשלום"
           ],
           "RequestStatusDate__c": [
             "ref",
@@ -449,8 +449,8 @@
             "$Record.Id"
           ],
           "RequestProductStatusCd__c": [
-            "number",
-            2
+            "string",
+            "מאושר"
           ],
           "RequestProductStatusDate__c": [
             "ref",
@@ -504,8 +504,8 @@
             "$Record.Id"
           ],
           "RequestProductStatusCd__c": [
-            "number",
-            3
+            "string",
+            "לא מאושר. ממתין להשלמת נתונים או מסמכים"
           ],
           "RequestProductStatusDate__c": [
             "ref",
@@ -551,8 +551,8 @@
             "$Record.Id"
           ],
           "RequestProductStatusCd__c": [
-            "number",
-            4
+            "string",
+            "נדחה"
           ],
           "RequestProductStatusDate__c": [
             "ref",
