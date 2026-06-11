@@ -7,6 +7,7 @@
   הנכונות (License__c, RequestDocument__c, LicenseAgent__c) ו-List Views
 - **19 רשומות דמו** נוצרו (`sf.py seed`)
 - **ערכת sftools אומתה מול org אמיתי** — הסקריפטים הוותיקים הועברו ל-`legacy/`
+- **מסכי רשומות מסודרים** ל-6 ישויות, כולל כפתורי תהליך ורשימות קשורות (sf.py layouts)
 - צעדים ידניים (חד-פעמיים) מתועדים ב-**MANUAL_STEPS.md**
 
 ## ⚡ נדרש מהמשתמש עכשיו
@@ -139,6 +140,12 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
   ב-App Builder (ראו MANUAL_STEPS.md); עדכוני תוכן אחרי ההפעלה כן עוברים ב-API
 - טאבים של האפליקציה הצביעו על הישויות הישנות (Permit__c, Document__c) —
   נוצרו טאבים חדשים והוחלפו ב-nav
+
+### Page Layouts — לקחים (2026-06-11, sf.py layouts עובד!)
+- שדה חדש מה-API לא מתווסף ל-Layout אוטומטית (כמו FLS) — חובה לפרוס Layout
+- שדה Name חייב behavior=Required (לא Edit)
+- related list של ישות-בת: פורמט Child__c.Field__c (לא relationshipName__r)
+- שם ה-Layout הקיים יכול להיות בעברית — מזהים דרך Tooling: SELECT Name FROM Layout
 
 ---
 
