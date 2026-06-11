@@ -99,12 +99,17 @@ def field_xml(spec):
 
 
 def build_fields_package(field_specs, api_version="60.0"):
-    """מחזיר dict קבצים ל-deploy_and_wait: שדות מקובצים לפי ישות."""
+    """מחזיר dict קבצים ל-deploy_and_wait: שדות מקובצים לפי ישות.
+
+    חשוב: ב-package.xml רושמים CustomField (Obj.Field) ולא CustomObject —
+    רישום CustomObject עם קובץ שמכיל רק שדות גורם ל:
+    'Must specify a non-empty label for the CustomObject'."""
     by_obj = {}
     for spec in field_specs:
         by_obj.setdefault(spec["object"], []).append(field_xml(spec))
 
-    files = {"package.xml": package_xml({"CustomObject": sorted(by_obj)}, api_version)}
+    members = sorted(f"{s['object']}.{s['name']}" for s in field_specs)
+    files = {"package.xml": package_xml({"CustomField": members}, api_version)}
     for obj, blocks in by_obj.items():
         fields_block = "\n".join(blocks)
         files[f"objects/{obj}.object"] = f"""<?xml version="1.0" encoding="UTF-8"?>

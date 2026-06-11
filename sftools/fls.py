@@ -95,8 +95,14 @@ def grant_fls(client, parent_id, parent_label, inventory, verbose=True):
         return 0, []
 
     created, failed = client.composite_insert(records)
+    # "bad value for restricted picklist field" על FieldPermissions.Field =
+    # השדה אינו ניתן ל-FLS (שדה חובה / Master-Detail) — תמיד גלוי, צפוי ולא מזיק
+    expected = [(rec, err) for rec, err in failed if "restricted picklist" in err]
+    real = [(rec, err) for rec, err in failed if "restricted picklist" not in err]
     if verbose:
-        print(f"  📝 {parent_label}: ✅ {created} הרשאות שדה נוספו, ❌ {len(failed)} נכשלו")
-        for rec, err in failed:
-            print(f"     ⚠️  {rec['Field']}: {err}")
-    return created, failed
+        print(f"  📝 {parent_label}: ✅ {created} הרשאות שדה נוספו"
+              + (f", ⏭️ {len(expected)} שדות חובה (תמיד גלויים — צפוי)" if expected else "")
+              + (f", ❌ {len(real)} נכשלו" if real else ""))
+        for rec, err in real:
+            print(f"     ❌ {rec['Field']}: {err}")
+    return created, real

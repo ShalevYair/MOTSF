@@ -232,14 +232,17 @@ def build_zip(fields_to_deploy):
 
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        obj_members = "\n".join(
-            f"        <members>{obj_api}</members>" for obj_api in sorted(by_obj)
+        # CustomField (Obj.Field) ולא CustomObject — רישום CustomObject עם קובץ
+        # שמכיל רק שדות נכשל: 'Must specify a non-empty label for the CustomObject'
+        field_members = "\n".join(
+            f"        <members>{to_api(o)}.{to_field_api(f)}</members>"
+            for (o, f, *_rest) in sorted(fields_to_deploy, key=lambda t: (to_api(t[0]), to_field_api(t[1])))
         )
         package_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
-{obj_members}
-        <name>CustomObject</name>
+{field_members}
+        <name>CustomField</name>
     </types>
     <version>{API_VERSION}</version>
 </Package>"""

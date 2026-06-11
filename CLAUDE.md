@@ -1,15 +1,15 @@
 # MOTSF — מערכת ניהול רישיונות יבואן על Salesforce
 
-## ⚡ נדרש מהמשתמש עכשיו (עדכון: 2026-06-10)
-1. **להריץ מקומית** (ליד `server.key` + `Agentic.txt`):
+## ⚡ נדרש מהמשתמש עכשיו (עדכון: 2026-06-10, אחרי הרצה ראשונה)
+ההרצה הראשונה עברה כמעט בשלמותה: 37/38 שדות תוקנו (FLS), נשאר שדה אחד
+שנכשל בגלל באג ב-package.xml — תוקן. נדרש:
+1. **להריץ שוב:**
    ```bash
    git pull origin main
    python sf.py all
    ```
-   פקודה אחת: 38 שדות Lookup/Checkbox → FLS → אימות → 19 זרימות → אימות.
-   עוצרת לבד עם הסבר אם משהו חסר. בטוחה להרצה חוזרת.
-2. **להדביק את הפלט המלא בצ'אט** — גם אם הכל ירוק.
-   זו גם ההרצה הראשונה של ערכת sftools מול org אמיתי.
+   הפעם צפוי: שדה אחד נפרס (AllProductsApproved__c) → ואז 19 הזרימות.
+2. **להדביק את הפלט המלא בצ'אט.**
 3. **שתי החלטות שחוסמות את 13 הזרימות שנותרו:**
    - אינטגרציות חיצוניות (רשם חברות, מיסים, פלילי) — **stub** שמדמה תשובה, או **Named Credential** אמיתי?
    - התראות מייל — לבנות תבניות מייל ב-org, או לדחות?
@@ -99,6 +99,16 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 - תגובה: `<id>` (לא `<asyncProcessId>` — שגוי בדוקומנטציה ישנה)
 - סטטוס `Queued` = תקין, צריך לבדוק עם `checkDeployStatus`
 - אל תשים `<runTests/>` ב-DeployOptions — שגיאה INVALID_OPERATION
+- **פריסת שדות בודדים: ב-package.xml לרשום `CustomField` עם `Obj__c.Field__c`** —
+  רישום `CustomObject` עם קובץ .object שמכיל רק שדות נכשל:
+  `Must specify a non-empty label for the CustomObject` (אומת בהרצה 2026-06-10)
+
+### לקחים מההרצה האמיתית הראשונה (2026-06-10)
+- **תיאוריית ה-FLS אומתה:** 37/38 שדות Lookup/Checkbox היו קיימים ב-org כל הזמן,
+  רק מוסתרים. אחרי הענקת FieldPermissions — כולם נראים ב-describe
+- שגיאת `bad value for restricted picklist field` בהוספת FieldPermissions =
+  השדה אינו ניתן ל-FLS (שדה חובה — תמיד גלוי). צפוי ולא מזיק,
+  ה-toolkit מסכם אותם בשורה אחת במקום להציף
 
 ### שמות פרופילים
 - REST API מחזיר: `"System Administrator"`
