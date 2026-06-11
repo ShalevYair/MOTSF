@@ -21,7 +21,7 @@ from pathlib import Path
 
 from sftools import load_config, jwt_login, SfClient
 from sftools.deploy import deploy_and_wait
-from sftools.inventory import real_fields, visible_fields, fls_gaps
+from sftools.inventory import real_fields, visible_fields, fls_gaps, field_types
 from sftools.fls import ensure_permission_set, profile_permission_set_id, grant_fls
 from sftools.generators.fields import build_fields_package
 from sftools.generators.flows import build_flows_package, verify_flows
@@ -250,6 +250,22 @@ def cmd_layouts(client, project):
     return False
 
 
+def cmd_debug_fields(client, project):
+    """מציג את טיפוסי השדות של אובייקטי ה-Log דרך Tooling API — לאבחון."""
+    log_objects = [
+        "RequestLog__c", "RequestProductLog__c", "RequestDocumentLog__c",
+        "LicenseStatusLog__c", "LicenseProductStatusLog__c",
+    ]
+    for obj in log_objects:
+        types = field_types(client, obj)
+        if not types:
+            print(f"  ⚠️  {obj}: לא נמצא")
+            continue
+        print(f"\n  {obj}:")
+        for field, dtype in sorted(types.items()):
+            print(f"    {field:<45} {dtype}")
+
+
 COMMANDS = {
     "inspect": cmd_inspect,
     "fields": cmd_fields,
@@ -257,6 +273,7 @@ COMMANDS = {
     "home": cmd_home,
     "seed": cmd_seed,
     "layouts": cmd_layouts,
+    "debug-fields": cmd_debug_fields,
 }
 
 

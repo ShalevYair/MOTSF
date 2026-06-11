@@ -207,6 +207,20 @@
     "relationship_name": "RequestLog_RequestId"
   },
   {
+    "object": "RequestLog__c",
+    "name": "RequestStatusCd__c",
+    "label": "קוד סטטוס בקשה",
+    "type": "Number",
+    "required": true
+  },
+  {
+    "object": "RequestLog__c",
+    "name": "RequestStatusDate__c",
+    "label": "תאריך ושעה הגדרת סטטוס לבקשה",
+    "type": "DateTime",
+    "required": true
+  },
+  {
     "object": "RequestProductLog__c",
     "name": "RequestProductId__c",
     "label": "תוצר בבקשה",
@@ -215,12 +229,40 @@
     "relationship_name": "RequestProductLog_RequestProductId"
   },
   {
+    "object": "RequestProductLog__c",
+    "name": "RequestProductStatusCd__c",
+    "label": "קוד סטטוס תוצר בבקשה",
+    "type": "Number",
+    "required": true
+  },
+  {
+    "object": "RequestProductLog__c",
+    "name": "RequestProductStatusDate__c",
+    "label": "תאריך ושעה הגדרת סטטוס לתוצר",
+    "type": "DateTime",
+    "required": true
+  },
+  {
     "object": "RequestDocumentLog__c",
     "name": "DocumentId__c",
     "label": "מסמך",
     "type": "Lookup",
     "reference_to": "RequestDocument__c",
     "relationship_name": "RequestDocumentLog_DocumentId"
+  },
+  {
+    "object": "RequestDocumentLog__c",
+    "name": "DocumentStatusCd__c",
+    "label": "קוד סטטוס מסמך",
+    "type": "Number",
+    "required": true
+  },
+  {
+    "object": "RequestDocumentLog__c",
+    "name": "DocumentStatusDate__c",
+    "label": "תאריך ושעה הגדרת סטטוס למסמך",
+    "type": "DateTime",
+    "required": true
   },
   {
     "object": "License__c",
