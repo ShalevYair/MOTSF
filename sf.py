@@ -264,6 +264,14 @@ def cmd_debug_fields(client, project):
         print(f"\n  {obj}:")
         for field, dtype in sorted(types.items()):
             print(f"    {field:<45} {dtype}")
+        # עבור שדות Picklist — מציג את הערכים המוגדרים
+        desc = client.describe(obj)
+        if desc:
+            for f in desc.get("fields", []):
+                if f.get("type") == "picklist" and f["name"] in types:
+                    vals = [v["value"] for v in f.get("picklistValues", [])]
+                    if vals:
+                        print(f"    ↳ {f['name']} ערכים: {vals}")
 
 
 COMMANDS = {
