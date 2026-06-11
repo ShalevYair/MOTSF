@@ -7,10 +7,14 @@ sftools.generators.reports — מחולל Reports ו-Dashboards.
 - Dashboard: עד 3 עמודות, כל component מפנה לדוח
 
 פרטים טכניים:
-- reportType: שם API של האובייקט (Request__c, RequestProduct__c...)
+- reportType של custom object: CustomEntity$Request__c (לא Request__c!) —
+  "invalid report type" אומת בהרצה 2026-06-11
+- עמודות: שדות סטנדרטיים בפורמט CUST_* (CUST_NAME, CUST_CREATED_DATE),
+  שדות מותאמים בפורמט Obj__c$Field__c (עם $, לא נקודה)
 - תיקיות: ReportFolder + DashboardFolder בפריסה נפרדת (נדרשות לפני הדוחות)
 - dashboardType=SpecifiedUser דורש runningUser (username מה-config)
 - summary report עם groupingsDown + showDetails=false = ספירה לפי קבוצה
+- componentType חוקיים בלבד (HorizontalBarGrouped לא קיים — Bar הוא האופקי)
 """
 
 from xml.sax.saxutils import escape
@@ -36,11 +40,38 @@ def dashboard_folder_xml(name, label):
 </DashboardFolder>"""
 
 
+# שדות סטנדרטיים ב-report type של custom object מקבלים קידומת CUST_
+STD_REPORT_COLUMNS = {
+    "ID": "CUST_ID",
+    "NAME": "CUST_NAME",
+    "OWNER": "CUST_OWNER",
+    "CREATED_DATE": "CUST_CREATED_DATE",
+    "CREATEDBY_USER": "CUST_CREATEDBY_USER",
+    "LAST_UPDATE": "CUST_LAST_UPDATE",
+    "LAST_ACTIVITY": "CUST_LAST_ACTIVITY",
+}
+
+
+def report_type_name(obj):
+    """שם ה-report type הסטנדרטי של custom object: CustomEntity$Obj__c."""
+    return f"CustomEntity${obj}"
+
+
+def _report_column(obj, field):
+    """תרגום שם שדה לשם עמודה בדוח על custom object."""
+    if field in STD_REPORT_COLUMNS:
+        return STD_REPORT_COLUMNS[field]
+    if "$" in field or field.startswith("CUST_"):
+        return field  # כבר בפורמט הסופי
+    return f"{obj}${field}"
+
+
 def summary_report_xml(spec):
     """spec: {name, label, object, group_by, columns: [field_api_name, ...]}"""
+    obj = spec["object"]
     cols = "\n".join(
         f"""    <columns>
-        <field>{c}</field>
+        <field>{_report_column(obj, c)}</field>
     </columns>"""
         for c in spec.get("columns", ["NAME"])
     )
@@ -50,11 +81,11 @@ def summary_report_xml(spec):
     <format>Summary</format>
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
-        <field>{spec["group_by"]}</field>
+        <field>{_report_column(obj, spec["group_by"])}</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>{escape(spec["label"])}</name>
-    <reportType>{spec["object"]}</reportType>
+    <reportType>{report_type_name(obj)}</reportType>
     <scope>organization</scope>
     <showDetails>false</showDetails>
 </Report>"""
@@ -94,7 +125,11 @@ def _dashboard_component(comp):
             <title>{title}</title>
             <useReportChart>false</useReportChart>
         </components>"""
-    if ctype in ("BarGrouped", "BarStacked", "HorizontalBarGrouped"):
+    # ערכי enum חוקיים בלבד (DashboardComponentType) — Bar הוא הגרף האופקי;
+    # 'HorizontalBarGrouped' לא קיים (אומת בהרצה 2026-06-11)
+    if ctype in ("Bar", "BarGrouped", "BarStacked", "BarStacked100",
+                 "Column", "ColumnGrouped", "ColumnStacked", "ColumnStacked100",
+                 "Line", "LineGrouped", "Funnel"):
         return f"""        <components>
             <chartAxisRange>Auto</chartAxisRange>
             <componentType>{ctype}</componentType>
@@ -109,7 +144,10 @@ def _dashboard_component(comp):
             <title>{title}</title>
             <useReportChart>false</useReportChart>
         </components>"""
-    raise ValueError(f"סוג component לא נתמך: {ctype}")
+    raise ValueError(
+        f"סוג component לא נתמך: {ctype} — "
+        "חוקיים: Metric, Donut, Pie, Bar, BarGrouped, BarStacked, Column, "
+        "ColumnGrouped, ColumnStacked, Line, LineGrouped, Funnel")
 
 
 def dashboard_xml(spec, running_user):

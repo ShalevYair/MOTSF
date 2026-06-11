@@ -58,6 +58,23 @@ class SfClient:
                     failed.append((rec, errs))
         return created, failed
 
+    def analytics_report_types(self):
+        """רשימת ה-report types הזמינים (Analytics REST).
+        מחזיר set של שמות type (למשל CustomEntity$Request__c), או None בכשל."""
+        r = requests.get(f"{self.api}/analytics/reportTypes",
+                         headers=self.headers, timeout=30)
+        if r.status_code != 200:
+            return None
+        types = set()
+        try:
+            for category in r.json():
+                for rt in category.get("reportTypes", []):
+                    if rt.get("type"):
+                        types.add(rt["type"])
+        except (ValueError, AttributeError, TypeError):
+            return None
+        return types
+
     # --------------------------------------------------------------- Tooling
 
     def tooling_query(self, query):

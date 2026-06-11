@@ -232,7 +232,30 @@ def cmd_dashboard(client, project):
     if not ok1:
         print("  ⚠️  יצירת תיקיות נכשלה — ממשיך בכל זאת")
 
-    header(f"📊  שלב ב: Deploy {len(cfg_data['reports'])} דוחות + דשבורד")
+    # בדיקה מוקדמת: ה-report type של custom object הוא CustomEntity$Obj__c
+    # וקיים רק אם Reports מאופשר על הישות. בלי הבדיקה — deploy ייכשל שוב ושוב.
+    header("🔎  שלב ב: בדיקה מוקדמת — report types זמינים")
+    from sftools.generators.reports import report_type_name
+    needed_types = {report_type_name(s["object"]) for s in cfg_data["reports"]}
+    available = client.analytics_report_types()
+    if available is None:
+        print("  ⚠️  לא ניתן לשלוף את רשימת ה-report types — ממשיך בלי בדיקה")
+    else:
+        missing = sorted(needed_types - available)
+        if missing:
+            print("  ❌ report types חסרים ב-org — Reports כנראה לא מאופשר על הישות:")
+            for m in missing:
+                obj = m.split("$", 1)[-1]
+                print(f"     • {m}")
+                hints = sorted(t for t in available if obj.replace("__c", "") in t)
+                for h in hints[:3]:
+                    print(f"       (קיים דומה: {h})")
+            print("  💡 Setup → Object Manager → הישות → Edit → Allow Reports, והרץ שוב.")
+            print("  ⛔ עוצר כאן בלי לנסות Deploy — כדי לא להיכנס ללופ כשלונות.")
+            return False
+        print(f"  ✅ כל {len(needed_types)} ה-report types קיימים")
+
+    header(f"📊  שלב ג: Deploy {len(cfg_data['reports'])} דוחות + דשבורד")
     files = build_reports_dashboard_package(
         cfg_data["reports"],
         cfg_data["dashboard"],
