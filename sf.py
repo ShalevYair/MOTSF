@@ -210,6 +210,21 @@ def cmd_seed(client, project):
     return not failures
 
 
+def cmd_actions(client, project):
+    """פריסת Quick Actions (כפתורים אמיתיים) ואז Layouts כדי שיופיעו בעמוד."""
+    from sftools.generators.quickactions import build_actions_package
+    specs = load_json(project, "quick_actions.json")
+
+    header(f"🔘  Deploy {len(specs)} Quick Actions")
+    ok, errors = deploy_and_wait(client, build_actions_package(specs))
+    if not ok or errors:
+        print("\n  ⚠️  פריסת ה-Actions נכשלה — Layouts לא נפרסים.")
+        return False
+
+    # הכפתורים מופיעים רק אחרי שה-Layout מכיל platformActionList
+    return cmd_layouts(client, project)
+
+
 def cmd_layouts(client, project):
     from sftools.deploy import package_xml as build_package_xml
     specs = load_json(project, "layouts.json")
@@ -281,6 +296,7 @@ COMMANDS = {
     "home": cmd_home,
     "seed": cmd_seed,
     "layouts": cmd_layouts,
+    "actions": cmd_actions,
     "debug-fields": cmd_debug_fields,
 }
 

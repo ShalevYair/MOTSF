@@ -49,12 +49,49 @@ def _related_list(rl):
     </relatedLists>"""
 
 
+# כפתורים סטנדרטיים שחייבים להופיע ב-platformActionList ברגע שמתאימים אותו —
+# אחרת Edit/Delete נעלמים מעמוד הרשומה
+_STANDARD_ACTIONS = ["Edit", "Delete", "Clone", "ChangeOwnerOne", "PrintableView"]
+
+
+def _platform_actions(action_names):
+    """action_names: שמות מלאים של Quick Actions (Object__c.Action).
+    הכפתורים המותאמים ראשונים, אחריהם הסטנדרטיים."""
+    items = []
+    order = 0
+    for name in action_names:
+        items.append(f"""        <platformActionListItems>
+            <actionName>{name}</actionName>
+            <actionType>QuickAction</actionType>
+            <sortOrder>{order}</sortOrder>
+        </platformActionListItems>""")
+        order += 1
+    for name in _STANDARD_ACTIONS:
+        items.append(f"""        <platformActionListItems>
+            <actionName>{name}</actionName>
+            <actionType>StandardButton</actionType>
+            <sortOrder>{order}</sortOrder>
+        </platformActionListItems>""")
+        order += 1
+    body = "\n".join(items)
+    return f"""    <platformActionList>
+        <actionListContext>Record</actionListContext>
+{body}
+    </platformActionList>"""
+
+
 def layout_xml(spec):
     """spec: {"object", "sections": [{"label", "columns": [[field...], ...]}],
-    "related_lists": [{"name": "Child_Rel__r", "fields": [...]}]}"""
+    "related_lists": [{"name": "Child_Rel__r", "fields": [...]}],
+    "actions": ["Object__c.Action_Name", ...]}  ← Quick Actions בראש הרשומה"""
     sections = "\n".join(_section(s) for s in spec["sections"])
+    parts = [sections]
+    if spec.get("actions"):
+        parts.append(_platform_actions(spec["actions"]))
     related = "\n".join(_related_list(r) for r in spec.get("related_lists", []))
-    body = sections + ("\n" + related if related else "")
+    if related:
+        parts.append(related)
+    body = "\n".join(parts)
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <Layout xmlns="http://soap.sforce.com/2006/04/metadata">
 {body}

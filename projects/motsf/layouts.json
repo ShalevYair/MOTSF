@@ -124,6 +124,16 @@
           "ApprovalDate__c"
         ]
       }
+    ],
+    "actions": [
+      "Request__c.Submit",
+      "Request__c.Check_Criminal_Record",
+      "Request__c.Return_For_Completion",
+      "Request__c.Reject",
+      "Request__c.Approve_Import_Manager",
+      "Request__c.Approve_Department_Manager",
+      "Request__c.Generate_PDF",
+      "Request__c.Send_License"
     ]
   },
   {
@@ -189,6 +199,11 @@
           "RequestProductStatusDate__c"
         ]
       }
+    ],
+    "actions": [
+      "RequestProduct__c.Approve_Product",
+      "RequestProduct__c.Return_Product_For_Completion",
+      "RequestProduct__c.Reject_Product"
     ]
   },
   {
@@ -232,6 +247,10 @@
           "DocumentStatusDate__c"
         ]
       }
+    ],
+    "actions": [
+      "RequestDocument__c.Approve_Document",
+      "RequestDocument__c.Reject_Document"
     ]
   },
   {
