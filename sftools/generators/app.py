@@ -135,14 +135,44 @@ def application_xml(app_cfg, home_flexipage_name):
 </CustomApplication>"""
 
 
-def list_view_xml(filter_name, label, columns):
+def list_view_xml(filter_name, label, columns, filters=None, boolean_filter=None):
+    """filters: [[field, operation, value], ...] — operation כמו equals/notEqual.
+    שמות שדות מותאמים — bare (StatusCd__c), כמו ב-columns. סדר תגיות: אלפביתי."""
     cols = "\n".join(f"        <columns>{c}</columns>" for c in columns)
+    bf = (f"\n        <booleanFilter>{escape(boolean_filter)}</booleanFilter>"
+          if boolean_filter else "")
+    filters_block = ""
+    if filters:
+        filters_block = "\n" + "\n".join(
+            f"""        <filters>
+            <field>{field}</field>
+            <operation>{op}</operation>
+            <value>{escape(str(value))}</value>
+        </filters>"""
+            for field, op, value in filters)
     return f"""    <listViews>
-        <fullName>{filter_name}</fullName>
+        <fullName>{filter_name}</fullName>{bf}
 {cols}
-        <filterScope>Everything</filterScope>
+        <filterScope>Everything</filterScope>{filters_block}
         <label>{escape(label)}</label>
     </listViews>"""
+
+
+def _collect_list_views(cfg):
+    """כל תצוגות הרשימה של הפרויקט: גם מ-flexipage.lists (עם columns) וגם
+    מהמפתח העצמאי list_views (תצוגות מסוננות שלא מוצגות בעמוד הבית)."""
+    specs = []
+    for lst in cfg["flexipage"].get("lists", []):
+        if lst.get("columns"):
+            specs.append({"object": lst["object"], "name": lst.get("filter", "All"),
+                          "label": lst.get("filter_label", "הכל"),
+                          "columns": lst["columns"], "filters": lst.get("filters"),
+                          "boolean_filter": lst.get("boolean_filter")})
+    for lv in cfg.get("list_views", []):
+        specs.append({"object": lv["object"], "name": lv["name"], "label": lv["label"],
+                      "columns": lv["columns"], "filters": lv.get("filters"),
+                      "boolean_filter": lv.get("boolean_filter")})
+    return specs
 
 
 def build_home_package(cfg, api_version="60.0"):
@@ -171,17 +201,22 @@ def build_home_package(cfg, api_version="60.0"):
     for t in create_tabs:
         files[f"tabs/{t['name']}.tab"] = custom_tab_xml(t["label"], t.get("motif", "Custom53"))
 
+    # קיבוץ לפי אובייקט — קובץ .object אחד עם כל התצוגות שלו (אחרת תצוגה
+    # שנייה על אותו אובייקט דורסת את הראשונה)
+    by_object = {}
+    for spec in _collect_list_views(cfg):
+        by_object.setdefault(spec["object"], []).append(spec)
     lv_members = []
-    for lst in fp.get("lists", []):
-        if not lst.get("columns"):
-            continue
-        obj = lst["object"]
-        filter_name = lst.get("filter", "All")
-        lv_members.append(f"{obj}.{filter_name}")
-        lv_block = list_view_xml(filter_name, lst.get("filter_label", "הכל"), lst["columns"])
+    for obj, specs in by_object.items():
+        blocks = []
+        for s in specs:
+            lv_members.append(f"{obj}.{s['name']}")
+            blocks.append(list_view_xml(s["name"], s["label"], s["columns"],
+                                        s.get("filters"), s.get("boolean_filter")))
+        blocks_xml = "\n".join(blocks)
         files[f"objects/{obj}.object"] = f"""<?xml version="1.0" encoding="UTF-8"?>
 <CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
-{lv_block}
+{blocks_xml}
 </CustomObject>"""
     if lv_members:
         types["ListView"] = lv_members
@@ -207,7 +242,7 @@ def build_home_packages_split(cfg, api_version="60.0"):
     tabs = [t["name"] for t in cfg["app"].get("create_tabs", [])]
     if tabs:
         infra_types["CustomTab"] = tabs
-    lv = [f"{l['object']}.{l.get('filter', 'All')}" for l in fp.get("lists", []) if l.get("columns")]
+    lv = [f"{s['object']}.{s['name']}" for s in _collect_list_views(cfg)]
     if lv:
         infra_types["ListView"] = lv
     infra_files["package.xml"] = package_xml(infra_types, api_version)

@@ -73,5 +73,49 @@
       }
     ],
     "sidebar_html": "<h3>מקרא סטטוסים — בקשה</h3><p>1 — טיוטה<br/>3 — בטיפול<br/>4 — ממתינה להשלמות<br/>5 — נדחתה<br/>6 — אושרה ע&quot;י מנהל תחום<br/>8 — ממתינה לתשלום<br/>9 — שולמה<br/>10 — רישיון הופק</p><h3>תוצר</h3><p>1 — בבדיקה<br/>2 — מאושר<br/>3 — ממתין להשלמות<br/>4 — נדחה</p>"
-  }
+  },
+  "list_views": [
+    {
+      "object": "Request__c",
+      "name": "Status_1_Draft",
+      "label": "טיוטות",
+      "columns": ["NAME", "RequestTypeCd__c", "ImporterTypeCd__c", "CompanyName__c"],
+      "filters": [["StatusCd__c", "equals", 1]]
+    },
+    {
+      "object": "Request__c",
+      "name": "Status_3_In_Review",
+      "label": "בבחינת גורמי המקצוע",
+      "columns": ["NAME", "RequestTypeCd__c", "ImporterTypeCd__c", "CompanyName__c"],
+      "filters": [["StatusCd__c", "equals", 3]]
+    },
+    {
+      "object": "Request__c",
+      "name": "Status_4_Awaiting_Completion",
+      "label": "ממתינות להשלמת נתונים/מסמכים",
+      "columns": ["NAME", "RequestTypeCd__c", "ImporterTypeCd__c", "CompanyName__c"],
+      "filters": [["StatusCd__c", "equals", 4]]
+    },
+    {
+      "object": "Request__c",
+      "name": "Status_5_Rejected",
+      "label": "נדחו",
+      "columns": ["NAME", "RequestTypeCd__c", "ImporterTypeCd__c", "CompanyName__c"],
+      "filters": [["StatusCd__c", "equals", 5]]
+    },
+    {
+      "object": "Request__c",
+      "name": "Status_6_Awaiting_Department_Manager",
+      "label": "ממתינות לאישור מנהל אגף",
+      "columns": ["NAME", "RequestTypeCd__c", "ImporterTypeCd__c", "CompanyName__c"],
+      "filters": [["StatusCd__c", "equals", 6]]
+    },
+    {
+      "object": "Request__c",
+      "name": "Status_8_Awaiting_Payment",
+      "label": "ממתינות לתשלום",
+      "columns": ["NAME", "RequestTypeCd__c", "ImporterTypeCd__c", "CompanyName__c"],
+      "filters": [["StatusCd__c", "equals", 8]]
+    }
+  ]
 }
