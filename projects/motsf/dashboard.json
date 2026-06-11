@@ -1,0 +1,66 @@
+{
+  "report_folder": "MOTSF_Reports",
+  "report_folder_label": "MOTSF — דוחות",
+  "dashboard_folder": "MOTSF_Dashboards",
+  "dashboard_folder_label": "MOTSF — דשבורדים",
+
+  "reports": [
+    {
+      "name": "MOTSF_Requests_By_Status",
+      "label": "בקשות לפי סטטוס",
+      "object": "Request__c",
+      "group_by": "StatusCd__c",
+      "columns": ["NAME", "StatusCd__c", "CREATED_DATE"]
+    },
+    {
+      "name": "MOTSF_Products_By_Status",
+      "label": "תוצרי בקשה לפי סטטוס",
+      "object": "RequestProduct__c",
+      "group_by": "StatusCd__c",
+      "columns": ["NAME", "StatusCd__c"]
+    },
+    {
+      "name": "MOTSF_Documents_By_Status",
+      "label": "מסמכים לפי סטטוס",
+      "object": "RequestDocument__c",
+      "group_by": "StatusCd__c",
+      "columns": ["NAME", "StatusCd__c"]
+    }
+  ],
+
+  "dashboard": {
+    "name": "MOTSF_Control_Center",
+    "label": "מרכז בקרה — ניהול רישיונות יבואן",
+    "left": [
+      {
+        "type": "Donut",
+        "title": "בקשות לפי סטטוס",
+        "header": "סטטוס בקשות",
+        "report": "MOTSF_Reports/MOTSF_Requests_By_Status"
+      }
+    ],
+    "middle": [
+      {
+        "type": "Metric",
+        "title": "סה\"כ בקשות",
+        "header": "בקשות במערכת",
+        "metric_label": "בקשות",
+        "report": "MOTSF_Reports/MOTSF_Requests_By_Status"
+      },
+      {
+        "type": "HorizontalBarGrouped",
+        "title": "מסמכים לפי סטטוס",
+        "header": "סטטוס מסמכים",
+        "report": "MOTSF_Reports/MOTSF_Documents_By_Status"
+      }
+    ],
+    "right": [
+      {
+        "type": "BarGrouped",
+        "title": "תוצרים לפי סטטוס",
+        "header": "סטטוס תוצרים",
+        "report": "MOTSF_Reports/MOTSF_Products_By_Status"
+      }
+    ]
+  }
+}
