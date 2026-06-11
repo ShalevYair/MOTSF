@@ -79,11 +79,17 @@ def cmd_fields(client, project):
         print(f"  ⚠️  הישות {obj} לא קיימת ב-org")
     missing = [s for s in field_specs
                if inv.get(s["object"]) is not None and s["name"] not in inv[s["object"]]]
-    print(f"  📊 {len(field_specs) - len(missing)} שדות כבר קיימים, {len(missing)} חסרים")
+    # שדות עם "update": true נפרסים תמיד — לעדכון הגדרה של שדה קיים (כמו ברירת מחדל)
+    updates = [s for s in field_specs
+               if s.get("update") and inv.get(s["object"]) is not None
+               and s["name"] in inv[s["object"]]]
+    print(f"  📊 {len(field_specs) - len(missing)} שדות כבר קיימים, {len(missing)} חסרים, "
+          f"{len(updates)} מסומנים לעדכון")
 
-    if missing:
-        header(f"🚀  שלב 2: Deploy {len(missing)} שדות (Metadata ZIP)")
-        ok, _ = deploy_and_wait(client, build_fields_package(missing))
+    to_deploy = missing + updates
+    if to_deploy:
+        header(f"🚀  שלב 2: Deploy {len(to_deploy)} שדות (Metadata ZIP)")
+        ok, _ = deploy_and_wait(client, build_fields_package(to_deploy))
         inv = real_fields(client, objects)
     else:
         print("\n🚀  שלב 2: אין שדות חסרים לפריסה — מדלג")

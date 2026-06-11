@@ -66,6 +66,8 @@ def field_xml(spec):
             f"        <visibleLines>{spec.get('visible_lines', 3)}</visibleLines>",
         ]
     elif ftype == "Number":
+        if spec.get("default") is not None:
+            parts += [f"        <defaultValue>{spec['default']}</defaultValue>"]
         parts += [
             f"        <precision>{spec.get('precision', 18)}</precision>",
             f"        <scale>{spec.get('scale', 0)}</scale>",

@@ -284,5 +284,89 @@
     "type": "Lookup",
     "reference_to": "Request__c",
     "relationship_name": "LicenseProductStatusLog_RequestId"
+  },
+  {
+    "object": "Importer__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
+  },
+  {
+    "object": "Request__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס בקשה",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
+  },
+  {
+    "object": "RequestProduct__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס תוצר",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
+  },
+  {
+    "object": "RequestDocument__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס מסמך",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
+  },
+  {
+    "object": "License__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס רישיון",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
+  },
+  {
+    "object": "LicenseProduct__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס תוצר ברישיון",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
+  },
+  {
+    "object": "User__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
   }
 ]
