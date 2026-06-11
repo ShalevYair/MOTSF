@@ -25,3 +25,20 @@ python sf.py seed      # רשומות דמו (מדלג על קיימות)
 5. שנה **סטטוס תשלום אגרה** ל-confirmed → שמור. צפוי: סטטוס 9 + לוג.
 6. נסה לשבור: צור תוצר חדש תחת **בקשה-003** (יבואן זעיר) — צפויה חסימה
    עם הודעת השגיאה של הולידציה.
+
+---
+
+## 🐞 באג פתוח לסשן הבא (2026-06-11)
+לחיצה על "כפתור הגשה" בבקשה-003 נכשלת:
+`Submit_Request failed: REQUIRED_FIELD_MISSING [RequestLog__c.RequestStatusCd__c]`
+למרות שה-XML הפרוס כולל inputAssignment של RequestStatusCd__c=2.0.
+
+צעדי אבחון לסשן הבא:
+1. לשלוף את ה-XML הפעיל מה-org (לא המקומי!):
+   Tooling: `SELECT Id, Status FROM Flow WHERE Definition.DeveloperName='Submit_Request'`
+   ואז `GET /tooling/sobjects/Flow/<Id>` ולבדוק את ה-Metadata של Create_1
+2. אם ההשמות חסרות שם — הבאג בצד ה-deploy; אם קיימות — לבדוק את מייל
+   שגיאת ה-Flow המלא (נשלח לאדמין) שמפרט אילו ערכים הוזנו בפועל
+3. בדיקה ידנית: יצירת רשומת RequestLog__c מהממשק עם הערכים האלה
+
+הערה: ה-layouts עובדים (הכפתור נראה ונלחץ) — הבעיה רק בריצת הזרימה.
