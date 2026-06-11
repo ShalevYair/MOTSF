@@ -72,11 +72,15 @@ def _report_column(obj, field):
 def summary_report_xml(spec):
     """spec: {name, label, object, group_by, columns: [field_api_name, ...]}"""
     obj = spec["object"]
+    group_col = _report_column(obj, spec["group_by"])
+    # שדה הקיבוץ אסור שיופיע גם כעמודה — "You can't include groupings
+    # in the selected columns list" (אומת בהרצה 2026-06-11)
+    col_names = [_report_column(obj, c) for c in spec.get("columns", ["NAME"])]
     cols = "\n".join(
         f"""    <columns>
-        <field>{_report_column(obj, c)}</field>
+        <field>{c}</field>
     </columns>"""
-        for c in spec.get("columns", ["NAME"])
+        for c in col_names if c != group_col
     )
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <Report xmlns="http://soap.sforce.com/2006/04/metadata">
@@ -101,9 +105,14 @@ def _dashboard_component(comp):
     header = escape(comp.get("header", comp["title"]))
 
     if ctype == "Metric":
+        # רכיב Metric חייב את שלושת צבעי האינדיקטור — אחרת
+        # "missing indicatorLowColor attribute" (אומת בהרצה 2026-06-11)
         return f"""        <components>
             <componentType>Metric</componentType>
             <header>{header}</header>
+            <indicatorHighColor>#54C254</indicatorHighColor>
+            <indicatorLowColor>#C25454</indicatorLowColor>
+            <indicatorMiddleColor>#C2C254</indicatorMiddleColor>
             <metricLabel>{escape(comp.get("metric_label", "סה&quot;כ"))}</metricLabel>
             <report>{report}</report>
             <title>{title}</title>
