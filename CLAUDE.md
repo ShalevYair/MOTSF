@@ -1,21 +1,16 @@
 # MOTSF — מערכת ניהול רישיונות יבואן על Salesforce
 
-## ✅ אבן דרך (2026-06-10): השלב הראשון הושלם במלואו
-`python sf.py all` רץ מקצה לקצה בהצלחה מול ה-org:
-- **כל 38 שדות ה-Lookup/Checkbox קיימים ונראים** (37 היו קיימים ומוסתרים
-  ע"י FLS, האחרון נפרס אחרי תיקון package.xml)
-- **כל 19 הזרימות פרוסות ופעילות** (8 ולידציות + 11 זרימות פעולה)
-- **ערכת sftools אומתה מול org אמיתי** — אפשר לארכב את סקריפטי CREATE_*.py
+## ✅ אבן דרך (2026-06-10): המערכת חיה ועובדת מקצה לקצה
+- **כל 38 שדות ה-Lookup/Checkbox קיימים ונראים** + ברירת מחדל 1 לכל StatusCd
+- **כל 23 הזרימות פרוסות ופעילות** (8 ולידציות + 11 פעולה + 4 stubs)
+- **עמוד בית מותאם** (MOTSF_Home) פעיל באפליקציה, עם טאבים חדשים לישויות
+  הנכונות (License__c, RequestDocument__c, LicenseAgent__c) ו-List Views
+- **19 רשומות דמו** נוצרו (`sf.py seed`)
+- **ערכת sftools אומתה מול org אמיתי** — הסקריפטים הוותיקים הועברו ל-`legacy/`
+- צעדים ידניים (חד-פעמיים) מתועדים ב-**MANUAL_STEPS.md**
 
-## ⚡ נדרש מהמשתמש עכשיו (עדכון אחרון)
-```bash
-git pull origin main
-python sf.py all     # יפרוס את 4 זרימות ה-stub החדשות (23 זרימות סה"כ)
-python sf.py home    # מחליף את עמוד הבית של האפליקציה
-python sf.py seed    # יוצר 19 רשומות דמו
-```
-להדביק את הפלט. אחרי זה לרענן את הדפדפן (Ctrl+F5) ולראות את עמוד הבית החדש
-עם רשימות הבקשות/רישיונות/מסמכים והדמו.
+## ⚡ נדרש מהמשתמש עכשיו
+אין משימות פתוחות. כיוונים אפשריים להמשך — ראו "כיוונים פתוחים" בתחתית.
 
 ## החלטות שהתקבלו (2026-06-10, באישור המשתמש — "תעשה מה שאתה מבין")
 1. **אינטגרציות חיצוניות → stub**: 4 זרימות `Stub_Check_*` שממלאות תשובת דמה
@@ -43,20 +38,22 @@ sftools/                  ← הערכה הגנרית (רב-פעמית, לכל �
   deploy.py               ← Metadata Deploy ZIP (הדרך שמוכחת כעובדת)
   inventory.py            ← מלאי שדות אמיתי + זיהוי פערי FLS
   fls.py                  ← Permission Sets / ObjectPermissions / FieldPermissions
-  generators/fields.py    ← XML לכל סוגי השדות (כולל Lookup/Checkbox)
-  generators/flows.py     ← XML לזרימות ולידציה (before_save)
+  generators/fields.py    ← XML לכל סוגי השדות (כולל Lookup/Checkbox + defaults)
+  generators/flows.py     ← XML לזרימות: ולידציה (before_save) ופעולה (after_save)
+  generators/app.py       ← FlexiPage עמוד בית, CustomTab, ListView, CustomApplication
+  seed.py                 ← רשומות דמו עם aliases ללוקאפים, אידמפוטנטי
 projects/motsf/           ← הגדרות הפרויקט כדאטה (JSON), לא קוד
   project.json            ← ישויות, Permission Set, פרופיל
-  fields.json             ← 38 שדות Lookup/Checkbox
+  fields.json             ← 38 שדות Lookup/Checkbox + 7 עדכוני ברירת מחדל
   flows_validations.json  ← 8 זרימות ולידציה (before_save + customError)
-  flows_actions.json      ← 11 זרימות פעולה (after_save: לוגים + עדכון סטטוס)
-sf.py                     ← CLI: inspect / fields / flows / all
+  flows_actions.json      ← 15 זרימות פעולה (11 סטטוס/לוגים + 4 stubs)
+  app_home.json           ← עמוד הבית, טאבים, List Views
+  seed.json               ← 19 רשומות דמו
+sf.py                     ← CLI: inspect / fields / flows / home / seed / all
 ```
 
-פרויקט חדש = תיקייה חדשה תחת `projects/` עם שלושה קבצי JSON. אפס קוד חדש.
-
-הסקריפטים הוותיקים (CREATE_*.py) נשארים עד שהערכה תאומת מול ה-org —
-נבדק שהיא מייצרת XML זהה בייט-לבייט לסקריפטים המוכחים.
+פרויקט חדש = תיקייה חדשה תחת `projects/` עם קבצי JSON. אפס קוד חדש.
+הסקריפטים הוותיקים ב-`legacy/` — הערכה אומתה מולם (XML זהה) ומול ה-org.
 
 ## אימות
 JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, Consumer Key).
@@ -130,6 +127,19 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 - Lightning App לא מופיע ב-App Launcher ללא `applicationVisibilities` על הפרופיל
 - צריך: `visible=True, default=True` ב-Profile metadata
 
+### עמוד בית (FlexiPage) — לקחים מההרצה (2026-06-10)
+- תבנית עמוד בית: `home:desktopTemplate` (אזורים top/bottomLeft/bottomRight/sidebar);
+  `flexipage:homeTemplateDesktop` לא קיים
+- רכיב רשימה: `flexipage:filterListCard` עם `entityName` + `filterName`
+  (לא `objectApiName`)
+- ישות שנוצרת דרך API לא מקבלת List View בשם All אוטומטית — צריך לפרוס
+  `ListView` (member בצורת `Obj.All`, בלוק `listViews` בקובץ ה-.object)
+- **שיוך עמוד בית לאפליקציה (actionOverride על standard-home) לא עובר ב-API** —
+  `0M0... is not a valid override` — מגבלה ידועה. הפעלה ידנית חד-פעמית
+  ב-App Builder (ראו MANUAL_STEPS.md); עדכוני תוכן אחרי ההפעלה כן עוברים ב-API
+- טאבים של האפליקציה הצביעו על הישויות הישנות (Permit__c, Document__c) —
+  נוצרו טאבים חדשים והוחלפו ב-nav
+
 ---
 
 ## שמות ישויות — עקרון אחיד
@@ -150,84 +160,25 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 
 ---
 
-## מצב שדות ב-Salesforce (נכון לסשן האחרון)
-
-### ✅ שדות שאושרו כקיימים
-- `Request__c`: StatusCd__c + כל שדות Text/Email/Phone/Picklist
-- `License__c`: כל 11 השדות (ישות חדשה, נוצרה מלאה)
-- `LicenseProduct__c`: ExpirationDate__c, ManufacturerName__c, ProductCd__c, StatusCd__c
-- `RequestDocument__c`: DocumentCd__c, RequireTypeCd__c, StatusCd__c
-
-### ❌ שדות חסרים (Lookup ו-Checkbox לא נוצרו)
-- כל שדות `*Id__c` (Lookups) על כל הישויות
-- כל שדות `*Button__c` (Checkbox) על `Request__c` ו-`RequestProduct__c`
-- `AllProductsApproved__c`, `AllDocumentsApproved__c` (Checkbox) על `Request__c`
-- `IsActive__c` על `RequestProductClassification__c`
-- `IsDueForRenewal__c` על `License__c`
-- `RequestProductClassification__c` — אפס שדות (כל שדותיו הם Lookup/Checkbox)
+## מצב שדות: ✅ הכל קיים ונראה
+כל 38 שדות ה-Lookup/Checkbox + כל שדות הבסיס קיימים עם FLS מלא.
+לכל שדות StatusCd__c ברירת מחדל 1. בדיקה: `python sf.py inspect`.
 
 ---
 
 ## קבצים
 
-### CREATE_FIELDS_FINAL.py ⭐ הפתרון המלא ל-Lookup/Checkbox — להריץ!
-מקצה לקצה: (1) מלאי אמיתי דרך Tooling API (עוקף FLS), (2) Deploy ZIP של
-השדות החסרים, (3) הענקת FieldPermissions לכל השדות — גם ל-MOTSF_Full וגם
-לפרופיל System Administrator (+ObjectPermissions בשמות העדכניים),
-(4) אימות סופי דרך describe. בטוח להרצה חוזרת.
-מחליף את: CREATE_FIELDS_DEPLOY.py, CREATE_FIELDS_TOOLING.py, DEBUG_FIELD.py.
+### sf.py + sftools/ + projects/motsf/ ⭐ הכלי הראשי — הכל עובר דרכו
+`python sf.py inspect|fields|flows|home|seed|all`. ראו ארכיטקטורה למעלה.
 
-### CREATE_ENTITY.py ⚠️ חלקי
-יוצר את כל הישויות (Custom Objects) והשדות ב-Salesforce.
-17 ישויות. בטוח להרצה חוזרת.
-**בעיה פתוחה:** Lookup ו-Checkbox לא נוצרים דרך mdapi — הפתרון עבר ל-CREATE_FIELDS_FINAL.py.
+### legacy/ 🗄️ הסקריפטים הוותיקים (CREATE_*, FIX_*, INSPECT_*, DIAGNOSE...)
+הועברו לארכיון אחרי שהערכה אומתה מול ה-org (2026-06-10).
+עדיין רצים משם במקרה הצורך (מחפשים את Agentic.txt גם בתיקיית האב).
+הידע שבהם הוטמע ב-sftools; הלקחים מתועדים כאן למעלה.
 
-### CREATE_FIELDS_DEPLOY.py / CREATE_FIELDS_TOOLING.py / DEBUG_FIELD.py 🗄️ הוחלפו
-ניסיונות ביניים — הוחלפו על ידי CREATE_FIELDS_FINAL.py (שיוצר גם FLS, בלעדיו
-השדות לא נראים גם אם נוצרו).
-
-### CREATE_FLOWS.py ⭐ מחולל ולידציות — כל 8 ה-before_save
-יוצר את כל 8 זרימות הולידציה מהאפיון דרך Metadata Deploy API (ZIP).
-כולל בדיקה מוקדמת (preflight) ששדות המפתח קיימים, ואימות FlowDefinition דרך Tooling.
-**להריץ רק אחרי ש-CREATE_FIELDS_FINAL.py ירוק.**
-מחליף את CREATE_FLOWS_VALIDATION.py.
-
-לקחים שמוטמעים בו (פערים בין אפיון הזרימות לסכמה בפועל):
-- `importer_type_cd`/`request_type_cd` הם Picklist בעברית — לא קודים מספריים
-  (1=יבואן ישיר/רישיון חדש, 2=יבואן עקיף/הוספת תוצר, 3=יבואן זעיר/עדכון סיווגים, 4=חידוש)
-- `status_cd` הוא Number
-- traversal ב-Flow לפי שם השדה: `RequestId__c` → `RequestId__r` (לא relationshipName!)
-- `product_count` יושב על `request_product`, לא על `request` כפי שנכתב באפיון
-- אם Deploy של Flow פעיל נכשל: Setup → Process Automation Settings →
-  'Deploy processes and flows as active'
-
-### CREATE_FLOWS_VALIDATION.py 🗄️ הוחלף
-טיוטה ל-Flow בודד — הוחלף על ידי CREATE_FLOWS.py (שגם מתקן בו שני באגים:
-`Request__r` במקום `RequestId__r`, והשוואת Picklist למספר במקום לערך טקסט).
-
-### INSPECT_FIELDS.py ✅ כלי אבחון
-שולף שמות ושדות מ-Salesforce. בודק 14 ישויות.
-
-### CREATE_TABS_DEPLOY.py ⏳ בבדיקה
-יוצר Custom Tabs ו-Lightning App דרך Metadata Deploy API עם ZIP.
-
-### FIX_APP_VISIBILITY.py ✅ עובד
-משייך Lightning App לפרופיל Admin + Permission Set MOTSF_Full.
-
-### DIAGNOSE.py ✅ כלי אבחון
-בודק: פרופיל, Permission Sets, הרשאות אובייקטים, Tabs, App.
-
-### CREATE_TABS.py ❌ לא עובד
-הוחלף על ידי CREATE_TABS_DEPLOY.py.
-
-### CREATE_VIEWS.py ✅ עובד (JSON בלבד)
-מייצר `views_config.json` — לא יוצר כלום ב-Salesforce.
-
-### CREATE_LAYOUTS.py ❌ ננטש
-נכשל — Page Layout לא תומך בשדות מישויות קשורות.
-
-### BRINGOBJECTS.py
-שולף רשימת כל הישויות מה-Org.
+### MANUAL_STEPS.md 📌 הצעדים הידניים
+מה שלא עובר ב-API: Connected App ראשוני, הפעלת עמוד הבית ב-App Builder,
+ובעתיד — Named Credentials ותבניות מייל.
 
 ---
 
@@ -270,6 +221,9 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 - חלק מהזרימות הממומשות מדלגות על צעד notification — מתועד בשדה `skipped` ב-JSON
 
 ## כיוונים פתוחים לסשן הבא
-1. **להריץ `python sf.py all`** — שדות + FLS + כל 19 הזרימות, עם אימות בכל שלב
-2. **החלטות משתמש לזרימות שנדחו** — stub או Named Credential לאינטגרציות; תבניות מייל
-3. **לעדכן את INSPECT_FIELDS.py** — או פשוט להשתמש ב-`python sf.py inspect` (כבר משווה Tooling מול describe)
+1. **Page Layouts לרשומות** — סידור השדות במסכי הרשומות בסקציות הגיוניות
+   (ננטש בעבר בגלל שדות מישויות קשורות — לנסות שוב עם שדות מקומיים בלבד)
+2. **בדיקת מקצה לקצה של שרשרת הכפתורים** — מדריך הדגמה קיים בתשובת הסשן האחרון
+3. **דוחות ולוח מחוונים** — Report + Dashboard דרך Metadata API
+4. **9 הזרימות שנדחו** — PDF, מיילים, מערכת MF (ראו "זרימות נדחו" למעלה)
+5. **השוואת ביצועים** — ListView לא מסונן; אפשר תצוגות לפי סטטוס
