@@ -246,5 +246,301 @@
     ],
     "logic": "and",
     "error": "יש לצרף את כלל מסמכי החובה"
+  },
+  {
+    "name": "Validate_Button_Return_For_Completion",
+    "label": "ולידציה: כפתור החזרה להשלמות - תנאי כניסה",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.SendForCompletionButton__c",
+        "IsChanged",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.SendForCompletionButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "NotEqualTo",
+        [
+          "number",
+          3
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "לא ניתן להחזיר להשלמת נתונים/מסמכים: הפעולה זמינה רק כשהבקשה בסטטוס 3 (בבחינת גורמי המקצוע)"
+  },
+  {
+    "name": "Validate_Button_Reject_Request",
+    "label": "ולידציה: כפתור דחיית בקשה - תנאי כניסה",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.RejectRequestButton__c",
+        "IsChanged",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.RejectRequestButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "NotEqualTo",
+        [
+          "number",
+          3
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "NotEqualTo",
+        [
+          "number",
+          6
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "לא ניתן לדחות את הבקשה: דחייה אפשרית רק בסטטוס 3 (בבחינת גורמי המקצוע) או 6 (ממתינה לאישור מנהל)"
+  },
+  {
+    "name": "Validate_Button_Approve_Import_Manager",
+    "label": "ולידציה: כפתור אישור מנהל תחום יבוא - תנאי כניסה",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ApproveRequestButtonImportManager__c",
+        "IsChanged",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.ApproveRequestButtonImportManager__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "NotEqualTo",
+        [
+          "number",
+          3
+        ]
+      ],
+      [
+        "$Record.AllProductsApproved__c",
+        "EqualTo",
+        [
+          "boolean",
+          false
+        ]
+      ],
+      [
+        "$Record.AllDocumentsApproved__c",
+        "EqualTo",
+        [
+          "boolean",
+          false
+        ]
+      ]
+    ],
+    "logic": "1 AND 2 AND (3 OR 4 OR 5)",
+    "error": "לא ניתן לאשר (מנהל תחום יבוא): נדרש שהבקשה בסטטוס 3 (בבחינת גורמי המקצוע), שכל התוצרים מאושרים ושכל המסמכים מאושרים"
+  },
+  {
+    "name": "Validate_Button_Approve_Department_Manager",
+    "label": "ולידציה: כפתור אישור מנהל אגף - תנאי כניסה",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ApproveRequestButtonDepartmentManager__c",
+        "IsChanged",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.ApproveRequestButtonDepartmentManager__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "NotEqualTo",
+        [
+          "number",
+          6
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "לא ניתן לאשר (מנהל אגף): נדרש סטטוס 6 — קודם אישור מנהל תחום יבוא"
+  },
+  {
+    "name": "Validate_Payment_Confirmation_Status",
+    "label": "ולידציה: קליטת אישור תשלום - תנאי כניסה",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.PaymentStatus__c",
+        "IsChanged",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.PaymentStatus__c",
+        "EqualTo",
+        [
+          "string",
+          "confirmed"
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "NotEqualTo",
+        [
+          "number",
+          8
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "לא ניתן לקלוט אישור תשלום: הבקשה אינה בסטטוס 8 (מאושרת וממתינה לתשלום)"
+  },
+  {
+    "name": "Validate_Button_Approve_Product",
+    "label": "ולידציה: כפתור אישור תוצר - תנאי כניסה",
+    "object": "RequestProduct__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ApproveProductButton__c",
+        "IsChanged",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.ApproveProductButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.AllProductDocumentsApproved__c",
+        "EqualTo",
+        [
+          "boolean",
+          false
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "לא ניתן לאשר את התוצר: יש לסמן תחילה 'כל מסמכי התוצר מאושרים'"
+  },
+  {
+    "name": "Validate_Button_Send_Product_For_Completion",
+    "label": "ולידציה: כפתור השלמות תוצר - תנאי כניסה",
+    "object": "RequestProduct__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.SendProductForCompletionButton__c",
+        "IsChanged",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.SendProductForCompletionButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.AllProductDocumentsApproved__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "לא ניתן לשלוח את התוצר להשלמות: כל מסמכי התוצר כבר מאושרים"
+  },
+  {
+    "name": "Validate_Button_Check_Criminal_Record",
+    "label": "ולידציה: כפתור בדיקת רישום פלילי - תנאי כניסה",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.CheckCriminalRecordButton__c",
+        "IsChanged",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.CheckCriminalRecordButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.ImporterEntityCd__c",
+        "NotEqualTo",
+        [
+          "string",
+          "עוסק מורשה"
+        ]
+      ]
+    ],
+    "logic": "and",
+    "error": "בדיקת רישום פלילי זמינה רק לבקשות של עוסק מורשה"
   }
 ]
