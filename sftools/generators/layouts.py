@@ -16,7 +16,7 @@ from xml.sax.saxutils import escape
 def _layout_items(fields):
     return "\n".join(
         f"""            <layoutItems>
-                <behavior>Edit</behavior>
+                <behavior>{"Required" if f == "Name" else "Edit"}</behavior>
                 <field>{f}</field>
             </layoutItems>"""
         for f in fields
