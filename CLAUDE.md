@@ -180,6 +180,10 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 - pre-flight ב-`sf.py dashboard`: `GET /analytics/reportTypes` מאמת שה-report
   types קיימים לפני deploy — אם חסר (Reports לא מאופשר על הישות) עוצרים
   עם הסבר במקום להיכשל בלולאה
+- בדוח Summary שדה הקיבוץ אסור שיופיע גם כעמודה; רכיב Metric בדשבורד
+  חייב indicatorLow/Middle/HighColor
+- **שיבוץ דשבורד בעמוד בית (FlexiPage)**: componentName הוא `wave:waveDashboard`
+  (גם לדשבורד Lightning רגיל!), `dashboardId` = DeveloperName של הדשבורד
 
 ### Page Layouts — לקחים (2026-06-11, sf.py layouts עובד!)
 - שדה חדש מה-API לא מתווסף ל-Layout אוטומטית (כמו FLS) — חובה לפרוס Layout

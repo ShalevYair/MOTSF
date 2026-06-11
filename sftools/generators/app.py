@@ -51,11 +51,27 @@ def _list_card(lst, identifier):
     })
 
 
+def _dashboard_card(db, identifier):
+    # רכיב ה-Dashboard הסטנדרטי של App Builder נשמר ב-FlexiPage בשם
+    # wave:waveDashboard — גם לדשבורד Lightning רגיל (אומת מול עמודי בית
+    # אמיתיים על home:desktopTemplate). dashboardId = DeveloperName.
+    return _component("wave:waveDashboard", identifier, {
+        "dashboardId": db["name"],
+        "height": db.get("height", 500),
+        "hideOnError": "false",
+        "openLinksInNewWindow": "true",
+        "showHeader": "true",
+        "showSharing": "false",
+        "showTitle": "true",
+    })
+
+
 def home_flexipage_xml(cfg):
-    """cfg: name, label, welcome_html, lists [{object, filter, page_size}], sidebar_html.
+    """cfg: name, label, welcome_html, dashboard {name, height},
+    lists [{object, filter, page_size}], sidebar_html.
 
     פריסה על home:desktopTemplate:
-      top         — טקסט ברוכים הבאים
+      top         — טקסט ברוכים הבאים + דשבורד (אם הוגדר)
       bottomLeft  — הרשימה הראשונה
       bottomRight — שאר הרשימות
       sidebar     — טקסט צד (מקרא)
@@ -67,6 +83,8 @@ def home_flexipage_xml(cfg):
     if cfg.get("welcome_html"):
         top_items.append(_component("flexipage:richText", "top_welcome",
                                     {"richTextValue": cfg["welcome_html"]}))
+    if cfg.get("dashboard"):
+        top_items.append(_dashboard_card(cfg["dashboard"], "top_dashboard"))
     regions.append(_region("top", top_items))
 
     left_items = [_list_card(lst, f"left_list_{i+1}") for i, lst in enumerate(lists[:1])]
