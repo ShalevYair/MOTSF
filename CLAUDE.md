@@ -1,5 +1,13 @@
 # MOTSF — מערכת ניהול רישיונות יבואן על Salesforce
 
+## ✅ אבן דרך (2026-06-11): כפתור ההגשה עובד! תוקן באג הפיקליסט
+- **Submit_Request רץ מקצה לקצה** — 2 לוגים נוצרים, סטטוס מתעדכן, כפתור מתאפס
+- שורש הבאג: `RequestStatusCd__c` ו-`RequestProductStatusCd__c` באובייקטי הלוג
+  הם **Picklist עם ערכים בעברית** (לא Number!) — ראו לקח חדש למטה
+- `sf.py debug-fields` — פקודת אבחון חדשה: טיפוסי שדות + ערכי פיקליסט
+- בדיקות שנותרו פתוחות: שרשרת האישורים (4), stubs (5), ולידציות (6) —
+  שימו לב לתנאי הכניסה הנוספים (סטטוס/סוג ישות) מעבר לכפתור
+
 ## ✅ אבן דרך (2026-06-10): המערכת חיה ועובדת מקצה לקצה
 - **כל 38 שדות ה-Lookup/Checkbox קיימים ונראים** + ברירת מחדל 1 לכל StatusCd
 - **כל 23 הזרימות פרוסות ופעילות** (8 ולידציות + 11 פעולה + 4 stubs)
@@ -115,6 +123,21 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 - שגיאת `bad value for restricted picklist field` בהוספת FieldPermissions =
   השדה אינו ניתן ל-FLS (שדה חובה — תמיד גלוי). צפוי ולא מזיק,
   ה-toolkit מסכם אותם בשורה אחת במקום להציף
+
+### לקחים מתיקון כפתור ההגשה (2026-06-11)
+- **שדות StatusCd באובייקטי הלוג של הבקשה/תוצר הם Picklist בעברית** —
+  `RequestStatusCd__c`: טיוטה/נקלטה/בבחינת גורמי המקצוע/... (9 ערכים, קוד N = ערך N-י);
+  `RequestProductStatusCd__c`: בבדיקה/מאושר/... (4 ערכים).
+  לעומתם `DocumentStatusCd__c` / `LicenseStatusCd__c` הם Number — חוסר אחידות מהיצירה המקורית
+- **Flow ששולח `<numberValue>` לשדה Picklist** — Salesforce זורק את הערך בשקט →
+  null → `REQUIRED_FIELD_MISSING`. אין שגיאת deploy! חובה לוודא טיפוס שדה לפני כתיבה
+- **שינוי טיפוס שדה (Picklist→Number) דרך Metadata Deploy לא עובד** —
+  ה-deploy "מצליח" אבל הטיפוס לא משתנה. עוד כשל שקט של ה-API
+- `DataType` אינו שאיל ב-Tooling על CustomField — להשתמש ב-**FieldDefinition**
+  (`SELECT QualifiedApiName, DataType FROM FieldDefinition WHERE EntityDefinition.QualifiedApiName='X'`)
+- **Windows: `chcp 65001` לפני הרצת sf.py** — אחרת UnicodeEncodeError על אמוג'י (cp1252)
+- פגם UX ידוע: כפתור שתנאי הכניסה שלו לא מתקיים (למשל סטטוס לא מתאים) נשאר
+  מסומן ולא קורה כלום — אין משוב למשתמש. כיוון לתיקון: ולידציות before_save על הכפתורים
 
 ### שמות פרופילים
 - REST API מחזיר: `"System Administrator"`
