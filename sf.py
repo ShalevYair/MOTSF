@@ -219,12 +219,14 @@ def cmd_dashboard(client, project):
     from sftools.generators.reports import report_folder_xml, dashboard_folder_xml
     from sftools.deploy import package_xml as build_pkg
 
+    # תיקיות נפרסות כ-member של Report/Dashboard עם קובץ <Folder>-meta.xml —
+    # אין טיפוס ReportFolder/DashboardFolder ב-package.xml (אומת בהרצה 2026-06-11)
     rf = cfg_data["report_folder"]
     df = cfg_data["dashboard_folder"]
     folder_files = {
-        f"reports/{rf}": report_folder_xml(rf, cfg_data["report_folder_label"]),
-        f"dashboards/{df}": dashboard_folder_xml(df, cfg_data["dashboard_folder_label"]),
-        "package.xml": build_pkg({"ReportFolder": [rf], "DashboardFolder": [df]}),
+        f"reports/{rf}-meta.xml": report_folder_xml(rf, cfg_data["report_folder_label"]),
+        f"dashboards/{df}-meta.xml": dashboard_folder_xml(df, cfg_data["dashboard_folder_label"]),
+        "package.xml": build_pkg({"Report": [rf], "Dashboard": [df]}),
     }
     ok1, _ = deploy_and_wait(client, folder_files)
     if not ok1:

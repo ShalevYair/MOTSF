@@ -83,7 +83,6 @@ def _dashboard_component(comp):
             <drillEnabled>false</drillEnabled>
             <drillToDetailEnabled>false</drillToDetailEnabled>
             <enableHover>true</enableHover>
-            <expandOtherItems>false</expandOtherItems>
             <header>{header}</header>
             <maxValuesDisplayed>10</maxValuesDisplayed>
             <report>{report}</report>
@@ -139,26 +138,6 @@ def dashboard_xml(spec, running_user):
     <titleColor>#2B5BAE</titleColor>
     <titleSize>14</titleSize>
 </Dashboard>"""
-
-
-def build_folders_package(report_folders, dashboard_folders, api_version="60.0"):
-    files = {}
-    rf_members, df_members = [], []
-    for name, label in report_folders:
-        files[f"reportTypes/{name}"] = ""  # placeholder
-        files[f"reports/{name}-meta.xml"] = report_folder_xml(name, label)
-        rf_members.append(name)
-    for name, label in dashboard_folders:
-        files[f"dashboards/{name}-meta.xml"] = dashboard_folder_xml(name, label)
-        df_members.append(name)
-
-    types = {}
-    if rf_members:
-        types["ReportFolder"] = rf_members
-    if df_members:
-        types["DashboardFolder"] = df_members
-    files["package.xml"] = package_xml(types, api_version)
-    return files
 
 
 def build_reports_dashboard_package(report_specs, dashboard_spec, running_user,
