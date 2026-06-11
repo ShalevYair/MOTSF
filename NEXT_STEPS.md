@@ -12,10 +12,22 @@
 
 ## שלבי ההרצה (5 דקות)
 
-### 1. משיכת הענף
+### 1. קבלת הפרויקט למחשב
+
+**אם אין לך עותק מקומי (תיקייה חדשה):**
 ```bash
-git fetch origin claude/project-understanding-isyx7c
-git checkout claude/project-understanding-isyx7c
+git clone https://github.com/ShalevYair/MOTSF.git
+cd MOTSF
+pip install pyjwt cryptography requests
+```
+ואז להעתיק את `server.key` + `Agentic.txt` לתוך התיקייה.
+
+> אין git? להוריד ZIP מעמוד הריפו (Code → Download ZIP), לחלץ,
+> ולהמשיך מ-`pip install`.
+
+**אם כבר יש לך עותק מקומי:**
+```bash
+git pull origin main
 ```
 
 ### 2. ודא שקבצי האימות במקום
