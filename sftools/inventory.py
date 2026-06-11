@@ -23,14 +23,13 @@ def real_fields(client, objects):
 
 
 def field_types(client, object_name):
-    """מחזיר {Field__c: DataType} לישות נתונה דרך Tooling API."""
-    ents = client.tooling_query(
-        f"SELECT DurableId FROM EntityDefinition WHERE QualifiedApiName = '{object_name}'")
-    if not ents:
-        return {}
+    """מחזיר {Field__c: DataType} לישות נתונה דרך Tooling API.
+    DataType לא שאיל על CustomField — משתמשים ב-FieldDefinition,
+    שמציג את כל השדות ללא תלות ב-FLS."""
     fields = client.tooling_query(
-        f"SELECT DeveloperName, DataType FROM CustomField WHERE TableEnumOrId = '{ents[0]['DurableId']}'")
-    return {f["DeveloperName"] + "__c": f["DataType"] for f in fields}
+        "SELECT QualifiedApiName, DataType FROM FieldDefinition "
+        f"WHERE EntityDefinition.QualifiedApiName = '{object_name}'")
+    return {f["QualifiedApiName"]: f["DataType"] for f in fields}
 
 
 def visible_fields(client, sobject):
