@@ -44,12 +44,10 @@ def _region(name, items):
 
 
 def _list_card(lst, identifier):
+    # המאפיינים המוכחים: entityName + filterName (objectApiName/pageSize לא חוקיים)
     return _component("flexipage:filterListCard", identifier, {
-        "enableInlineEdit": "false",
+        "entityName": lst["object"],
         "filterName": lst.get("filter", "All"),
-        "hideActionBar": "false",
-        "objectApiName": lst["object"],
-        "pageSize": lst.get("page_size", 10),
     })
 
 
