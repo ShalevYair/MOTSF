@@ -210,8 +210,19 @@
     "object": "RequestLog__c",
     "name": "RequestStatusCd__c",
     "label": "קוד סטטוס בקשה",
-    "type": "Number",
-    "required": true
+    "type": "Picklist",
+    "required": true,
+    "picklist_values": [
+      "טיוטה",
+      "נקלטה",
+      "בבחינת גורמי המקצוע",
+      "ממתינה להשלמת נתונים/מסמכים",
+      "נדחתה",
+      "ממתינה לאישור מנהל",
+      "ממתינה להפקת רישיון",
+      "מאושרת",
+      "אושר תשלום"
+    ]
   },
   {
     "object": "RequestLog__c",
@@ -232,8 +243,14 @@
     "object": "RequestProductLog__c",
     "name": "RequestProductStatusCd__c",
     "label": "קוד סטטוס תוצר בבקשה",
-    "type": "Number",
-    "required": true
+    "type": "Picklist",
+    "required": true,
+    "picklist_values": [
+      "בבדיקה",
+      "מאושר",
+      "לא מאושר. ממתין להשלמת נתונים או מסמכים",
+      "נדחה"
+    ]
   },
   {
     "object": "RequestProductLog__c",
