@@ -5,6 +5,8 @@
 - נדרש סימון ידני של Allow Reports על Request__c (כשל שקט של mdapi ביצירה)
 - הדשבורד משובץ בעמוד הבית דרך `sf.py home` (רכיב
   desktopDashboards:embeddedDashboard — פוענח עם sf.py retrieve)
+- **יכולת חדשה בערכה: `sf.py retrieve Type:Member`** — משיכת מטאדאטה מה-org;
+  כך פוענח קידוד רכיב הדשבורד (נחישות-deploy ← קריאת המקור)
 - כל הלקחים: "Reports & Dashboards — לקחים" למטה
 
 ## ✅ אבן דרך (2026-06-11): כפתור ההגשה עובד! תוקן באג הפיקליסט
@@ -57,16 +59,23 @@ sftools/                  ← הערכה הגנרית (רב-פעמית, לכל �
   fls.py                  ← Permission Sets / ObjectPermissions / FieldPermissions
   generators/fields.py    ← XML לכל סוגי השדות (כולל Lookup/Checkbox + defaults)
   generators/flows.py     ← XML לזרימות: ולידציה (before_save) ופעולה (after_save)
-  generators/app.py       ← FlexiPage עמוד בית, CustomTab, ListView, CustomApplication
+  generators/app.py       ← FlexiPage עמוד בית (+דשבורד משובץ), CustomTab,
+                            ListView, CustomApplication
+  generators/layouts.py   ← Page Layouts
+  generators/quickactions.py ← Quick Actions (כפתורי תהליך)
+  generators/reports.py   ← Reports + Dashboards (+תיקיות)
   seed.py                 ← רשומות דמו עם aliases ללוקאפים, אידמפוטנטי
 projects/motsf/           ← הגדרות הפרויקט כדאטה (JSON), לא קוד
   project.json            ← ישויות, Permission Set, פרופיל
   fields.json             ← 38 שדות Lookup/Checkbox + 7 עדכוני ברירת מחדל
   flows_validations.json  ← 8 זרימות ולידציה (before_save + customError)
   flows_actions.json      ← 15 זרימות פעולה (11 סטטוס/לוגים + 4 stubs)
-  app_home.json           ← עמוד הבית, טאבים, List Views
+  app_home.json           ← עמוד הבית (כולל דשבורד משובץ), טאבים, List Views
+  dashboard.json          ← 3 דוחות + דשבורד "מרכז בקרה"
+  quick_actions.json      ← Quick Actions לכפתורי התהליך
   seed.json               ← 19 רשומות דמו
-sf.py                     ← CLI: inspect / fields / flows / home / seed / retrieve / all
+sf.py                     ← CLI: inspect / fields / flows / home / seed / layouts /
+                            actions / dashboard / retrieve / debug-fields / all
 ```
 
 פרויקט חדש = תיקייה חדשה תחת `projects/` עם קבצי JSON. אפס קוד חדש.
@@ -231,7 +240,7 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 ## קבצים
 
 ### sf.py + sftools/ + projects/motsf/ ⭐ הכלי הראשי — הכל עובר דרכו
-`python sf.py inspect|fields|flows|home|seed|retrieve|all`. ראו ארכיטקטורה למעלה.
+`python sf.py inspect|fields|flows|home|seed|layouts|actions|dashboard|retrieve|debug-fields|all`.
 `retrieve Type:Member` (למשל `FlexiPage:MOTSF_Home`, תומך `"Flow:*"`) — משיכת
 מטאדאטה ל-`retrieved/`; רכיב בודד מודפס גם למסך. זה הכלי לפענוח קידוד של
 רכיבים שהוספו ידנית (במקום לנחש מול שגיאות deploy).
@@ -242,21 +251,16 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 הידע שבהם הוטמע ב-sftools; הלקחים מתועדים כאן למעלה.
 
 ### MANUAL_STEPS.md 📌 הצעדים הידניים
-מה שלא עובר ב-API: Connected App ראשוני, הפעלת עמוד הבית ב-App Builder,
-ובעתיד — Named Credentials ותבניות מייל.
+מה שלא עובר ב-API: Connected App ראשוני, הפעלת עמוד הבית ב-App Builder
+(בוצע), Allow Reports על ישות (בוצע ל-Request__c), ובעתיד — Named
+Credentials ותבניות מייל.
 
 ---
 
 ## אפיון עבודה (Flows)
 קובץ: `אפיון טכני לרישיון יבואן - זרימות עבודה.csv`
 35 זרימות עבודה על 5 ישויות.
-**סטטוס:** טרם נוצרו — ממתין להשלמת שדות ה-Lookup.
-
-### Flows לפי עדיפות
-1. **ולידציות (before_save)** — הכי פשוטות, אין קריאות חיצוניות
-2. **עדכוני סטטוס** — set_field + call_service
-3. **התראות** — send_notification
-4. **אינטגרציות חיצוניות** — רשם חברות, רשות מיסים, רישום פלילי
+**סטטוס:** 23 ממומשות, 9 נדחו — ראו "מצב הזרימות" למטה.
 
 ---
 
@@ -292,4 +296,7 @@ JWT Bearer Flow — קובץ `server.key` + `Agentic.txt` (Base URL, Username, C
 3. **List Views לפי סטטוס** — תצוגות מסוננות (בבחינה / ממתין לאישור וכו')
 4. **Quick Actions — בדיקה ומעקב** — `python sf.py actions` → רענן ובדוק שהכפתורים מופיעים ועובדים
 5. **9 הזרימות שנדחו** — PDF, מיילים, מערכת MF (ראו "זרימות נדחו" למעלה)
+6. **המבחן הגדול של הערכה: פרויקט שני נקי** תחת `projects/` — JSON בלבד, אפס
+   קוד חדש; יחשוף איפה הערכה עדיין תפורה על MOTSF. ובהמשך: טריטוריות API
+   חדשות (Apex דרך Tooling, Named Credentials, הרצת דוחות ב-REST)
 ~~דוחות ולוח מחוונים~~ ✅ הושלם 2026-06-11 (`sf.py dashboard`)
