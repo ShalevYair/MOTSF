@@ -4,6 +4,15 @@
 
 ---
 
+## sftools — מוסכמות JSON לפרויקטים
+
+- **Picklist**: `"picklist_values"` **או** `"values"` — שניהם תקינים (הגנרטור תומך בשניהם)
+- **Lookup**: `"relationship_name"` אופציונלי — אם חסר, נגזר אוטומטית: `FieldName` ← `FieldNamer`
+- **`debug_objects`** ב-project.json — רשימת אובייקטים ל-`sf.py debug-fields` (ברירת מחדל: כל `objects`)
+- **`smoke_tests`** ב-project.json — תרחישי בדיקת end-to-end ל-`sf.py test`
+
+---
+
 ## Metadata Deploy API (ZIP/SOAP) — העיקרון הבסיסי
 
 **זו הדרך היחידה שעובדת** ל: CustomField (Lookup/Checkbox), CustomTab, CustomApplication, Flow.

@@ -88,7 +88,8 @@ JWT Bearer Flow — `server.key` + `Agentic.txt` (Base URL, Username, Consumer K
 - ✅ 31 זרימות פרוסות (8 ולידציות + 8 מגן-כפתורים + 11 פעולה + 4 stubs)
 - ✅ עמוד בית + דשבורד + דוחות
 - ✅ 6 List Views מסוננות לפי סטטוס
-- ✅ sftools גנרית (שלב 1 — ראו IMPROVEMENT_PLAN.md)
+- ✅ sftools גנרית (שלבים 1+2 — ראו IMPROVEMENT_PLAN.md)
+- ✅ `projects/demo/` — פרויקט מבחן עשן גנרי (Widget__c) עבר dry-run
 
 ### ישויות
 | שם מערכתי | שם API |
@@ -101,6 +102,14 @@ JWT Bearer Flow — `server.key` + `Agentic.txt` (Base URL, Username, Consumer K
 | `license_agent` | `LicenseAgent__c` |
 | `license_status_log` | `LicenseStatusLog__c` |
 | `license_product_status_log` | `LicenseProductStatusLog__c` |
+
+### sftools — לקחים מה-dry-run (2026-06-14)
+- `fields.json` Picklist: מפתח `"picklist_values"` **או** `"values"` (שניהם תקינים)
+- `fields.json` Lookup: `"relationship_name"` אופציונלי — נגזר אוטומטית אם חסר
+- `warn_silent_failures()` מחובר אחרי כל deploy של שדות/זרימות
+- `sf.py test` — בדיקת end-to-end, `smoke_tests` ב-project.json
+- `sf.py debug-fields` — קורא `debug_objects` מ-project.json (לא רשימה קשיחה)
+- `home_flexipage_xml` — `template` + `regions` פרמטריים עם ברירות מחדל
 
 ### זרימות שנדחו (9)
 3 התראות מייל, generate_license_pdf, send_license_to_importer,
