@@ -1,0 +1,842 @@
+[
+  {
+    "kind": "action",
+    "name": "Submit_Request",
+    "label": "הגשת בקשה",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.SubmitButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "string",
+            "נקלטה"
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      },
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "string",
+            "בבחינת גורמי המקצוע"
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        3
+      ],
+      "SubmitButton__c": [
+        "boolean",
+        false
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Return_For_Data_Completion",
+    "label": "החזרה להשלמת נתונים/מסמכים",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.SendForCompletionButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          3
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "string",
+            "ממתינה להשלמת נתונים/מסמכים"
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        4
+      ],
+      "SendForCompletionButton__c": [
+        "boolean",
+        false
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Reject_Request",
+    "label": "דחיית בקשה",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.RejectRequestButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          3
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          6
+        ]
+      ]
+    ],
+    "logic": "1 AND (2 OR 3)",
+    "creates": [
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "string",
+            "נדחתה"
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        5
+      ],
+      "RejectRequestButton__c": [
+        "boolean",
+        false
+      ]
+    },
+    "skipped": [
+      "send_notification request_rejected — ממתין להחלטה על תבניות מייל"
+    ]
+  },
+  {
+    "kind": "action",
+    "name": "Approve_Request_By_Import_Manager",
+    "label": "אישור בקשה - מנהל תחום יבוא",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ApproveRequestButtonImportManager__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          3
+        ]
+      ],
+      [
+        "$Record.AllProductsApproved__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.AllDocumentsApproved__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "string",
+            "ממתינה לאישור מנהל"
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      },
+      {
+        "object": "RequestApproval__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "ApprovalCd__c": [
+            "string",
+            "אישור תחום יבוא"
+          ],
+          "ApprovalDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        6
+      ],
+      "ApproveRequestButtonImportManager__c": [
+        "boolean",
+        false
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Approve_Request_By_Department_Manager",
+    "label": "אישור בקשה - מנהל אגף",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ApproveRequestButtonDepartmentManager__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          6
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "string",
+            "ממתינה להפקת רישיון"
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      },
+      {
+        "object": "RequestApproval__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "ApprovalCd__c": [
+            "string",
+            "אישור מנהל אגף"
+          ],
+          "ApprovalDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      },
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "string",
+            "מאושרת"
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        8
+      ],
+      "ApproveRequestButtonDepartmentManager__c": [
+        "boolean",
+        false
+      ]
+    },
+    "skipped": [
+      "send_notification request_awaiting_payment — ממתין להחלטה על תבניות מייל"
+    ]
+  },
+  {
+    "kind": "action",
+    "name": "Process_Payment_Confirmation",
+    "label": "קליטת אישור תשלום",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.PaymentStatus__c",
+        "EqualTo",
+        [
+          "string",
+          "confirmed"
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          8
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestLog__c",
+        "fields": {
+          "RequestId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestStatusCd__c": [
+            "string",
+            "אושר תשלום"
+          ],
+          "RequestStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        9
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Update_Product_Status_Approved",
+    "label": "עדכון סטטוס תוצר - מאושר",
+    "object": "RequestProduct__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ApproveProductButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.AllProductDocumentsApproved__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestProductLog__c",
+        "fields": {
+          "RequestProductId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestProductStatusCd__c": [
+            "string",
+            "מאושר"
+          ],
+          "RequestProductStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        2
+      ],
+      "ApproveProductButton__c": [
+        "boolean",
+        false
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Update_Product_Status_Awaiting_Completion",
+    "label": "עדכון סטטוס תוצר - ממתין להשלמות",
+    "object": "RequestProduct__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.SendProductForCompletionButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.AllProductDocumentsApproved__c",
+        "EqualTo",
+        [
+          "boolean",
+          false
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestProductLog__c",
+        "fields": {
+          "RequestProductId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestProductStatusCd__c": [
+            "string",
+            "לא מאושר. ממתין להשלמת נתונים או מסמכים"
+          ],
+          "RequestProductStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        3
+      ],
+      "SendProductForCompletionButton__c": [
+        "boolean",
+        false
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Update_Product_Status_Rejected",
+    "label": "עדכון סטטוס תוצר - נדחה",
+    "object": "RequestProduct__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.RejectProductButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestProductLog__c",
+        "fields": {
+          "RequestProductId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "RequestProductStatusCd__c": [
+            "string",
+            "נדחה"
+          ],
+          "RequestProductStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": [
+        "number",
+        4
+      ],
+      "RejectProductButton__c": [
+        "boolean",
+        false
+      ]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Update_Document_Status_Approved",
+    "label": "עדכון סטטוס מסמך - מאושר",
+    "object": "RequestDocument__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.StatusCd__c",
+        "IsChanged",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          4
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestDocumentLog__c",
+        "fields": {
+          "DocumentId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "DocumentStatusCd__c": [
+            "number",
+            4
+          ],
+          "DocumentStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {}
+  },
+  {
+    "kind": "action",
+    "name": "Update_Document_Status_Rejected",
+    "label": "עדכון סטטוס מסמך - נדחה",
+    "object": "RequestDocument__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.StatusCd__c",
+        "IsChanged",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          3
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "RequestDocumentLog__c",
+        "fields": {
+          "DocumentId__c": [
+            "ref",
+            "$Record.Id"
+          ],
+          "DocumentStatusCd__c": [
+            "number",
+            3
+          ],
+          "DocumentStatusDate__c": [
+            "ref",
+            "$Flow.CurrentDateTime"
+          ]
+        }
+      }
+    ],
+    "updates": {},
+    "skipped": [
+      "show_error_message 'הערת בדיקה חובה' — שייך לולידציית before_save נפרדת"
+    ]
+  },
+  {
+    "kind": "action",
+    "name": "Stub_Check_Company_Registrar",
+    "label": "stub: בדיקת רשם החברות",
+    "object": "Request__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.ImporterEntityCd__c",
+        "EqualTo",
+        [
+          "string",
+          "תאגיד רשום"
+        ]
+      ],
+      [
+        "$Record.CompanyIdentificationNumber__c",
+        "IsNull",
+        [
+          "boolean",
+          false
+        ]
+      ],
+      [
+        "$Record.CompanyAddress__c",
+        "IsNull",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [],
+    "updates": {
+      "CompanyAddress__c": [
+        "string",
+        "רחוב הרכב 12, תל אביב (stub — רשם החברות)"
+      ]
+    },
+    "skipped": [
+      "אימות תוקף תעודת תאגיד — יחובר לשירות אמיתי דרך Named Credential בעתיד"
+    ]
+  },
+  {
+    "kind": "action",
+    "name": "Stub_Check_Tax_Authority",
+    "label": "stub: בדיקת רשות המיסים",
+    "object": "Request__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.ImporterEntityCd__c",
+        "EqualTo",
+        [
+          "string",
+          "עוסק מורשה"
+        ]
+      ],
+      [
+        "$Record.ApplicantIdentificationNumber__c",
+        "IsNull",
+        [
+          "boolean",
+          false
+        ]
+      ],
+      [
+        "$Record.CompanyAddress__c",
+        "IsNull",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [],
+    "updates": {
+      "CompanyAddress__c": [
+        "string",
+        "שדרות העצמאות 8, חיפה (stub — רשות המיסים)"
+      ]
+    },
+    "skipped": [
+      "אימות עוסק מורשה בתוקף — יחובר לשירות אמיתי דרך Named Credential בעתיד"
+    ]
+  },
+  {
+    "kind": "action",
+    "name": "Stub_Check_Criminal_Record_Manual",
+    "label": "stub: בדיקת רישום פלילי (יזום)",
+    "object": "Request__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.CheckCriminalRecordButton__c",
+        "EqualTo",
+        [
+          "boolean",
+          true
+        ]
+      ],
+      [
+        "$Record.ImporterEntityCd__c",
+        "EqualTo",
+        [
+          "string",
+          "עוסק מורשה"
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [],
+    "updates": {
+      "CriminalRecordStatus__c": [
+        "string",
+        "נקי"
+      ],
+      "CheckCriminalRecordButton__c": [
+        "boolean",
+        false
+      ]
+    },
+    "skipped": [
+      "קריאה אמיתית למרשם הפלילי — stub שמחזיר תמיד 'נקי'"
+    ]
+  },
+  {
+    "kind": "action",
+    "name": "Stub_Check_Criminal_Record_Auto",
+    "label": "stub: בדיקת רישום פלילי (אוטומטי)",
+    "object": "Request__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        [
+          "number",
+          3
+        ]
+      ],
+      [
+        "$Record.ImporterEntityCd__c",
+        "EqualTo",
+        [
+          "string",
+          "עוסק מורשה"
+        ]
+      ],
+      [
+        "$Record.CriminalRecordStatus__c",
+        "IsNull",
+        [
+          "boolean",
+          true
+        ]
+      ]
+    ],
+    "logic": "and",
+    "creates": [],
+    "updates": {
+      "CriminalRecordStatus__c": [
+        "string",
+        "נקי"
+      ]
+    },
+    "skipped": [
+      "באפיון התנאי הוא status==2, אבל זרימת ההגשה מעבירה ישירות ל-3 — הותאם"
+    ]
+  }
+]

@@ -1,0 +1,408 @@
+שם,כותרת,ישות,אירוע,שדות מפעילים,תנאים (YAML),פעולות (YAML),פעיל,עדיפות
+submit_request,הגשת בקשה,request,on_field_change,submit_button,"field: submit_button
+op: equals
+value: true","- type: set_field
+  target: status_cd
+  value: 2,- type: call_service
+  service_name: add_request_status
+  parameters:
+    request_id: '{{id}}'
+    status_cd: 2,- type: set_field
+  target: status_cd
+  value: 3,- type: call_service
+  service_name: add_request_status
+  parameters:
+    request_id: '{{id}}'
+    status_cd: 3,- type: set_field
+  target: submit_button
+  value: false",true,100
+check_company_registrar,בדיקת רשם החברות,request,on_field_change,company_identification_number,"field: importer_entity_cd
+op: equals
+value: 1","- type: call_service
+  service_name: companies_registrar_interface
+  parameters:
+    company_id: '{{company_identification_number}}'
+  output_to: company_data,- type: set_field
+  target: company_name
+  value: '{{company_data.company_name}}',- type: set_field
+  target: company_address
+  value: '{{company_data.address}}',- type: set_field
+  target: applicant_email
+  value: '{{company_data.email}}',- type: set_field
+  target: applicant_phone_number
+  value: '{{company_data.phone_number}}',- type: show_error_message
+  message: ""תעודת התאגיד אינה בתוקף""
+  conditions:
+    field: company_data.is_valid
+    op: equals
+    value: false",true,100
+check_tax_authority,בדיקת רשות המיסים,request,on_field_change,applicant_identification_number,"field: importer_entity_cd
+op: equals
+value: 3","- type: call_service
+  service_name: tax_authority_interface
+  parameters:
+    id_number: '{{applicant_identification_number}}'
+  output_to: tax_data,- type: set_field
+  target: applicant_first_name
+  value: '{{tax_data.first_name}}',- type: set_field
+  target: applicant_last_name
+  value: '{{tax_data.last_name}}',- type: set_field
+  target: company_name
+  value: '{{tax_data.business_name}}',- type: set_field
+  target: company_address
+  value: '{{tax_data.address}}',- type: set_field
+  target: applicant_email
+  value: '{{tax_data.email}}',- type: set_field
+  target: applicant_phone_number
+  value: '{{tax_data.phone_number}}',- type: show_error_message
+  message: ""הרישום ברשות המיסים אינו בתוקף או אינו עוסק מורשה""
+  conditions:
+    field: tax_data.is_valid
+    op: equals
+    value: false",true,100
+check_criminal_record_auto,בדיקת רישום פלילי (אוטומטי),request,after_save,,"field: status_cd
+op: equals
+value: 2
+and:
+  field: importer_entity_cd
+  op: equals
+  value: 3","- type: call_service
+  service_name: criminal_record_interface
+  parameters:
+    id_number: '{{applicant_identification_number}}'
+  output_to: criminal_record_data,- type: set_field
+  target: criminal_record_status
+  value: '{{criminal_record_data.status}}'",true,100
+check_criminal_record_manual,בדיקת רישום פלילי (יזום),request,on_field_change,check_criminal_record_button,"field: check_criminal_record_button
+op: equals
+value: true
+and:
+  field: importer_entity_cd
+  op: equals
+  value: 3","- type: call_service
+  service_name: criminal_record_interface
+  parameters:
+    id_number: '{{applicant_identification_number}}'
+  output_to: criminal_record_data,- type: set_field
+  target: criminal_record_status
+  value: '{{criminal_record_data.status}}',- type: set_field
+  target: check_criminal_record_button
+  value: false",true,100
+request_data_incomplete_reminder,תזכורת להשלמת נתונים/מסמכים,request,after_save,,"field: status_cd
+op: equals
+value: 4","- type: send_notification
+  template: request_incomplete_reminder
+  recipient: '{{applicant_email}}'",true,100
+return_for_data_completion,החזרה להשלמת נתונים/מסמכים,request,on_field_change,send_for_completion_button,"field: send_for_completion_button
+op: equals
+value: true
+and:
+  field: status_cd
+  op: equals
+  value: 3","- type: set_field
+  target: status_cd
+  value: 4,- type: call_service
+  service_name: add_request_status
+  parameters:
+    request_id: '{{id}}'
+    status_cd: 4,- type: set_field
+  target: send_for_completion_button
+  value: false",true,100
+reject_request,דחיית בקשה,request,on_field_change,reject_request_button,"field: reject_request_button
+op: equals
+value: true
+and:
+  field: status_cd
+  op: in
+  value: [3, 6]","- type: set_field
+  target: status_cd
+  value: 5,- type: call_service
+  service_name: add_request_status
+  parameters:
+    request_id: '{{id}}'
+    status_cd: 5,- type: send_notification
+  template: request_rejected
+  recipient: '{{applicant_email}}',- type: set_field
+  target: reject_request_button
+  value: false",true,100
+approve_request_by_import_manager,"אישור בקשה ע""י מנהל תחום יבוא",request,on_field_change,approve_request_button_import_manager,"field: approve_request_button_import_manager
+op: equals
+value: true
+and:
+  field: status_cd
+  op: equals
+  value: 3
+and:
+  field: all_products_approved
+  op: equals
+  value: true
+and:
+  field: all_documents_approved
+  op: equals
+  value: true","- type: set_field
+  target: status_cd
+  value: 6,- type: call_service
+  service_name: add_request_status
+  parameters:
+    request_id: '{{id}}'
+    status_cd: 6,- type: call_service
+  service_name: add_request_approval
+  parameters:
+    request_id: '{{id}}'
+    approval_cd: 3,- type: set_field
+  target: approve_request_button_import_manager
+  value: false",true,100
+approve_request_by_department_manager,"אישור בקשה ע""י מנהל אגף",request,on_field_change,approve_request_button_department_manager,"field: approve_request_button_department_manager
+op: equals
+value: true
+and:
+  field: status_cd
+  op: equals
+  value: 6","- type: set_field
+  target: status_cd
+  value: 7,- type: call_service
+  service_name: add_request_status
+  parameters:
+    request_id: '{{id}}'
+    status_cd: 7,- type: call_service
+  service_name: add_request_approval
+  parameters:
+    request_id: '{{id}}'
+    approval_cd: 4,- type: set_field
+  target: status_cd
+  value: 8,- type: call_service
+  service_name: add_request_status
+  parameters:
+    request_id: '{{id}}'
+    status_cd: 8,- type: send_notification
+  template: request_awaiting_payment
+  recipient: '{{applicant_email}}',- type: set_field
+  target: approve_request_button_department_manager
+  value: false",true,100
+process_payment_confirmation,עיבוד אישור תשלום אגרה,request,on_field_change,payment_status,"field: payment_status
+op: equals
+value: confirmed
+and:
+  field: status_cd
+  op: equals
+  value: 8","- type: set_field
+  target: status_cd
+  value: 9,- type: call_service
+  service_name: add_request_status
+  parameters:
+    request_id: '{{id}}'
+    status_cd: 9",true,100
+generate_license_pdf,הפקת PDF לתצוגה מקדימה,request,on_field_change,generate_pdf_preview_button,"field: generate_pdf_preview_button
+op: equals
+value: true
+and:
+  field: status_cd
+  op: equals
+  value: 9","- type: generate_document
+  template: license_template
+  output_format: PDF
+  save_to_field: license_document_path,- type: set_field
+  target: status_cd
+  value: 10,- type: call_service
+  service_name: add_request_status
+  parameters:
+    request_id: '{{id}}'
+    status_cd: 10,- type: send_notification
+  template: license_approved
+  recipient: '{{applicant_email}}',- type: set_field
+  target: generate_pdf_preview_button
+  value: false",true,100
+send_license_to_importer,שידור מסמך הרישיון ליבואן,request,on_field_change,send_license_button,"field: send_license_button
+op: equals
+value: true
+and:
+  field: status_cd
+  op: equals
+  value: 10","- type: send_notification
+  template: license_issued
+  recipient: '{{applicant_email}}'
+  attachments:
+    - '{{license_document_path}}',- type: set_field
+  target: send_license_button
+  value: false",true,100
+update_product_status_approved,עדכון סטטוס תוצר - מאושר,request_product,on_field_change,approve_product_button,"field: approve_product_button
+op: equals
+value: true
+and:
+  field: all_product_documents_approved
+  op: equals
+  value: true","- type: set_field
+  target: status_cd
+  value: 2,- type: call_service
+  service_name: add_product_status
+  parameters:
+    request_product_id: '{{id}}'
+    status_cd: 2,- type: set_field
+  target: approve_product_button
+  value: false",true,100
+update_product_status_awaiting_completion,עדכון סטטוס תוצר - ממתין להשלמת נתונים/מסמכים,request_product,on_field_change,send_product_for_completion_button,"field: send_product_for_completion_button
+op: equals
+value: true
+and:
+  field: all_product_documents_approved
+  op: equals
+  value: false","- type: set_field
+  target: status_cd
+  value: 3,- type: call_service
+  service_name: add_product_status
+  parameters:
+    request_product_id: '{{id}}'
+    status_cd: 3,- type: set_field
+  target: send_product_for_completion_button
+  value: false",true,100
+update_product_status_rejected,עדכון סטטוס תוצר - נדחה,request_product,on_field_change,reject_product_button,"field: reject_product_button
+op: equals
+value: true","- type: set_field
+  target: status_cd
+  value: 4,- type: call_service
+  service_name: add_product_status
+  parameters:
+    request_product_id: '{{id}}'
+    status_cd: 4,- type: set_field
+  target: reject_product_button
+  value: false",true,100
+update_document_status_approved,עדכון סטטוס מסמך - מאושר,request_document,on_field_change,status_cd,"field: status_cd
+op: equals
+value: 4","- type: call_service
+  service_name: add_document_status
+  parameters:
+    document_id: '{{id}}'
+    status_cd: 4",true,100
+update_document_status_rejected,עדכון סטטוס מסמך - לא מאושר,request_document,on_field_change,status_cd,"field: status_cd
+op: equals
+value: 3","- type: call_service
+  service_name: add_document_status
+  parameters:
+    document_id: '{{id}}'
+    status_cd: 3,- type: show_error_message
+  message: ""הערת בדיקה חובה""
+  conditions:
+    field: review_comment
+    op: is_empty",true,100
+add_required_document_by_import_manager,"הוספת מסמך נדרש ע""י מנהל תחום יבוא",request_document,after_save,,"field: added_by_role_cd
+op: equals
+value: 2","- type: set_field
+  target: status_cd
+  value: 1,- type: call_service
+  service_name: add_request_document
+  parameters:
+    request_id: '{{request_id}}'
+    document_cd: '{{document_cd}}'
+    require_type_cd: 1",true,100
+add_required_document_by_economist,"הוספת מסמך נדרש ע""י כלכלן",request_document,after_save,,"field: added_by_role_cd
+op: equals
+value: 3","- type: set_field
+  target: status_cd
+  value: 1,- type: call_service
+  service_name: add_request_document
+  parameters:
+    request_id: '{{request_id}}'
+    document_cd: '{{document_cd}}'
+    require_type_cd: 1",true,100
+send_document_completion_alert,שליחת התראה להשלמת מסמכים,request,after_save,,"field: status_cd
+op: equals
+value: 4","- type: send_notification
+  template: document_completion_alert
+  recipient: '{{applicant_email}}'",true,100
+send_license_renewal_alert,שליחת התראה להתנעת חידוש רישיון,license,on_update,is_due_for_renewal,"field: is_due_for_renewal
+op: equals
+value: true","- type: send_notification
+  template: license_renewal_alert
+  recipient: '{{applicant_email}}'",true,100
+validate_importer_small_product_absence,ולידציה: יבואן זעיר ללא תוצרים,request_product,before_save,,"field: request_id.importer_type_cd
+op: equals
+value: 3","- type: show_error_message
+  message: ""יבואן זעיר אינו יכול להגדיר תוצרים""",true,10
+validate_importer_direct_single_product,ולידציה: יבואן ישיר - תוצר יחיד,request_product,before_save,,"field: request_id.importer_type_cd
+op: equals
+value: 1
+and:
+  field: request_id.request_type_cd
+  op: equals
+  value: 1
+and:
+  field: request_id.product_count
+  op: greater_than
+  value: 1","- type: show_error_message
+  message: ""בבקשה לרישיון חדש ליבואן ישיר ניתן להגדיר תוצר אחד בלבד""",true,10
+validate_importer_indirect_product_count,ולידציה: יבואן עקיף - כמות תוצרים,request_product,before_save,,"field: request_id.importer_type_cd
+op: equals
+value: 2
+and:
+  field: request_id.request_type_cd
+  op: in
+  value: [1, 2]
+and:
+  field: request_id.product_count
+  op: greater_than
+  value: 15","- type: show_error_message
+  message: ""ניתן להגדיר 1 עד 15 תוצרים בלבד תחת סוכן מורשה""",true,10
+validate_classification_removal,ולידציה: הסרת סיווגים,request_product_classification,before_save,,"field: request_product_id.request_id.request_type_cd
+op: equals
+value: 3
+and:
+  field: is_active
+  op: equals
+  value: false
+and:
+  field: request_product_id.active_classification_count
+  op: equals
+  value: 1","- type: show_error_message
+  message: ""לא ניתן להסיר את כל הסיווגים הקיימים בתוצר. יש להשאיר לפחות סיווג אחד בתוצר""",true,10
+validate_duplicate_product_classification_direct,ולידציה: תוצר/סיווג כפול (יבואן ישיר),request_product,before_save,,"field: request_id.importer_type_cd
+op: equals
+value: 1
+and:
+  field: request_id.request_type_cd
+  op: equals
+  value: 2
+and:
+  field: is_duplicate_product_classification
+  op: equals
+  value: true","- type: show_error_message
+  message: ""אין לאפשר הוספת תוצר עם סיווג אחד או יותר כאשר נתוני התוצר והסיווג/ים כבר קיימים ברישיון""",true,10
+validate_duplicate_product_indirect,ולידציה: תוצר כפול (יבואן עקיף),request_product,before_save,,"field: request_id.importer_type_cd
+op: equals
+value: 2
+and:
+  field: request_id.request_type_cd
+  op: equals
+  value: 2
+and:
+  field: is_duplicate_product_under_same_agent
+  op: equals
+  value: true","- type: show_error_message
+  message: ""לא ניתן להוסיף תוצר שכבר קיים ברישיון תחת אותו סוכן מורשה""",true,10
+validate_required_fields_on_submit,ולידציה: שדות חובה בהגשה,request,before_save,,"field: status_cd
+op: equals
+value: 2
+and:
+  field: applicant_first_name
+  op: is_empty","- type: show_error_message
+  message: ""שדה חובה""",true,10
+validate_required_documents_on_submit,ולידציה: מסמכי חובה בהגשה,request,before_save,,"field: status_cd
+op: equals
+value: 2
+and:
+  field: required_documents_attached_count
+  op: not_equals
+  value: '{{required_documents_total_count}}'","- type: show_error_message
+  message: ""יש לצרף את כלל מסמכי החובה""",true,10
+update_importer_on_license_approval,עדכון יבואן במערכות MF לאחר אישור רישיון,request,after_save,,"field: status_cd
+op: equals
+value: 10","- type: call_service
+  service_name: create_importer_in_mf_system
+  parameters:
+    company_id: '{{company_identification_number}}'
+    company_name: '{{company_name}}'
+    importer_type: '{{importer_type_cd}}'",true,100
+update_license_product_expiration,עדכון תאריך תוקף תוצר ברישיון,license_product,after_save,,"field: request_id.request_type_cd
+op: equals
+value: 4","- type: set_field
+  target: expiration_date
+  value: '{{request_id.new_expiration_date}}'",true,100

@@ -1,0 +1,32 @@
+{
+  "name": "MOTSF",
+  "description": "מערכת ניהול רישיונות יבואן",
+  "objects": [
+    "Importer__c",
+    "Request__c",
+    "RequestProduct__c",
+    "RequestProductClassification__c",
+    "RequestAgent__c",
+    "RequestApproval__c",
+    "RequestDocument__c",
+    "RequestLog__c",
+    "RequestProductLog__c",
+    "RequestDocumentLog__c",
+    "License__c",
+    "LicenseProduct__c",
+    "LicenseAgent__c",
+    "LicenseProductClassification__c",
+    "LicenseStatusLog__c",
+    "LicenseProductStatusLog__c",
+    "User__c"
+  ],
+  "permission_set": {
+    "name": "MOTSF_Full",
+    "label": "MOTSF Full Access"
+  },
+  "admin_profile": "System Administrator",
+  "debug_objects": [
+    "RequestLog__c", "RequestProductLog__c", "RequestDocumentLog__c",
+    "LicenseStatusLog__c", "LicenseProductStatusLog__c"
+  ]
+}

@@ -1,0 +1,388 @@
+[
+  {
+    "object": "Request__c",
+    "sections": [
+      {
+        "label": "פרטי הבקשה",
+        "columns": [
+          [
+            "Name",
+            "RequestTypeCd__c",
+            "ImporterTypeCd__c",
+            "ImporterEntityCd__c"
+          ],
+          [
+            "LicenseId__c",
+            "NewExpirationDate__c",
+            "RequestStatusDate__c",
+            "LicenseDocumentPath__c"
+          ]
+        ]
+      },
+      {
+        "label": "מגיש הבקשה",
+        "columns": [
+          [
+            "ApplicantFirstName__c",
+            "ApplicantLastName__c",
+            "ApplicantIdentificationNumber__c"
+          ],
+          [
+            "ApplicantEmail__c",
+            "ApplicantPhoneNumber__c"
+          ]
+        ]
+      },
+      {
+        "label": "פרטי החברה",
+        "columns": [
+          [
+            "CompanyName__c",
+            "CompanyIdentificationNumber__c"
+          ],
+          [
+            "CompanyAddress__c"
+          ]
+        ]
+      },
+      {
+        "label": "סטטוס ובדיקות",
+        "columns": [
+          [
+            "StatusCd__c",
+            "PaymentStatus__c",
+            "CriminalRecordStatus__c",
+            "ProductsCount__c",
+            "DocumentsCount__c"
+          ],
+          [
+            "AllProductsApproved__c",
+            "AllDocumentsApproved__c",
+            "RequiredDocumentsAttachedCount__c",
+            "RequiredDocumentsTotalCount__c"
+          ]
+        ]
+      },
+      {
+        "label": "פעולות תהליך",
+        "columns": [
+          [
+            "SubmitButton__c",
+            "CheckCriminalRecordButton__c",
+            "SendForCompletionButton__c",
+            "RejectRequestButton__c"
+          ],
+          [
+            "ApproveRequestButtonImportManager__c",
+            "ApproveRequestButtonDepartmentManager__c",
+            "GeneratePdfPreviewButton__c",
+            "SendLicenseButton__c"
+          ]
+        ]
+      },
+      {
+        "label": "הערות",
+        "columns": [
+          [
+            "InternalRemark__c",
+            "GeneralRemark__c"
+          ]
+        ]
+      }
+    ],
+    "related_lists": [
+      {
+        "name": "RequestProduct__c.RequestId__c",
+        "fields": [
+          "NAME",
+          "ProductCd__c",
+          "StatusCd__c"
+        ]
+      },
+      {
+        "name": "RequestDocument__c.RequestId__c",
+        "fields": [
+          "NAME",
+          "DocumentCd__c",
+          "RequireTypeCd__c",
+          "StatusCd__c"
+        ]
+      },
+      {
+        "name": "RequestLog__c.RequestId__c",
+        "fields": [
+          "NAME",
+          "RequestStatusCd__c",
+          "RequestStatusDate__c"
+        ]
+      },
+      {
+        "name": "RequestApproval__c.RequestId__c",
+        "fields": [
+          "NAME",
+          "ApprovalCd__c",
+          "ApprovalDate__c"
+        ]
+      }
+    ],
+    "actions": [
+      "Request__c.Submit",
+      "Request__c.Check_Criminal_Record",
+      "Request__c.Return_For_Completion",
+      "Request__c.Reject",
+      "Request__c.Approve_Import_Manager",
+      "Request__c.Approve_Department_Manager",
+      "Request__c.Generate_PDF",
+      "Request__c.Send_License"
+    ]
+  },
+  {
+    "object": "RequestProduct__c",
+    "sections": [
+      {
+        "label": "פרטי התוצר",
+        "columns": [
+          [
+            "Name",
+            "RequestId__c",
+            "ProductCd__c",
+            "ManufacturerName__c"
+          ],
+          [
+            "RequestAgentId__c",
+            "Restriction__c"
+          ]
+        ]
+      },
+      {
+        "label": "סטטוס ובדיקות",
+        "columns": [
+          [
+            "StatusCd__c",
+            "AllProductDocumentsApproved__c",
+            "ActiveClassificationCount__c"
+          ],
+          [
+            "IsDuplicateProductClassification__c",
+            "IsDuplicateProductUnderSameAgent__c",
+            "ProductCount__c"
+          ]
+        ]
+      },
+      {
+        "label": "פעולות תהליך",
+        "columns": [
+          [
+            "ApproveProductButton__c",
+            "SendProductForCompletionButton__c"
+          ],
+          [
+            "RejectProductButton__c"
+          ]
+        ]
+      }
+    ],
+    "related_lists": [
+      {
+        "name": "RequestProductClassification__c.RequestProductId__c",
+        "fields": [
+          "NAME",
+          "ClassificationCd__c",
+          "IsActive__c"
+        ]
+      },
+      {
+        "name": "RequestProductLog__c.RequestProductId__c",
+        "fields": [
+          "NAME",
+          "RequestProductStatusCd__c",
+          "RequestProductStatusDate__c"
+        ]
+      }
+    ],
+    "actions": [
+      "RequestProduct__c.Approve_Product",
+      "RequestProduct__c.Return_Product_For_Completion",
+      "RequestProduct__c.Reject_Product"
+    ]
+  },
+  {
+    "object": "RequestDocument__c",
+    "sections": [
+      {
+        "label": "פרטי המסמך",
+        "columns": [
+          [
+            "Name",
+            "RequestId__c",
+            "LicenseId__c",
+            "DocumentCd__c"
+          ],
+          [
+            "RequireTypeCd__c",
+            "DocumentPath__c",
+            "DocumentFileName__c",
+            "AddedByRoleCd__c"
+          ]
+        ]
+      },
+      {
+        "label": "סטטוס ובדיקה",
+        "columns": [
+          [
+            "StatusCd__c"
+          ],
+          [
+            "ReviewComment__c"
+          ]
+        ]
+      }
+    ],
+    "related_lists": [
+      {
+        "name": "RequestDocumentLog__c.DocumentId__c",
+        "fields": [
+          "NAME",
+          "DocumentStatusCd__c",
+          "DocumentStatusDate__c"
+        ]
+      }
+    ],
+    "actions": [
+      "RequestDocument__c.Approve_Document",
+      "RequestDocument__c.Reject_Document"
+    ]
+  },
+  {
+    "object": "License__c",
+    "sections": [
+      {
+        "label": "פרטי הרישיון",
+        "columns": [
+          [
+            "Name",
+            "CreateDate__c",
+            "StatusCd__c",
+            "IsDueForRenewal__c"
+          ],
+          [
+            "ImporterTypeCd__c",
+            "ImporterEntityCd__c"
+          ]
+        ]
+      },
+      {
+        "label": "בעל הרישיון",
+        "columns": [
+          [
+            "ApplicantFirstName__c",
+            "ApplicantLastName__c",
+            "ApplicantIdentificationNumber__c"
+          ],
+          [
+            "ApplicantEmail__c",
+            "ApplicantPhoneNumber__c"
+          ]
+        ]
+      },
+      {
+        "label": "פרטי החברה",
+        "columns": [
+          [
+            "CompanyName__c"
+          ],
+          [
+            "CompanyIdentificationNumber__c"
+          ]
+        ]
+      }
+    ],
+    "related_lists": [
+      {
+        "name": "LicenseProduct__c.LicenseId__c",
+        "fields": [
+          "NAME",
+          "ProductCd__c",
+          "ExpirationDate__c",
+          "StatusCd__c"
+        ]
+      },
+      {
+        "name": "LicenseStatusLog__c.LicenseId__c",
+        "fields": [
+          "NAME",
+          "LicenseStatusCd__c",
+          "LicenseStatusDate__c"
+        ]
+      },
+      {
+        "name": "Request__c.LicenseId__c",
+        "fields": [
+          "NAME",
+          "RequestTypeCd__c",
+          "StatusCd__c"
+        ]
+      }
+    ]
+  },
+  {
+    "object": "LicenseProduct__c",
+    "sections": [
+      {
+        "label": "פרטי התוצר",
+        "columns": [
+          [
+            "Name",
+            "LicenseId__c",
+            "ProductCd__c",
+            "ManufacturerName__c"
+          ],
+          [
+            "LicenseAgentId__c",
+            "ExpirationDate__c",
+            "StatusCd__c"
+          ]
+        ]
+      }
+    ],
+    "related_lists": [
+      {
+        "name": "LicenseProductClassification__c.ProductId__c",
+        "fields": [
+          "NAME",
+          "ClassificationCd__c"
+        ]
+      },
+      {
+        "name": "LicenseProductStatusLog__c.ProductId__c",
+        "fields": [
+          "NAME",
+          "ProductStatusCd__c",
+          "ProductStatusDate__c"
+        ]
+      }
+    ]
+  },
+  {
+    "object": "Importer__c",
+    "sections": [
+      {
+        "label": "פרטי היבואן",
+        "columns": [
+          [
+            "Name",
+            "ImporterEntityCd__c",
+            "CompanyName__c",
+            "CompanyIdentificationNumber__c"
+          ],
+          [
+            "ImporterEmail__c",
+            "ImporterPhoneNumber__c",
+            "ImporterMobilePhoneNumber__c",
+            "StatusCd__c"
+          ]
+        ]
+      }
+    ]
+  }
+]

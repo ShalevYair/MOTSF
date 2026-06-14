@@ -1,0 +1,121 @@
+{
+  "app": {
+    "name": "MOTSF_Import_Manager",
+    "label": "מנהלת תחום יבוא",
+    "tabs": [
+      "standard-home",
+      "Importer__c",
+      "Request__c",
+      "License__c",
+      "RequestDocument__c",
+      "RequestAgent__c",
+      "LicenseAgent__c"
+    ],
+    "create_tabs": [
+      {
+        "name": "License__c",
+        "label": "רישיונות",
+        "motif": "Custom74"
+      },
+      {
+        "name": "RequestDocument__c",
+        "label": "מסמכים",
+        "motif": "Custom85"
+      },
+      {
+        "name": "LicenseAgent__c",
+        "label": "סוכנים ברישיון",
+        "motif": "Custom13"
+      }
+    ]
+  },
+  "flexipage": {
+    "name": "MOTSF_Home",
+    "label": "MOTSF — מסך הבית",
+    "welcome_html": "<h2>מערכת ניהול רישיונות יבואן</h2><p>ניהול בקשות, רישיונות, תוצרים ומסמכים. בקשה חדשה נוצרת בסטטוס 1 (טיוטה); סימון <b>כפתור הגשה</b> מעביר אותה לטיפול.</p>",
+    "dashboard": {
+      "name": "MOTSF_Control_Center"
+    },
+    "lists": [
+      {
+        "object": "Request__c",
+        "filter": "All",
+        "filter_label": "כל הבקשות",
+        "columns": [
+          "NAME",
+          "RequestTypeCd__c",
+          "ImporterTypeCd__c",
+          "CompanyName__c",
+          "StatusCd__c"
+        ]
+      },
+      {
+        "object": "License__c",
+        "filter": "All",
+        "filter_label": "כל הרישיונות",
+        "columns": [
+          "NAME",
+          "CompanyName__c",
+          "ImporterTypeCd__c",
+          "StatusCd__c"
+        ]
+      },
+      {
+        "object": "RequestDocument__c",
+        "filter": "All",
+        "filter_label": "כל המסמכים",
+        "columns": [
+          "NAME",
+          "DocumentCd__c",
+          "RequireTypeCd__c",
+          "StatusCd__c"
+        ]
+      }
+    ],
+    "sidebar_html": "<h3>מקרא סטטוסים — בקשה</h3><p>1 — טיוטה<br/>3 — בטיפול<br/>4 — ממתינה להשלמות<br/>5 — נדחתה<br/>6 — אושרה ע&quot;י מנהל תחום<br/>8 — ממתינה לתשלום<br/>9 — שולמה<br/>10 — רישיון הופק</p><h3>תוצר</h3><p>1 — בבדיקה<br/>2 — מאושר<br/>3 — ממתין להשלמות<br/>4 — נדחה</p>"
+  },
+  "list_views": [
+    {
+      "object": "Request__c",
+      "name": "Status_1_Draft",
+      "label": "טיוטות",
+      "columns": ["NAME", "RequestTypeCd__c", "ImporterTypeCd__c", "CompanyName__c"],
+      "filters": [["StatusCd__c", "equals", 1]]
+    },
+    {
+      "object": "Request__c",
+      "name": "Status_3_In_Review",
+      "label": "בבחינת גורמי המקצוע",
+      "columns": ["NAME", "RequestTypeCd__c", "ImporterTypeCd__c", "CompanyName__c"],
+      "filters": [["StatusCd__c", "equals", 3]]
+    },
+    {
+      "object": "Request__c",
+      "name": "Status_4_Awaiting_Completion",
+      "label": "ממתינות להשלמת נתונים/מסמכים",
+      "columns": ["NAME", "RequestTypeCd__c", "ImporterTypeCd__c", "CompanyName__c"],
+      "filters": [["StatusCd__c", "equals", 4]]
+    },
+    {
+      "object": "Request__c",
+      "name": "Status_5_Rejected",
+      "label": "נדחו",
+      "columns": ["NAME", "RequestTypeCd__c", "ImporterTypeCd__c", "CompanyName__c"],
+      "filters": [["StatusCd__c", "equals", 5]]
+    },
+    {
+      "object": "Request__c",
+      "name": "Status_6_Awaiting_Department_Manager",
+      "label": "ממתינות לאישור מנהל אגף",
+      "columns": ["NAME", "RequestTypeCd__c", "ImporterTypeCd__c", "CompanyName__c"],
+      "filters": [["StatusCd__c", "equals", 6]]
+    },
+    {
+      "object": "Request__c",
+      "name": "Status_8_Awaiting_Payment",
+      "label": "ממתינות לתשלום",
+      "columns": ["NAME", "RequestTypeCd__c", "ImporterTypeCd__c", "CompanyName__c"],
+      "filters": [["StatusCd__c", "equals", 8]]
+    }
+  ]
+}

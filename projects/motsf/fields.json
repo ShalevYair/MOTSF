@@ -1,0 +1,431 @@
+[
+  {
+    "object": "Request__c",
+    "name": "LicenseId__c",
+    "label": "מספר רישיון",
+    "type": "Lookup",
+    "reference_to": "License__c",
+    "relationship_name": "Request_LicenseId"
+  },
+  {
+    "object": "Request__c",
+    "name": "AllProductsApproved__c",
+    "label": "כל התוצרים מאושרים",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "Request__c",
+    "name": "AllDocumentsApproved__c",
+    "label": "כל המסמכים מאושרים",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "Request__c",
+    "name": "SubmitButton__c",
+    "label": "כפתור הגשה",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "Request__c",
+    "name": "CheckCriminalRecordButton__c",
+    "label": "כפתור בדיקת רישום פלילי",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "Request__c",
+    "name": "SendForCompletionButton__c",
+    "label": "כפתור החזרה להשלמה",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "Request__c",
+    "name": "RejectRequestButton__c",
+    "label": "כפתור דחיית בקשה",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "Request__c",
+    "name": "ApproveRequestButtonImportManager__c",
+    "label": "כפתור אישור מנהל תחום יבוא",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "Request__c",
+    "name": "ApproveRequestButtonDepartmentManager__c",
+    "label": "כפתור אישור מנהל אגף",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "Request__c",
+    "name": "GeneratePdfPreviewButton__c",
+    "label": "כפתור הפקת PDF",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "Request__c",
+    "name": "SendLicenseButton__c",
+    "label": "כפתור שידור רישיון",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RequestProduct__c",
+    "name": "RequestId__c",
+    "label": "מספר בקשה",
+    "type": "Lookup",
+    "reference_to": "Request__c",
+    "relationship_name": "RequestProduct_RequestId"
+  },
+  {
+    "object": "RequestProduct__c",
+    "name": "RequestAgentId__c",
+    "label": "סוכן בבקשה",
+    "type": "Lookup",
+    "reference_to": "RequestAgent__c",
+    "relationship_name": "RequestProduct_RequestAgentId"
+  },
+  {
+    "object": "RequestProduct__c",
+    "name": "AllProductDocumentsApproved__c",
+    "label": "כל מסמכי התוצר מאושרים",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RequestProduct__c",
+    "name": "IsDuplicateProductClassification__c",
+    "label": "סיווג כפול",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RequestProduct__c",
+    "name": "IsDuplicateProductUnderSameAgent__c",
+    "label": "תוצר כפול תחת אותו סוכן",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RequestProduct__c",
+    "name": "ApproveProductButton__c",
+    "label": "כפתור אישור תוצר",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RequestProduct__c",
+    "name": "SendProductForCompletionButton__c",
+    "label": "כפתור החזרה להשלמה",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RequestProduct__c",
+    "name": "RejectProductButton__c",
+    "label": "כפתור דחיית תוצר",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RequestProductClassification__c",
+    "name": "RequestProductId__c",
+    "label": "תוצר בבקשה",
+    "type": "Lookup",
+    "reference_to": "RequestProduct__c",
+    "relationship_name": "RequestProductClassification_RequestProd"
+  },
+  {
+    "object": "RequestProductClassification__c",
+    "name": "LicenseClassificationId__c",
+    "label": "סיווג תוצר ברישיון",
+    "type": "Lookup",
+    "reference_to": "LicenseProductClassification__c",
+    "relationship_name": "RequestProductClassification_LicenseClas"
+  },
+  {
+    "object": "RequestProductClassification__c",
+    "name": "IsActive__c",
+    "label": "פעיל",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RequestAgent__c",
+    "name": "LicenseAgentId__c",
+    "label": "סוכן ברישיון",
+    "type": "Lookup",
+    "reference_to": "LicenseAgent__c",
+    "relationship_name": "RequestAgent_LicenseAgentId"
+  },
+  {
+    "object": "RequestApproval__c",
+    "name": "RequestId__c",
+    "label": "מספר בקשה",
+    "type": "Lookup",
+    "reference_to": "Request__c",
+    "relationship_name": "RequestApproval_RequestId"
+  },
+  {
+    "object": "RequestApproval__c",
+    "name": "ApprovalUserId__c",
+    "label": "משתמש מאשר",
+    "type": "Lookup",
+    "reference_to": "User__c",
+    "relationship_name": "RequestApproval_ApprovalUserId"
+  },
+  {
+    "object": "RequestDocument__c",
+    "name": "RequestId__c",
+    "label": "מספר בקשה",
+    "type": "Lookup",
+    "reference_to": "Request__c",
+    "relationship_name": "RequestDocument_RequestId"
+  },
+  {
+    "object": "RequestDocument__c",
+    "name": "LicenseId__c",
+    "label": "מספר רישיון",
+    "type": "Lookup",
+    "reference_to": "License__c",
+    "relationship_name": "RequestDocument_LicenseId"
+  },
+  {
+    "object": "RequestLog__c",
+    "name": "RequestId__c",
+    "label": "מספר בקשה",
+    "type": "Lookup",
+    "reference_to": "Request__c",
+    "relationship_name": "RequestLog_RequestId"
+  },
+  {
+    "object": "RequestLog__c",
+    "name": "RequestStatusCd__c",
+    "label": "קוד סטטוס בקשה",
+    "type": "Picklist",
+    "required": true,
+    "picklist_values": [
+      "טיוטה",
+      "נקלטה",
+      "בבחינת גורמי המקצוע",
+      "ממתינה להשלמת נתונים/מסמכים",
+      "נדחתה",
+      "ממתינה לאישור מנהל",
+      "ממתינה להפקת רישיון",
+      "מאושרת",
+      "אושר תשלום"
+    ]
+  },
+  {
+    "object": "RequestLog__c",
+    "name": "RequestStatusDate__c",
+    "label": "תאריך ושעה הגדרת סטטוס לבקשה",
+    "type": "DateTime",
+    "required": true
+  },
+  {
+    "object": "RequestProductLog__c",
+    "name": "RequestProductId__c",
+    "label": "תוצר בבקשה",
+    "type": "Lookup",
+    "reference_to": "RequestProduct__c",
+    "relationship_name": "RequestProductLog_RequestProductId"
+  },
+  {
+    "object": "RequestProductLog__c",
+    "name": "RequestProductStatusCd__c",
+    "label": "קוד סטטוס תוצר בבקשה",
+    "type": "Picklist",
+    "required": true,
+    "picklist_values": [
+      "בבדיקה",
+      "מאושר",
+      "לא מאושר. ממתין להשלמת נתונים או מסמכים",
+      "נדחה"
+    ]
+  },
+  {
+    "object": "RequestProductLog__c",
+    "name": "RequestProductStatusDate__c",
+    "label": "תאריך ושעה הגדרת סטטוס לתוצר",
+    "type": "DateTime",
+    "required": true
+  },
+  {
+    "object": "RequestDocumentLog__c",
+    "name": "DocumentId__c",
+    "label": "מסמך",
+    "type": "Lookup",
+    "reference_to": "RequestDocument__c",
+    "relationship_name": "RequestDocumentLog_DocumentId"
+  },
+  {
+    "object": "RequestDocumentLog__c",
+    "name": "DocumentStatusCd__c",
+    "label": "קוד סטטוס מסמך",
+    "type": "Number",
+    "required": true
+  },
+  {
+    "object": "RequestDocumentLog__c",
+    "name": "DocumentStatusDate__c",
+    "label": "תאריך ושעה הגדרת סטטוס למסמך",
+    "type": "DateTime",
+    "required": true
+  },
+  {
+    "object": "License__c",
+    "name": "IsDueForRenewal__c",
+    "label": "ממתין לחידוש",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "LicenseProduct__c",
+    "name": "LicenseId__c",
+    "label": "מספר רישיון",
+    "type": "Lookup",
+    "reference_to": "License__c",
+    "relationship_name": "LicenseProduct_LicenseId"
+  },
+  {
+    "object": "LicenseProduct__c",
+    "name": "LicenseAgentId__c",
+    "label": "סוכן ברישיון",
+    "type": "Lookup",
+    "reference_to": "LicenseAgent__c",
+    "relationship_name": "LicenseProduct_LicenseAgentId"
+  },
+  {
+    "object": "LicenseProductClassification__c",
+    "name": "ProductId__c",
+    "label": "תוצר ברישיון",
+    "type": "Lookup",
+    "reference_to": "LicenseProduct__c",
+    "relationship_name": "LicenseProductClassification_ProductId"
+  },
+  {
+    "object": "LicenseStatusLog__c",
+    "name": "LicenseId__c",
+    "label": "מספר רישיון",
+    "type": "Lookup",
+    "reference_to": "License__c",
+    "relationship_name": "LicenseStatusLog_LicenseId"
+  },
+  {
+    "object": "LicenseStatusLog__c",
+    "name": "RequestId__c",
+    "label": "מספר בקשה המקושרת לרישיון",
+    "type": "Lookup",
+    "reference_to": "Request__c",
+    "relationship_name": "LicenseStatusLog_RequestId"
+  },
+  {
+    "object": "LicenseProductStatusLog__c",
+    "name": "ProductId__c",
+    "label": "תוצר ברישיון",
+    "type": "Lookup",
+    "reference_to": "LicenseProduct__c",
+    "relationship_name": "LicenseProductStatusLog_ProductId"
+  },
+  {
+    "object": "LicenseProductStatusLog__c",
+    "name": "RequestId__c",
+    "label": "מספר בקשה המקושרת לסטטוס",
+    "type": "Lookup",
+    "reference_to": "Request__c",
+    "relationship_name": "LicenseProductStatusLog_RequestId"
+  },
+  {
+    "object": "Importer__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
+  },
+  {
+    "object": "Request__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס בקשה",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
+  },
+  {
+    "object": "RequestProduct__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס תוצר",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
+  },
+  {
+    "object": "RequestDocument__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס מסמך",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
+  },
+  {
+    "object": "License__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס רישיון",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
+  },
+  {
+    "object": "LicenseProduct__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס תוצר ברישיון",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
+  },
+  {
+    "object": "User__c",
+    "name": "StatusCd__c",
+    "label": "קוד סטטוס",
+    "type": "Number",
+    "precision": 18,
+    "scale": 0,
+    "required": true,
+    "default": 1,
+    "update": true,
+    "_הערה": "ברירת מחדל 1 (טיוטה) — בלעדיה אי אפשר לשמור רשומה כי השדה חובה"
+  }
+]
