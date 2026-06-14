@@ -28,5 +28,35 @@
   "debug_objects": [
     "RequestLog__c", "RequestProductLog__c", "RequestDocumentLog__c",
     "LicenseStatusLog__c", "LicenseProductStatusLog__c"
+  ],
+  "smoke_tests": [
+    {
+      "name": "הגשת בקשה (Submit_Request)",
+      "find_record": {
+        "object": "Request__c",
+        "where": "Name = 'בקשה לרישיון יבוא - מוטורס (דמו)'"
+      },
+      "trigger_field": "SubmitButton__c",
+      "expect_field": "StatusCd__c",
+      "expect_value": "נקלטה",
+      "expect_log": {
+        "object": "RequestLog__c",
+        "link_field": "RequestId__c"
+      }
+    },
+    {
+      "name": "אישור מנהל תחום (Approve_Domain_Manager)",
+      "find_record": {
+        "object": "Request__c",
+        "where": "StatusCd__c = 'בבחינת גורמי המקצוע' AND Name LIKE '%(דמו)'"
+      },
+      "trigger_field": "ApproveDomainManagerButton__c",
+      "expect_field": "StatusCd__c",
+      "expect_value": "אישור מנהל תחום",
+      "expect_log": {
+        "object": "RequestLog__c",
+        "link_field": "RequestId__c"
+      }
+    }
   ]
 }

@@ -139,12 +139,12 @@ log_objects = [
   }
 ]
 ```
-- [ ] הוסף `smoke_tests` ל-project.json של motsf
-- [ ] כתוב `cmd_test` ב-sf.py
-- [ ] תעד תוצאות
+- [x] הוסף `smoke_tests` ל-project.json — 2 בדיקות: Submit_Request + Approve_Domain_Manager
+- [x] כתוב `cmd_test` ב-sf.py — polling 15s, אימות שדה + לוג, reset אופציונלי
 
-**קובץ:** `sf.py` (פקודה חדשה), `projects/motsf/project.json`  
-**סטטוס:** ⬜ לא התחיל
+**שימוש:** `python sf.py test`  
+**קובץ:** `sf.py`, `projects/motsf/project.json`  
+**סטטוס:** ✅ הושלם 2026-06-14 (טרם הורץ על org אמיתי)
 
 ---
 
@@ -155,11 +155,11 @@ log_objects = [
 - `CHANGELOG.md` — אבני דרך עם תאריכים
 - `CLAUDE.md` — רזה: מצב נוכחי + הפניות לשני הקבצים
 
-- [ ] צור `LESSONS.md` עם חלק "לקחים טכניים" מ-CLAUDE.md
-- [ ] צור `CHANGELOG.md` עם אבני הדרך
-- [ ] קצר את CLAUDE.md
+- [x] צור `LESSONS.md` — לקחים טכניים על SF API (יציב)
+- [x] צור `CHANGELOG.md` — היסטוריית אבני הדרך
+- [x] CLAUDE.md קוצר: מצב נוכחי + ארכיטקטורה + הפניות לקבצים
 
-**סטטוס:** ⬜ לא התחיל
+**סטטוס:** ✅ הושלם 2026-06-14
 
 ---
 
@@ -186,3 +186,5 @@ log_objects = [
 | 2026-06-14 | 1.1 | debug_objects גנרי ב-sf.py + project.json | ✅ הושלם |
 | 2026-06-14 | 1.2 | template + regions פרמטריים ב-app.py | ✅ הושלם |
 | 2026-06-14 | 1.3 | warn_silent_failures ב-deploy.py + חיבור ל-sf.py | ✅ הושלם |
+| 2026-06-14 | 2.1 | cmd_test + smoke_tests ב-project.json | ✅ הושלם |
+| 2026-06-14 | 2.2 | פיצול CLAUDE.md → LESSONS + CHANGELOG + רזה | ✅ הושלם |

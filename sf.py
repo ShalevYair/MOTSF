@@ -403,6 +403,103 @@ def cmd_debug_fields(client, project):
                         print(f"    ↳ {f['name']} ערכים: {vals}")
 
 
+def cmd_test(client, project):
+    """בדיקת end-to-end לזרימות: מפעיל שדה-כפתור, מחכה לתוצאה, מאמת לוגים, מאפס.
+
+    smoke_tests ב-project.json — לדוגמה:
+    [
+      {
+        "name":         "הגשת בקשה",
+        "find_record":  {"object": "Request__c", "where": "Name = 'X'"},
+        "trigger_field": "SubmitButton__c",
+        "expect_field": "StatusCd__c",
+        "expect_value": "נקלטה",
+        "expect_log":   {"object": "RequestLog__c", "link_field": "RequestId__c"}
+      }
+    ]
+    """
+    import time
+    import requests as _req
+
+    tests = project.get("smoke_tests")
+    if not tests:
+        print("  ⚠️  אין smoke_tests מוגדרים ב-project.json")
+        return False
+
+    header(f"🧪  {len(tests)} בדיקות end-to-end")
+    all_ok = True
+
+    for t in tests:
+        name = t["name"]
+        print(f"\n  🔬 {name}")
+
+        # מוצא את הרשומה
+        q = t["find_record"]
+        rows = client.soql(f"SELECT Id FROM {q['object']} WHERE {q['where']} LIMIT 1")
+        if not rows:
+            print(f"     ❌ לא נמצאה רשומה: {q['object']} WHERE {q['where']}")
+            all_ok = False
+            continue
+        rid = rows[0]["Id"]
+        obj = q["object"]
+        print(f"     📌 {obj} / {rid}")
+
+        # מפעיל את הכפתור
+        trigger = t["trigger_field"]
+        patch_r = _req.patch(
+            f"{client.api}/sobjects/{obj}/{rid}",
+            headers=client.headers,
+            json={trigger: True},
+            timeout=30,
+        )
+        if patch_r.status_code not in (200, 204):
+            print(f"     ❌ עדכון {trigger}=true נכשל: {patch_r.text[:200]}")
+            all_ok = False
+            continue
+        print(f"     ✅ {trigger} = true")
+
+        # מחכה לתוצאה (עד 15 שניות, polling כל 3 שניות)
+        expect_field = t.get("expect_field")
+        expect_value = t.get("expect_value")
+        found_value = None
+        if expect_field:
+            for _ in range(5):
+                time.sleep(3)
+                rows2 = client.soql(f"SELECT {expect_field} FROM {obj} WHERE Id = '{rid}'")
+                found_value = rows2[0].get(expect_field) if rows2 else None
+                if str(found_value) == str(expect_value):
+                    break
+            if str(found_value) == str(expect_value):
+                print(f"     ✅ {expect_field} = '{found_value}'")
+            else:
+                print(f"     ❌ {expect_field}: ציפינו '{expect_value}', קיבלנו '{found_value}'")
+                all_ok = False
+
+        # בודק שנוצר לוג
+        expect_log = t.get("expect_log")
+        if expect_log:
+            log_obj = expect_log["object"]
+            link = expect_log["link_field"]
+            logs = client.soql(
+                f"SELECT Id FROM {log_obj} WHERE {link} = '{rid}' ORDER BY CreatedDate DESC LIMIT 1"
+            )
+            if logs:
+                print(f"     ✅ לוג נוצר: {log_obj} ({logs[0]['Id']})")
+            else:
+                print(f"     ❌ לא נוצר לוג ב-{log_obj}")
+                all_ok = False
+
+        # איפוס ידני — אם הוגדר reset_fields (לרוב הזרימה מאפסת בעצמה)
+        reset = t.get("reset_fields")
+        if reset:
+            _req.patch(f"{client.api}/sobjects/{obj}/{rid}",
+                       headers=client.headers, json=reset, timeout=30)
+            print(f"     🔄 אופס: {list(reset.keys())}")
+
+    print(f"\n  {'✅ כל הבדיקות עברו' if all_ok else '❌ יש כשלים — ראה פרטים למעלה'}")
+    return all_ok
+
+
 COMMANDS = {
     "inspect": cmd_inspect,
     "fields": cmd_fields,
@@ -413,6 +510,7 @@ COMMANDS = {
     "actions": cmd_actions,
     "dashboard": cmd_dashboard,
     "debug-fields": cmd_debug_fields,
+    "test": cmd_test,
 }
 
 

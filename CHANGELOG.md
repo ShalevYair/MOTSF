@@ -1,0 +1,40 @@
+# CHANGELOG.md — היסטוריית אבני הדרך
+
+---
+
+## 2026-06-14 — sftools גנרי (שלב 1)
+- `debug_objects` נקרא מ-project.json (לא רשימה קשיחה בקוד)
+- `home:desktopTemplate` ו-regions הפכו לפרמטרים עם ברירות מחדל ב-app.py
+- `warn_silent_failures()` ב-deploy.py — מזהה כשלים שקטים של SF API אחרי deploy
+- `sf.py test` — פקודת בדיקת end-to-end עם smoke_tests ב-project.json
+- פיצול CLAUDE.md → LESSONS.md + CHANGELOG.md + CLAUDE.md רזה
+
+---
+
+## 2026-06-11 לילה 2 — List Views לפי סטטוס
+- 6 תצוגות מסוננות על Request__c (טיוטות/בבחינה/השלמות/נדחו/אישור מנהל/תשלום)
+- מפתח `list_views` חדש ב-app_home.json לתצוגות שלא מוצגות בעמוד הבית
+- generators/app.py תומך ב-`filters` + `booleanFilter`
+- תוקן באג: כמה תצוגות על אותו אובייקט דרסו זו את זו — עכשיו מקובצות לקובץ אחד
+
+## 2026-06-11 לילה — ולידציות-מגן לכפתורים
+- 8 ולידציות before_save חדשות (סה"כ 31 זרימות): כפתור עם תנאי כניסה שלא מתקיים נחסם עם הודעה
+- דפוס: `כפתור IsChanged + EqualTo true + תנאי הכניסה הפוך` → customError
+
+## 2026-06-11 ערב — דוחות + דשבורד
+- `sf.py dashboard` — 3 דוחות Summary + דשבורד "מרכז בקרה"
+- `sf.py retrieve Type:Member` — יכולת חדשה: משיכת מטאדאטה מה-org
+- הדשבורד משובץ בעמוד הבית (פוענח דרך retrieve)
+
+## 2026-06-11 — תיקון כפתור ההגשה
+- Submit_Request רץ מקצה לקצה — 2 לוגים נוצרים, סטטוס מתעדכן, כפתור מתאפס
+- שורש הבאג: שדות StatusCd באובייקטי הלוג הם Picklist בעברית (לא Number)
+- `sf.py debug-fields` — פקודת אבחון חדשה
+
+## 2026-06-10 — המערכת חיה מקצה לקצה
+- כל 38 שדות Lookup/Checkbox קיימים ונראים + FLS מלא
+- כל 23 הזרימות פרוסות ופעילות (8 ולידציות + 11 פעולה + 4 stubs)
+- עמוד בית מותאם (MOTSF_Home) + טאבים + List Views
+- 19 רשומות דמו (`sf.py seed`)
+- sftools אומתה מול org — סקריפטים ישנים הועברו ל-legacy/
+- מסכי רשומות ל-6 ישויות + כפתורי תהליך (`sf.py layouts`)
