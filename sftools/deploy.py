@@ -152,3 +152,51 @@ def deploy_and_wait(client, files, verbose=True):
     if verbose:
         print(f"  asyncProcessId: {pid}")
     return check_deploy(client, pid, verbose=verbose)
+
+
+def warn_silent_failures(client, deployed_types, verify_fn=None):
+    """מזהה כשלים שקטים אחרי deploy שהסתיים "בהצלחה".
+
+    deployed_types: dict של {"Flow": ["Name1", ...], "CustomField": ["Obj__c.Field__c", ...]}
+    verify_fn: פונקציה אופציונלית (client, type_name, members) → set of missing — לוגיקה מותאמת.
+
+    מחזיר רשימת (type, member) שלא נמצאו לאחר ה-deploy.
+    """
+    missing = []
+
+    for type_name, members in deployed_types.items():
+        if type_name == "Flow":
+            names_in = ",".join(f"'{m}'" for m in members)
+            found = {r["DeveloperName"] for r in client.tooling_query(
+                f"SELECT DeveloperName FROM FlowDefinition WHERE DeveloperName IN ({names_in})"
+            ) or []}
+            for m in members:
+                if m not in found:
+                    missing.append((type_name, m))
+
+        elif type_name == "CustomField":
+            # פורמט: Obj__c.Field__c
+            by_obj = {}
+            for m in members:
+                obj, field = m.split(".", 1)
+                by_obj.setdefault(obj, []).append(field)
+            for obj, fields in by_obj.items():
+                rows = client.tooling_query(
+                    f"SELECT DeveloperName FROM CustomField "
+                    f"WHERE TableEnumOrId IN "
+                    f"(SELECT DurableId FROM EntityDefinition WHERE QualifiedApiName='{obj}')"
+                ) or []
+                found = {r["DeveloperName"] + "__c" for r in rows}
+                for f in fields:
+                    if f not in found:
+                        missing.append((type_name, f"{obj}.{f}"))
+
+        elif verify_fn:
+            extra = verify_fn(client, type_name, members)
+            missing.extend((type_name, m) for m in extra)
+
+    if missing:
+        print(f"\n  ⚠️  כשל שקט זוהה — {len(missing)} רכיבים לא קיימים למרות deploy 'מוצלח':")
+        for t, m in missing:
+            print(f"     ⚠️  {t}: {m}")
+    return missing

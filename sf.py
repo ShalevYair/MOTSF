@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 from sftools import load_config, jwt_login, SfClient
-from sftools.deploy import deploy_and_wait
+from sftools.deploy import deploy_and_wait, warn_silent_failures
 from sftools.inventory import real_fields, visible_fields, fls_gaps, field_types
 from sftools.fls import ensure_permission_set, profile_permission_set_id, grant_fls
 from sftools.generators.fields import build_fields_package
@@ -94,6 +94,9 @@ def cmd_fields(client, project):
     if to_deploy:
         header(f"🚀  שלב 2: Deploy {len(to_deploy)} שדות (Metadata ZIP)")
         ok, _ = deploy_and_wait(client, build_fields_package(to_deploy))
+        warn_silent_failures(client, {
+            "CustomField": [f"{s['object']}.{s['name']}" for s in to_deploy]
+        })
         inv = real_fields(client, objects)
     else:
         print("\n🚀  שלב 2: אין שדות חסרים לפריסה — מדלג")
@@ -177,6 +180,7 @@ def cmd_flows(client, project):
 
     header(f"🚀  Deploy {len(flow_specs)} זרימות (ולידציות + פעולות)")
     success, errors = deploy_and_wait(client, build_flows_package(flow_specs))
+    warn_silent_failures(client, {"Flow": [f["name"] for f in flow_specs]})
     if any("active" in msg.lower() for _, msg in errors):
         print("\n  💡 אם השגיאה על Flow פעיל: Setup → Process Automation Settings →")
         print("     'Deploy processes and flows as active' והרץ שוב.")
@@ -378,11 +382,9 @@ def cmd_retrieve(client, project, items, out_dir="retrieved"):
 
 
 def cmd_debug_fields(client, project):
-    """מציג את טיפוסי השדות של אובייקטי ה-Log דרך Tooling API — לאבחון."""
-    log_objects = [
-        "RequestLog__c", "RequestProductLog__c", "RequestDocumentLog__c",
-        "LicenseStatusLog__c", "LicenseProductStatusLog__c",
-    ]
+    """מציג את טיפוסי השדות של אובייקטים דרך Tooling API — לאבחון.
+    האובייקטים נקראים מ-project.json תחת המפתח debug_objects (או objects כברירת מחדל)."""
+    log_objects = project.get("debug_objects", project["objects"])
     for obj in log_objects:
         types = field_types(client, obj)
         if not types:

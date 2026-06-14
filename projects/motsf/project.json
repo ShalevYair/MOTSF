@@ -24,5 +24,9 @@
     "name": "MOTSF_Full",
     "label": "MOTSF Full Access"
   },
-  "admin_profile": "System Administrator"
+  "admin_profile": "System Administrator",
+  "debug_objects": [
+    "RequestLog__c", "RequestProductLog__c", "RequestDocumentLog__c",
+    "LicenseStatusLog__c", "LicenseProductStatusLog__c"
+  ]
 }

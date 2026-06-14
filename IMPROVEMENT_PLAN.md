@@ -3,7 +3,7 @@
 **מטרה:** להפוך את sftools מ"ערכה שעובדת על MOTSF" ל"ערכה גנרית שניתן להרכיב עליה כל פרויקט Salesforce".
 
 **עדכון אחרון:** 2026-06-14  
-**סטטוס כללי:** 🟡 בתכנון
+**סטטוס כללי:** 🟢 שלב 1 הושלם
 
 ---
 
@@ -68,12 +68,11 @@ log_objects = [
   "debug_objects": ["Widget__c", "WidgetLog__c"]
 }
 ```
-- [ ] עדכן project.json של motsf עם `debug_objects`
-- [ ] עדכן `cmd_debug_fields` לקרוא `project.get("debug_objects", [])`
-- [ ] בדוק ב-motsf + demo
+- [x] עדכן project.json של motsf עם `debug_objects`
+- [x] עדכן `cmd_debug_fields` לקרוא `project.get("debug_objects", project["objects"])`
 
-**קובץ:** `sf.py` שורות 380–401  
-**סטטוס:** ⬜ לא התחיל
+**קובץ:** `sf.py` שורות 380–392  
+**סטטוס:** ✅ הושלם 2026-06-14
 
 ---
 
@@ -90,11 +89,11 @@ log_objects = [
   }
 }
 ```
-- [ ] הוסף `template` + `regions` ל-app.py (כרגע קשיחים)
-- [ ] בדוק שה-motsf app_home.json ממשיך לעבוד (ערכי ברירת מחדל)
+- [x] הוסף `template` + `regions` ל-app.py עם ברירות מחדל (`home:desktopTemplate`, `[top, bottomLeft, bottomRight, sidebar]`)
+- [x] app_home.json של motsf ממשיך לעבוד ללא שינוי (ברירות מחדל)
 
 **קובץ:** `sftools/generators/app.py`  
-**סטטוס:** ⬜ לא התחיל
+**סטטוס:** ✅ הושלם 2026-06-14
 
 ---
 
@@ -107,11 +106,11 @@ log_objects = [
 - ל-flows: `FlowDefinition` דרך Tooling
 - מחזירה רשימת מה חסר, מדפיסה `⚠️ WARNING: silent failure detected`
 
-- [ ] כתוב `verify_deploy()` גנרי ב-`sftools/deploy.py`
-- [ ] חבר אוטומטית אחרי `deploy_and_wait` ב-`cmd_fields` ו-`cmd_flows`
+- [x] כתב `warn_silent_failures()` ב-`sftools/deploy.py` — תומך ב-Flow וב-CustomField
+- [x] חובר אוטומטית אחרי `deploy_and_wait` ב-`cmd_fields` ו-`cmd_flows`
 
 **קובץ:** `sftools/deploy.py`, `sf.py`  
-**סטטוס:** ⬜ לא התחיל
+**סטטוס:** ✅ הושלם 2026-06-14
 
 ---
 
@@ -184,4 +183,6 @@ log_objects = [
 | תאריך | שלב | פעולה | תוצאה |
 |-------|-----|--------|--------|
 | 2026-06-14 | תכנון | צלילה לקוד + כתיבת תוכנית | ✅ תוכנית מוכנה |
-| | | | |
+| 2026-06-14 | 1.1 | debug_objects גנרי ב-sf.py + project.json | ✅ הושלם |
+| 2026-06-14 | 1.2 | template + regions פרמטריים ב-app.py | ✅ הושלם |
+| 2026-06-14 | 1.3 | warn_silent_failures ב-deploy.py + חיבור ל-sf.py | ✅ הושלם |

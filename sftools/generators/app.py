@@ -62,38 +62,54 @@ def _dashboard_card(db, identifier):
     })
 
 
+DEFAULT_TEMPLATE = "home:desktopTemplate"
+DEFAULT_REGIONS = ["top", "bottomLeft", "bottomRight", "sidebar"]
+
+
 def home_flexipage_xml(cfg):
     """cfg: name, label, welcome_html, dashboard {name, height},
     lists [{object, filter, page_size}], sidebar_html.
+    template: שם ה-template (ברירת מחדל: home:desktopTemplate).
+    regions: רשימה מסודרת של שמות האזורים (ברירת מחדל: [top, bottomLeft, bottomRight, sidebar]).
 
-    פריסה על home:desktopTemplate:
+    הפריסה הדיפולטיבית:
       top         — טקסט ברוכים הבאים + דשבורד (אם הוגדר)
       bottomLeft  — הרשימה הראשונה
       bottomRight — שאר הרשימות
       sidebar     — טקסט צד (מקרא)
     """
     lists = cfg.get("lists", [])
+    template = cfg.get("template", DEFAULT_TEMPLATE)
+    region_names = cfg.get("regions", DEFAULT_REGIONS)
     regions = []
 
+    # top / region_names[0]
+    top_name = region_names[0] if region_names else "top"
     top_items = []
     if cfg.get("welcome_html"):
         top_items.append(_component("flexipage:richText", "top_welcome",
                                     {"richTextValue": cfg["welcome_html"]}))
     if cfg.get("dashboard"):
         top_items.append(_dashboard_card(cfg["dashboard"], "top_dashboard"))
-    regions.append(_region("top", top_items))
+    regions.append(_region(top_name, top_items))
 
-    left_items = [_list_card(lst, f"left_list_{i+1}") for i, lst in enumerate(lists[:1])]
-    regions.append(_region("bottomLeft", left_items))
+    # bottomLeft / region_names[1]
+    if len(region_names) > 1:
+        left_items = [_list_card(lst, f"left_list_{i+1}") for i, lst in enumerate(lists[:1])]
+        regions.append(_region(region_names[1], left_items))
 
-    right_items = [_list_card(lst, f"right_list_{i+1}") for i, lst in enumerate(lists[1:])]
-    regions.append(_region("bottomRight", right_items))
+    # bottomRight / region_names[2]
+    if len(region_names) > 2:
+        right_items = [_list_card(lst, f"right_list_{i+1}") for i, lst in enumerate(lists[1:])]
+        regions.append(_region(region_names[2], right_items))
 
-    sidebar_items = []
-    if cfg.get("sidebar_html"):
-        sidebar_items.append(_component("flexipage:richText", "sidebar_info",
-                                        {"richTextValue": cfg["sidebar_html"]}))
-    regions.append(_region("sidebar", sidebar_items))
+    # sidebar / region_names[3]
+    if len(region_names) > 3:
+        sidebar_items = []
+        if cfg.get("sidebar_html"):
+            sidebar_items.append(_component("flexipage:richText", "sidebar_info",
+                                            {"richTextValue": cfg["sidebar_html"]}))
+        regions.append(_region(region_names[3], sidebar_items))
 
     regions_block = "\n".join(regions)
     return f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -101,7 +117,7 @@ def home_flexipage_xml(cfg):
 {regions_block}
     <masterLabel>{escape(cfg["label"])}</masterLabel>
     <template>
-        <name>home:desktopTemplate</name>
+        <name>{template}</name>
     </template>
     <type>HomePage</type>
 </FlexiPage>"""
