@@ -43,7 +43,8 @@ def field_xml(spec):
              f"        <type>{ftype}</type>"]
 
     if ftype == "Lookup":
-        rn = spec["relationship_name"][:40].rstrip("_")
+        default_rn = name.replace("__c", "").replace("Id", "") + "r"
+        rn = spec.get("relationship_name", default_rn)[:40].rstrip("_")
         parts += [
             f"        <referenceTo>{spec['reference_to']}</referenceTo>",
             f"        <relationshipLabel>{label}</relationshipLabel>",
@@ -80,7 +81,7 @@ def field_xml(spec):
                     <default>false</default>
                     <label>{escape(v)}</label>
                 </value>"""
-            for v in spec["picklist_values"])
+            for v in spec.get("picklist_values") or spec.get("values", []))
         parts += [
             f"""        <valueSet>
             <restricted>true</restricted>

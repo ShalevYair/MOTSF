@@ -1,0 +1,27 @@
+{
+  "name": "Demo",
+  "description": "פרויקט דמו — מבחן עשן של sftools עם אובייקט אחד",
+  "objects": ["Widget__c", "WidgetLog__c"],
+  "permission_set": {
+    "name": "Demo_Full",
+    "label": "Demo Full Access"
+  },
+  "admin_profile": "System Administrator",
+  "debug_objects": ["Widget__c", "WidgetLog__c"],
+  "smoke_tests": [
+    {
+      "name": "אישור ווידג'ט (Approve_Widget)",
+      "find_record": {
+        "object": "Widget__c",
+        "where": "Name = 'ווידג'ט דמו 1'"
+      },
+      "trigger_field": "ApproveButton__c",
+      "expect_field": "StatusCd__c",
+      "expect_value": "מאושר",
+      "expect_log": {
+        "object": "WidgetLog__c",
+        "link_field": "WidgetId__c"
+      }
+    }
+  ]
+}

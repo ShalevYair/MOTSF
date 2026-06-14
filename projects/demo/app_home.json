@@ -1,0 +1,23 @@
+{
+  "flexipage": {
+    "name": "Demo_Home",
+    "label": "דמו — עמוד בית",
+    "welcome_html": "<h2>ברוכים הבאים לפרויקט הדמו</h2>",
+    "lists": [
+      {
+        "object": "Widget__c",
+        "filter": "All",
+        "filter_label": "כל הווידג'טים",
+        "columns": ["Name", "StatusCd__c"]
+      }
+    ]
+  },
+  "app": {
+    "name": "Demo_App",
+    "label": "אפליקציית דמו",
+    "tabs": ["Widget__c"],
+    "create_tabs": [
+      {"name": "Widget__c", "label": "ווידג'טים", "motif": "Custom53"}
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "kind": "validation",
+    "name": "Validate_Approve_Widget",
+    "label": "ולידציה: אישור ווידג'ט",
+    "object": "Widget__c",
+    "trigger": "Update",
+    "conditions": [
+      ["$Record.ApproveButton__c", "IsChanged", ["boolean", true]],
+      ["$Record.ApproveButton__c", "EqualTo", ["boolean", true]],
+      ["$Record.StatusCd__c", "NotEqualTo", ["string", "טיוטה"]]
+    ],
+    "logic": "1 AND 2 AND 3",
+    "error": "לא ניתן לאשר — הסטטוס חייב להיות 'טיוטה'"
+  }
+]

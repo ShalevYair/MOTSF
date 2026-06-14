@@ -1,0 +1,15 @@
+[
+  {
+    "_object": "Widget__c",
+    "_alias": "w1",
+    "Name": "ווידג'ט דמו 1",
+    "StatusCd__c": "טיוטה",
+    "Notes__c": "רשומת דמו לבדיקת sf.py test"
+  },
+  {
+    "_object": "Widget__c",
+    "_alias": "w2",
+    "Name": "ווידג'ט דמו 2",
+    "StatusCd__c": "טיוטה"
+  }
+]

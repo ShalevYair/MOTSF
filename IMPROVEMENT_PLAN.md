@@ -31,23 +31,27 @@
 > **מטרה:** לגלות *כל* נקודת תפירה שנפספסה לפני שמתקנים — "היכן נשבר?"
 
 ### 0.1 — צור `projects/demo/` עם מינימום
-- [ ] `project.json` — אובייקט אחד: `Widget__c`
-- [ ] `fields.json` — 2 שדות: Text + Lookup ל-Account
-- [ ] `flows_validations.json` — ולידציה אחת פשוטה
-- [ ] `flows_actions.json` — פעולה אחת פשוטה
+- [x] `project.json` — 2 אובייקטים: `Widget__c`, `WidgetLog__c`
+- [x] `fields.json` — Picklist, Checkbox, LongTextArea, Lookup, DateTime
+- [x] `flows_validations.json` — ולידציה אחת
+- [x] `flows_actions.json` — פעולה אחת (כולל creates + updates)
+- [x] `app_home.json` — עמוד בית + טאב
+- [x] `seed.json` — 2 רשומות דמו
 
-### 0.2 — הרץ והתעד כשלים
-```bash
-python sf.py --project projects/demo fields
-python sf.py --project projects/demo flows
-python sf.py --project projects/demo home
-```
-- [ ] תעד כל שגיאה / התנהגות לא צפויה כאן
+### 0.2 — dry-run (ללא org)
+- [x] הגנרטורים הורצו מקומית — גולו ותוקנו 2 באגים (ראו ממצאים למטה)
 
-### ממצאי מבחן עשן (להשלים אחרי הרצה):
-```
-[ממתין לממצאים]
-```
+### ממצאי מבחן עשן (dry-run, 2026-06-14):
+
+**2 באגים שגולו ותוקנו:**
+
+1. **`fields.py` שורה 83**: Picklist דורש `"picklist_values"` — מפתח לא אינטואיטיבי.
+   תיקון: `spec.get("picklist_values") or spec.get("values", [])` — שניהם עובדים.
+
+2. **`fields.py` שורה 46**: Lookup דורש `"relationship_name"` — שדה חובה בלתי מתועד.
+   תיקון: ברירת מחדל אוטומטית: `name.replace("__c","").replace("Id","") + "r"`.
+
+**תוצאה אחרי תיקונים:** כל הגנרטורים (fields, flows, home) עברו על `projects/demo` ✅
 
 ---
 
@@ -188,3 +192,4 @@ log_objects = [
 | 2026-06-14 | 1.3 | warn_silent_failures ב-deploy.py + חיבור ל-sf.py | ✅ הושלם |
 | 2026-06-14 | 2.1 | cmd_test + smoke_tests ב-project.json | ✅ הושלם |
 | 2026-06-14 | 2.2 | פיצול CLAUDE.md → LESSONS + CHANGELOG + רזה | ✅ הושלם |
+| 2026-06-14 | 0 | projects/demo — dry-run על כל הגנרטורים | ✅ 2 באגים גולו ותוקנו |

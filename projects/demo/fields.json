@@ -1,0 +1,43 @@
+[
+  {
+    "object": "Widget__c",
+    "name": "StatusCd__c",
+    "type": "Picklist",
+    "label": "סטטוס",
+    "picklist_values": ["טיוטה", "מאושר", "נדחה"]
+  },
+  {
+    "object": "Widget__c",
+    "name": "ApproveButton__c",
+    "type": "Checkbox",
+    "label": "כפתור אישור",
+    "default": false
+  },
+  {
+    "object": "Widget__c",
+    "name": "Notes__c",
+    "type": "LongTextArea",
+    "label": "הערות",
+    "length": 1000
+  },
+  {
+    "object": "WidgetLog__c",
+    "name": "WidgetId__c",
+    "type": "Lookup",
+    "label": "ווידג'ט",
+    "reference_to": "Widget__c"
+  },
+  {
+    "object": "WidgetLog__c",
+    "name": "StatusCd__c",
+    "type": "Picklist",
+    "label": "סטטוס",
+    "picklist_values": ["טיוטה", "מאושר", "נדחה"]
+  },
+  {
+    "object": "WidgetLog__c",
+    "name": "LogDate__c",
+    "type": "DateTime",
+    "label": "תאריך לוג"
+  }
+]

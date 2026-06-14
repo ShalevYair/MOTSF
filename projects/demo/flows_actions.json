@@ -1,0 +1,27 @@
+[
+  {
+    "kind": "action",
+    "name": "Approve_Widget",
+    "label": "אישור ווידג'ט",
+    "object": "Widget__c",
+    "trigger": "Update",
+    "conditions": [
+      ["$Record.ApproveButton__c", "EqualTo", ["boolean", true]]
+    ],
+    "logic": "and",
+    "creates": [
+      {
+        "object": "WidgetLog__c",
+        "fields": {
+          "WidgetId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "מאושר"],
+          "LogDate__c": ["ref", "$Flow.CurrentDateTime"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "מאושר"],
+      "ApproveButton__c": ["boolean", false]
+    }
+  }
+]
