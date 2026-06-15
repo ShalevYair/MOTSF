@@ -9,6 +9,8 @@
 - `.github/workflows/ci.yml` — מריץ pytest + validate על כל push/PR
 - `requirements.txt` — תלויות מתועדות
 - `api_version` פרמטרי דרך project.json (במקום `60.0` קשיח ב-7 מקומות)
+- `sftools/config.py` — ולידציית סכמה לקבצי ה-JSON, רצה ראשונה ב-`validate`
+  (שגיאת מבנה מקבלת הודעה ברורה במקום traceback מהגנרטור)
 
 ---
 

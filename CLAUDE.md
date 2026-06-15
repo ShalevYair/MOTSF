@@ -29,6 +29,7 @@ sftools/                  ← הערכה הגנרית
   retrieve.py             ← Metadata Retrieve ZIP
   inventory.py            ← מלאי שדות אמיתי (Tooling, עוקף FLS)
   fls.py                  ← Permission Sets / FieldPermissions
+  config.py               ← ולידציית סכמה לקבצי ה-JSON (שגיאות קונפיג ברורות)
   generators/fields.py    ← XML לכל סוגי השדות
   generators/flows.py     ← XML לזרימות: ולידציה + פעולה
   generators/app.py       ← FlexiPage, CustomTab, ListView, CustomApplication
@@ -96,8 +97,8 @@ JWT Bearer Flow — `server.key` + `Agentic.txt` (Base URL, Username, Consumer K
 - ✅ 6 List Views מסוננות לפי סטטוס
 - ✅ sftools גנרית (שלבים 1+2 — ראו IMPROVEMENT_PLAN.md)
 - ✅ `projects/demo/` — פרויקט מבחן עשן גנרי (Widget__c) עבר dry-run
-- ✅ רשת ביטחון (שלב 3 — ראו QUALITY_PLAN.md): `sf.py validate` offline,
-  בדיקות יחידה (pytest, 17 בדיקות), CI ב-GitHub Actions
+- ✅ רשת ביטחון (שלב 3 — ראו QUALITY_PLAN.md): `sf.py validate` offline
+  (סכמה + dry-run), בדיקות יחידה (pytest, 24 בדיקות), CI ב-GitHub Actions
 
 ### ישויות
 | שם מערכתי | שם API |

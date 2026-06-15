@@ -91,9 +91,11 @@ CI מריץ את שניהם על כל push/PR. כל שינוי עתידי בגנ
 ### רעיונות להמשך
 - [x] `api_version` ב-project.json במקום `60.0` קשיח — נקרא דרך `sf.api_version()`
       ומשורשר לכל הגנרטורים, ל-package.xml ול-SfClient (ברירת מחדל 60.0)
-- [ ] סכמת JSON לקבצי הפרויקט (שגיאות קונפיג ברורות מוקדם)
+- [x] סכמת JSON לקבצי הפרויקט (שגיאות קונפיג ברורות מוקדם) — `sftools/config.py`,
+      רץ ראשון ב-`sf.py validate`; בדיקות מבנה לכל קובץ בלי תלות חיצונית
 - [ ] העברת `BRINGOBJECTS.py`/`CREATE_ENTITY.py`/`diag_flow.py` ל-`legacy/`
 - [ ] השלמת 9 הזרימות הנדחות (מייל, PDF, אינטגרציות)
 
 | 2026-06-15 | 3.5 | `api_version` פרמטרי (project.json) + בדיקה | ✅ 18 בדיקות |
+| 2026-06-15 | 3.6 | `sftools/config.py` — ולידציית סכמה + חיבור ל-validate | ✅ 24 בדיקות |
 </content>

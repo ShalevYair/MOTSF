@@ -527,9 +527,20 @@ def cmd_validate(project):
     from sftools.generators.quickactions import build_actions_package
     from sftools.generators.layouts import layout_xml
     from sftools.deploy import package_xml
+    from sftools.config import validate_project_config
 
     header(f"🔍  Validate (offline) — {project['name']}")
     all_ok = True
+
+    # שלב 0: סכמת JSON — שגיאות מבנה מקבלות הודעה ברורה לפני שהגנרטורים רצים
+    schema_errors = validate_project_config(project["_dir"])
+    if schema_errors:
+        all_ok = False
+        print(f"  ❌ סכמה: {len(schema_errors)} שגיאות קונפיג")
+        for e in schema_errors:
+            print(f"       {e}")
+    else:
+        print("  ✅ סכמה: כל קבצי ה-JSON תקינים מבנית")
 
     def check_files(label, files):
         """מאמת ש-files (dict נתיב→XML) תקינים. package.xml + כל קובץ .xml."""
