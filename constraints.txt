@@ -1,0 +1,9 @@
+# נעילת גרסאות לבנייה רפרודוקטיבית ב-CI:
+#   pip install -r requirements.txt -c constraints.txt
+# נעולות הגרסאות הישירות שנבדקו. cryptography (תלות-בת native של PyJWT[crypto])
+# מושארת צפה בכוונה — כך היא נפתרת ל-wheel תואם לכל גרסת Python במטריצה.
+requests==2.33.1
+PyJWT==2.7.0
+pytest==9.1.0
+pytest-cov==7.1.0
+ruff==0.15.17

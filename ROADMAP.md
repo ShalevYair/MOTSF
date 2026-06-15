@@ -5,6 +5,11 @@
 ולידציה חוצת-קבצים, ruff, `sf.py setup`, `soql_quote`) הושלמו ומוזגו ל-main.
 הקובץ הזה הוא ה-backlog הבא — פריטים מבוססי-קוד, מתועדפים, עם קריטריוני קבלה.
 
+> **✅ בוצע (2026-06-15, גל 1+2 offline):** R1, R2, R3, R4, R5, R8, R11 —
+> ראו `CHANGELOG.md`. נותרו: **R6** (`sf.py diff`), **R7** (אריזה כחבילה),
+> **R9** (9 הזרימות הנדחות), **R10** (setup/test מול org חי). R7 offline;
+> R6/R9/R10 דורשים גישה ל-Sandbox.
+
 > **איך לקרוא:** כל פריט מתויג `[offline]` (נכנס ל-CI/בדיקות, בלי org) או
 > `[org]` (דורש `server.key` + `Agentic.txt` והרצה ידנית מול ה-Sandbox).
 > רשת הביטחון הנוכחית: `ruff check .` + `pytest` (37) + `sf.py validate`.

@@ -1,0 +1,4 @@
+# תלויות הסקריפטים ההיסטוריים תחת legacy/ בלבד (BRINGOBJECTS.py, CREATE_ENTITY.py ...).
+# הערכה החדשה (sftools) אינה תלויה בחבילה הזו — היא הופרדה כדי שהתקנת הליבה
+# וה-CI יישארו רזים. להרצת legacy: pip install -r requirements-legacy.txt
+simple-salesforce>=1.12

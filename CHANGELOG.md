@@ -2,6 +2,22 @@
 
 ---
 
+## 2026-06-15 — ROADMAP גל 1+2 (offline): קשיחות, כיסוי, תיעוד
+- **R1** `README.md` בשורש — דף נחיתה (התקנה + quick-start), מפנה ל-`CLAUDE.md`
+- **R2** קשיחות CI: מטריצת Python `3.10–3.12` + `constraints.txt` (נעילת גרסאות
+  ישירות) להתקנה דטרמיניסטית. הרצפה 3.10 — `zip(strict=)` ב-`client.py`
+- **R3** retry/backoff ב-`SfClient._request` — חוזר על שגיאות חולפות בלבד
+  (5xx זמני / Timeout / ConnectionError), לא על 4xx; backoff מעריכי, 3 ניסיונות
+- **R4** `projects/demo` מכסה את כל 6 הגנרטורים (נוספו dashboard/layouts/
+  quick_actions ל-Widget__c) — `validate` לא מדלג, באגי-תפירה נתפסים על 2 פרויקטים
+- **R5** `pytest-cov` + סף `--cov-fail-under=50` ב-CI (רצפת רגרסיה; המודולים
+  תלויי-org אינם ניתנים לבדיקה offline)
+- **R8** `cmd_test` עובר דרך `soql_quote(rid)` — escaping עקבי בכל ה-SOQL
+- **R11** `simple-salesforce` הופרד ל-`requirements-legacy.txt` — התקנת הליבה רזה
+- `tests/` — 42 בדיקות (מ-37): retry transport (4) + setup graceful-skip (1)
+
+---
+
 ## 2026-06-15 — שיפורי איכות ושימושיות (שלב 4)
 - ולידציה חוצת-קבצים ב-`config.py`: כל אובייקט שמופנים אליו (זרימות, טאבים,
   דוחות, actions, layouts, smoke_tests...) חייב להיות מוצהר ב-`objects` —

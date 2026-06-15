@@ -1,12 +1,12 @@
 # תלויות sftools — ערכת ניהול Salesforce דרך API
+# התקנה רפרודוקטיבית (CI): pip install -r requirements.txt -c constraints.txt
+# התלויות ההיסטוריות של legacy/ הופרדו ל-requirements-legacy.txt (ראו ROADMAP R11).
 
 # ליבה (נדרש להרצת sf.py מול org)
-requests>=2.28
-PyJWT[crypto]>=2.6        # RS256 ל-JWT Bearer Flow דורש cryptography
+requests>=2.28,<3
+PyJWT[crypto]>=2.6,<3        # RS256 ל-JWT Bearer Flow דורש cryptography
 
 # בדיקות + ולידציה offline (sf.py validate, pytest)
 pytest>=7.0
+pytest-cov>=4.0    # מדידת כיסוי + סף ב-CI (--cov-fail-under)
 ruff>=0.4          # linter שרץ ב-CI (ראו pyproject.toml)
-
-# רק לסקריפטים ב-legacy/ (BRINGOBJECTS.py, CREATE_ENTITY.py)
-simple-salesforce>=1.12
