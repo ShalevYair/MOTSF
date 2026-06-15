@@ -1,0 +1,11 @@
+# תלויות sftools — ערכת ניהול Salesforce דרך API
+
+# ליבה (נדרש להרצת sf.py מול org)
+requests>=2.28
+PyJWT[crypto]>=2.6        # RS256 ל-JWT Bearer Flow דורש cryptography
+
+# בדיקות + ולידציה offline (sf.py validate, pytest)
+pytest>=7.0
+
+# רק לסקריפטים ב-legacy/ (BRINGOBJECTS.py, CREATE_ENTITY.py)
+simple-salesforce>=1.12

@@ -19,7 +19,6 @@ import json
 import sys
 from pathlib import Path
 
-from sftools import load_config, jwt_login, SfClient
 from sftools.deploy import deploy_and_wait, warn_silent_failures
 from sftools.inventory import real_fields, visible_fields, fls_gaps, field_types
 from sftools.fls import ensure_permission_set, profile_permission_set_id, grant_fls
@@ -136,7 +135,9 @@ def cmd_fields(client, project):
     return all_ok
 
 
-def cmd_flows(client, project):
+def load_flow_specs(project):
+    """טוען את זרימות הוולידציה + הפעולה וממיר את ה-JSON (רשימות) ל-tuples
+    שהמחולל מצפה להם ב-conditions / values. משותף ל-cmd_flows ול-cmd_validate."""
     flow_specs = load_json(project, "flows_validations.json")
     actions_path = project["_dir"] / "flows_actions.json"
     if actions_path.exists():
@@ -148,6 +149,11 @@ def cmd_flows(client, project):
             create["fields"] = {k: (v[0], v[1]) for k, v in create["fields"].items()}
         if f.get("updates"):
             f["updates"] = {k: (v[0], v[1]) for k, v in f["updates"].items()}
+    return flow_specs
+
+
+def cmd_flows(client, project):
+    flow_specs = load_flow_specs(project)
 
     header("🔎  בדיקה מוקדמת: שדות שהזרימות תלויות בהם")
     needed = {}
@@ -500,6 +506,92 @@ def cmd_test(client, project):
     return all_ok
 
 
+def cmd_validate(project):
+    """dry-run offline: מריץ את כל הגנרטורים על קבצי ה-JSON של הפרויקט,
+    בלי org ובלי jwt_login, ומאמת שכל קובץ XML שנוצר תקין (well-formed).
+
+    מחזיר True אם הכל ירוק. קבצים שלא קיימים (למשל dashboard בפרויקט
+    מינימלי) מדולגים ברוך — לא נחשבים כשל."""
+    from xml.dom.minidom import parseString
+    from sftools.generators.fields import build_fields_package
+    from sftools.generators.flows import build_flows_package
+    from sftools.generators.app import build_home_packages_split
+    from sftools.generators.reports import build_reports_dashboard_package
+    from sftools.generators.quickactions import build_actions_package
+    from sftools.generators.layouts import layout_xml
+    from sftools.deploy import package_xml
+
+    header(f"🔍  Validate (offline) — {project['name']}")
+    all_ok = True
+
+    def check_files(label, files):
+        """מאמת ש-files (dict נתיב→XML) תקינים. package.xml + כל קובץ .xml."""
+        nonlocal all_ok
+        bad = []
+        for path, content in files.items():
+            if not str(content).lstrip().startswith("<"):
+                continue  # base64/לא-XML — לא רלוונטי
+            try:
+                parseString(content)
+            except Exception as e:  # noqa: BLE001 — רוצים לתפוס כל שגיאת parse
+                bad.append(f"{path}: {e}")
+        if bad:
+            all_ok = False
+            print(f"  ❌ {label}: {len(bad)} קבצים לא תקינים")
+            for b in bad:
+                print(f"       {b}")
+        else:
+            print(f"  ✅ {label}: {len(files)} קבצים תקינים")
+
+    def run(label, builder):
+        """מריץ builder() עם טיפול בקובץ חסר / שגיאת גנרטור."""
+        nonlocal all_ok
+        try:
+            files = builder()
+        except FileNotFoundError:
+            print(f"  ⏭️  {label}: אין קובץ — מדלג")
+            return
+        except SystemExit:  # load_json קורא ל-sys.exit על קובץ חסר
+            print(f"  ⏭️  {label}: אין קובץ — מדלג")
+            return
+        except Exception as e:  # noqa: BLE001 — מדווחים כל שגיאת גנרטור כ-FAIL
+            all_ok = False
+            print(f"  ❌ {label}: {type(e).__name__}: {e}")
+            return
+        check_files(label, files)
+
+    def opt(filename):
+        """טוען JSON אם הקובץ קיים, אחרת FileNotFoundError (→ דילוג רך)."""
+        path = project["_dir"] / filename
+        if not path.exists():
+            raise FileNotFoundError(filename)
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    run("fields", lambda: build_fields_package(opt("fields.json")))
+    run("flows", lambda: build_flows_package(load_flow_specs(project)))
+    run("home", lambda: dict(
+        (lambda infra, app: {**infra, **app})(*build_home_packages_split(opt("app_home.json")))))
+
+    def _dashboard_files():
+        d = opt("dashboard.json")
+        return build_reports_dashboard_package(
+            d["reports"], d["dashboard"], "validate_user",
+            d["report_folder"], d["dashboard_folder"])
+    run("dashboard", _dashboard_files)
+
+    run("actions", lambda: build_actions_package(opt("quick_actions.json")))
+
+    def _layout_files():
+        specs = opt("layouts.json")
+        files = {f"layouts/{s['object']}.layout": layout_xml(s) for s in specs}
+        files["package.xml"] = package_xml({"Layout": [s["object"] for s in specs]})
+        return files
+    run("layouts", _layout_files)
+
+    print(f"\n  {'✅ הכל תקין' if all_ok else '❌ יש בעיות — ראה למעלה'}")
+    return all_ok
+
+
 COMMANDS = {
     "inspect": cmd_inspect,
     "fields": cmd_fields,
@@ -516,7 +608,7 @@ COMMANDS = {
 
 def main():
     parser = argparse.ArgumentParser(description="כלי ניהול Salesforce דרך API")
-    parser.add_argument("command", choices=list(COMMANDS) + ["all", "retrieve"])
+    parser.add_argument("command", choices=list(COMMANDS) + ["all", "retrieve", "validate"])
     parser.add_argument("items", nargs="*",
                         help="ל-retrieve בלבד: Type:Member (למשל FlexiPage:MOTSF_Home)")
     parser.add_argument("--project", default="projects/motsf", help="תיקיית הגדרות הפרויקט")
@@ -524,6 +616,13 @@ def main():
     args = parser.parse_args()
 
     project = load_project(args.project)
+
+    # validate רץ offline — בלי jwt_login, בלי org. שימושי ל-CI ולבדיקה מקומית.
+    if args.command == "validate":
+        ok = cmd_validate(project)
+        sys.exit(0 if ok else 1)
+
+    from sftools import load_config, jwt_login, SfClient
     cfg = load_config(Path(__file__).parent)
     instance_url, access_token = jwt_login(cfg)
     client = SfClient(instance_url, access_token)

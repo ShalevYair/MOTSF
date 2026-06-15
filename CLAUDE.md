@@ -13,7 +13,8 @@
 |---|---|
 | `LESSONS.md` | לקחים טכניים על Salesforce API — יציב, לקרוא תמיד |
 | `CHANGELOG.md` | היסטוריית אבני דרך עם תאריכים |
-| `IMPROVEMENT_PLAN.md` | תוכנית שיפור הערכה + לוג ביצוע |
+| `IMPROVEMENT_PLAN.md` | תוכנית שיפור הערכה + לוג ביצוע (שלבים 1–2) |
+| `QUALITY_PLAN.md` | תוכנית איכות: validate + בדיקות + CI (שלב 3) |
 | `MANUAL_STEPS.md` | צעדים ידניים חד-פעמיים שלא עוברים ב-API |
 
 ---
@@ -47,9 +48,13 @@ projects/motsf/           ← הגדרות הפרויקט כדאטה (JSON)
   layouts.json            ← Page Layouts
   seed.json               ← רשומות דמו
 
-sf.py                     ← CLI: inspect / fields / flows / home / seed /
-                            layouts / actions / dashboard / retrieve /
+sf.py                     ← CLI: validate / inspect / fields / flows / home /
+                            seed / layouts / actions / dashboard / retrieve /
                             debug-fields / test / all
+
+tests/                    ← בדיקות יחידה (pytest) לגנרטורים — offline, בלי org
+.github/workflows/ci.yml  ← CI: pytest + sf.py validate על כל push/PR
+requirements.txt          ← תלויות (requests, PyJWT[crypto], pytest)
 ```
 
 ---
@@ -57,6 +62,7 @@ sf.py                     ← CLI: inspect / fields / flows / home / seed /
 ## CLI
 
 ```bash
+python sf.py validate        # dry-run offline: מריץ את כל הגנרטורים, מאמת XML (בלי org)
 python sf.py inspect         # מלאי שדות אמיתי מול נראה (FLS gaps)
 python sf.py fields          # פריסת שדות חסרים + FLS
 python sf.py flows           # פריסת זרימות
@@ -90,6 +96,8 @@ JWT Bearer Flow — `server.key` + `Agentic.txt` (Base URL, Username, Consumer K
 - ✅ 6 List Views מסוננות לפי סטטוס
 - ✅ sftools גנרית (שלבים 1+2 — ראו IMPROVEMENT_PLAN.md)
 - ✅ `projects/demo/` — פרויקט מבחן עשן גנרי (Widget__c) עבר dry-run
+- ✅ רשת ביטחון (שלב 3 — ראו QUALITY_PLAN.md): `sf.py validate` offline,
+  בדיקות יחידה (pytest, 17 בדיקות), CI ב-GitHub Actions
 
 ### ישויות
 | שם מערכתי | שם API |

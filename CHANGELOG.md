@@ -2,6 +2,15 @@
 
 ---
 
+## 2026-06-15 — רשת ביטחון: validate + בדיקות + CI (שלב 3)
+- `sf.py validate` — dry-run offline שמריץ את כל הגנרטורים ומאמת XML, בלי org
+- `sftools/__init__.py` הפך ל-lazy (PEP 562) — הגנרטורים מיובאים בלי `jwt`
+- `tests/` — 17 בדיקות יחידה (pytest) לגנרטורים, כולל רגרסיה לשני באגי ה-dry-run
+- `.github/workflows/ci.yml` — מריץ pytest + validate על כל push/PR
+- `requirements.txt` — תלויות מתועדות
+
+---
+
 ## 2026-06-14 — sftools גנרי (שלב 1)
 - `debug_objects` נקרא מ-project.json (לא רשימה קשיחה בקוד)
 - `home:desktopTemplate` ו-regions הפכו לפרמטרים עם ברירות מחדל ב-app.py
