@@ -88,9 +88,12 @@
 `python sf.py validate` ו-`pytest` רצים offline (בלי org, בלי jwt) ועוברים.
 CI מריץ את שניהם על כל push/PR. כל שינוי עתידי בגנרטורים מקבל רשת ביטחון.
 
-### רעיונות להמשך (לא בוצעו)
-- `--api-version` ב-project.json במקום `60.0` קשיח (7 מקומות)
-- סכמת JSON לקבצי הפרויקט (שגיאות קונפיג ברורות מוקדם)
-- העברת `BRINGOBJECTS.py`/`CREATE_ENTITY.py`/`diag_flow.py` ל-`legacy/`
-- השלמת 9 הזרימות הנדחות (מייל, PDF, אינטגרציות)
+### רעיונות להמשך
+- [x] `api_version` ב-project.json במקום `60.0` קשיח — נקרא דרך `sf.api_version()`
+      ומשורשר לכל הגנרטורים, ל-package.xml ול-SfClient (ברירת מחדל 60.0)
+- [ ] סכמת JSON לקבצי הפרויקט (שגיאות קונפיג ברורות מוקדם)
+- [ ] העברת `BRINGOBJECTS.py`/`CREATE_ENTITY.py`/`diag_flow.py` ל-`legacy/`
+- [ ] השלמת 9 הזרימות הנדחות (מייל, PDF, אינטגרציות)
+
+| 2026-06-15 | 3.5 | `api_version` פרמטרי (project.json) + בדיקה | ✅ 18 בדיקות |
 </content>

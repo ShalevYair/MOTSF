@@ -118,6 +118,7 @@ JWT Bearer Flow — `server.key` + `Agentic.txt` (Base URL, Username, Consumer K
 - `sf.py test` — בדיקת end-to-end, `smoke_tests` ב-project.json
 - `sf.py debug-fields` — קורא `debug_objects` מ-project.json (לא רשימה קשיחה)
 - `home_flexipage_xml` — `template` + `regions` פרמטריים עם ברירות מחדל
+- `api_version` ב-project.json (אופציונלי, ברירת מחדל 60.0) — משורשר לכל הגנרטורים
 
 ### זרימות שנדחו (9)
 3 התראות מייל, generate_license_pdf, send_license_to_importer,

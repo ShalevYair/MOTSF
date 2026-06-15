@@ -155,3 +155,20 @@ def test_picklist_number_value_not_used_for_picklist():
     xml = field_xml({"name": "S__c", "label": "S", "type": "Picklist",
                      "values": ["נקלטה"]})
     assert "<numberValue>" not in xml
+
+
+# ---------------------------------------------------------------------------
+# api_version פרמטרי — לא קשיח 60.0
+# ---------------------------------------------------------------------------
+
+def test_api_version_threads_into_package():
+    """גרסת API מותאמת מגיעה ל-package.xml של כל גנרטור."""
+    specs = _load("motsf", "fields.json")
+    files = build_fields_package(specs, "61.0")
+    assert "<version>61.0</version>" in files["package.xml"]
+
+    flow_files = build_flows_package(_prepare_flow_specs("motsf"), "59.0")
+    assert "<version>59.0</version>" in flow_files["package.xml"]
+    # apiVersion גם בתוך קובץ ה-Flow עצמו
+    any_flow = next(c for p, c in flow_files.items() if p.endswith(".flow"))
+    assert "<apiVersion>59.0</apiVersion>" in any_flow

@@ -44,6 +44,12 @@ def load_json(project, filename):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def api_version(project):
+    """גרסת ה-API של הפרויקט — מ-project.json (ברירת מחדל 60.0).
+    משורשרת לכל הגנרטורים ול-SfClient כדי שלא תהיה קשיחה בקוד."""
+    return project.get("api_version", "60.0")
+
+
 def header(text):
     print("\n" + "=" * 60)
     print(text)
@@ -92,7 +98,7 @@ def cmd_fields(client, project):
     to_deploy = missing + updates
     if to_deploy:
         header(f"🚀  שלב 2: Deploy {len(to_deploy)} שדות (Metadata ZIP)")
-        ok, _ = deploy_and_wait(client, build_fields_package(to_deploy))
+        ok, _ = deploy_and_wait(client, build_fields_package(to_deploy, api_version(project)))
         warn_silent_failures(client, {
             "CustomField": [f"{s['object']}.{s['name']}" for s in to_deploy]
         })
@@ -185,7 +191,7 @@ def cmd_flows(client, project):
     print("  ✅ כל השדות הנדרשים קיימים")
 
     header(f"🚀  Deploy {len(flow_specs)} זרימות (ולידציות + פעולות)")
-    success, errors = deploy_and_wait(client, build_flows_package(flow_specs))
+    success, errors = deploy_and_wait(client, build_flows_package(flow_specs, api_version(project)))
     warn_silent_failures(client, {"Flow": [f["name"] for f in flow_specs]})
     if any("active" in msg.lower() for _, msg in errors):
         print("\n  💡 אם השגיאה על Flow פעיל: Setup → Process Automation Settings →")
@@ -197,7 +203,7 @@ def cmd_flows(client, project):
 
 def cmd_home(client, project):
     cfg = load_json(project, "app_home.json")
-    infra_files, app_files = build_home_packages_split(cfg)
+    infra_files, app_files = build_home_packages_split(cfg, api_version(project))
 
     header(f"🏠  שלב א: טאבים + List Views + עמוד הבית ({cfg['flexipage']['name']})")
     ok1, errors1 = deploy_and_wait(client, infra_files)
@@ -242,7 +248,7 @@ def cmd_dashboard(client, project):
     folder_files = {
         f"reports/{rf}-meta.xml": report_folder_xml(rf, cfg_data["report_folder_label"]),
         f"dashboards/{df}-meta.xml": dashboard_folder_xml(df, cfg_data["dashboard_folder_label"]),
-        "package.xml": build_pkg({"Report": [rf], "Dashboard": [df]}),
+        "package.xml": build_pkg({"Report": [rf], "Dashboard": [df]}, api_version(project)),
     }
     ok1, _ = deploy_and_wait(client, folder_files)
     if not ok1:
@@ -277,6 +283,7 @@ def cmd_dashboard(client, project):
         cfg_data["dashboard"],
         running_user,
         rf, df,
+        api_version(project),
     )
     ok2, errors = deploy_and_wait(client, files)
     if ok2 and not errors:
@@ -292,7 +299,7 @@ def cmd_actions(client, project):
     specs = load_json(project, "quick_actions.json")
 
     header(f"🔘  Deploy {len(specs)} Quick Actions")
-    ok, errors = deploy_and_wait(client, build_actions_package(specs))
+    ok, errors = deploy_and_wait(client, build_actions_package(specs, api_version(project)))
     if not ok or errors:
         print("\n  ⚠️  פריסת ה-Actions נכשלה — Layouts לא נפרסים.")
         return False
@@ -330,7 +337,7 @@ def cmd_layouts(client, project):
     if not files:
         print("  ❌ אין Layouts לפריסה")
         return False
-    files["package.xml"] = build_package_xml({"Layout": members})
+    files["package.xml"] = build_package_xml({"Layout": members}, api_version(project))
 
     header(f"🚀  Deploy {len(members)} Page Layouts")
     ok, errors = deploy_and_wait(client, files)
@@ -567,24 +574,25 @@ def cmd_validate(project):
             raise FileNotFoundError(filename)
         return json.loads(path.read_text(encoding="utf-8"))
 
-    run("fields", lambda: build_fields_package(opt("fields.json")))
-    run("flows", lambda: build_flows_package(load_flow_specs(project)))
+    av = api_version(project)
+    run("fields", lambda: build_fields_package(opt("fields.json"), av))
+    run("flows", lambda: build_flows_package(load_flow_specs(project), av))
     run("home", lambda: dict(
-        (lambda infra, app: {**infra, **app})(*build_home_packages_split(opt("app_home.json")))))
+        (lambda infra, app: {**infra, **app})(*build_home_packages_split(opt("app_home.json"), av))))
 
     def _dashboard_files():
         d = opt("dashboard.json")
         return build_reports_dashboard_package(
             d["reports"], d["dashboard"], "validate_user",
-            d["report_folder"], d["dashboard_folder"])
+            d["report_folder"], d["dashboard_folder"], av)
     run("dashboard", _dashboard_files)
 
-    run("actions", lambda: build_actions_package(opt("quick_actions.json")))
+    run("actions", lambda: build_actions_package(opt("quick_actions.json"), av))
 
     def _layout_files():
         specs = opt("layouts.json")
         files = {f"layouts/{s['object']}.layout": layout_xml(s) for s in specs}
-        files["package.xml"] = package_xml({"Layout": [s["object"] for s in specs]})
+        files["package.xml"] = package_xml({"Layout": [s["object"] for s in specs]}, av)
         return files
     run("layouts", _layout_files)
 
@@ -625,7 +633,7 @@ def main():
     from sftools import load_config, jwt_login, SfClient
     cfg = load_config(Path(__file__).parent)
     instance_url, access_token = jwt_login(cfg)
-    client = SfClient(instance_url, access_token)
+    client = SfClient(instance_url, access_token, api_version=api_version(project))
     client._cfg = cfg  # נדרש לשיוך Permission Set למשתמש
     project["_cfg"] = cfg  # נדרש ל-dashboard (username)
 
