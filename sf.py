@@ -20,6 +20,7 @@ import json
 import sys
 from pathlib import Path
 
+from sftools.client import soql_quote
 from sftools.deploy import deploy_and_wait, warn_silent_failures
 from sftools.inventory import real_fields, visible_fields, field_types
 from sftools.fls import ensure_permission_set, profile_permission_set_id, grant_fls
@@ -479,7 +480,8 @@ def cmd_test(client, project):
         if expect_field:
             for _ in range(5):
                 time.sleep(3)
-                rows2 = client.soql(f"SELECT {expect_field} FROM {obj} WHERE Id = '{rid}'")
+                rows2 = client.soql(
+                    f"SELECT {expect_field} FROM {obj} WHERE Id = '{soql_quote(rid)}'")
                 found_value = rows2[0].get(expect_field) if rows2 else None
                 if str(found_value) == str(expect_value):
                     break
@@ -495,7 +497,8 @@ def cmd_test(client, project):
             log_obj = expect_log["object"]
             link = expect_log["link_field"]
             logs = client.soql(
-                f"SELECT Id FROM {log_obj} WHERE {link} = '{rid}' ORDER BY CreatedDate DESC LIMIT 1"
+                f"SELECT Id FROM {log_obj} WHERE {link} = '{soql_quote(rid)}' "
+                "ORDER BY CreatedDate DESC LIMIT 1"
             )
             if logs:
                 print(f"     ✅ לוג נוצר: {log_obj} ({logs[0]['Id']})")
