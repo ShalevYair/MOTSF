@@ -1,0 +1,46 @@
+{
+  "report_folder": "Demo_Reports",
+  "report_folder_label": "דמו — דוחות",
+  "dashboard_folder": "Demo_Dashboards",
+  "dashboard_folder_label": "דמו — דשבורדים",
+
+  "reports": [
+    {
+      "name": "Demo_Widgets_By_Status",
+      "label": "ווידג'טים לפי סטטוס",
+      "object": "Widget__c",
+      "group_by": "StatusCd__c",
+      "columns": ["NAME", "StatusCd__c", "CREATED_DATE"]
+    }
+  ],
+
+  "dashboard": {
+    "name": "Demo_Control_Center",
+    "label": "מרכז בקרה — דמו",
+    "left": [
+      {
+        "type": "Donut",
+        "title": "ווידג'טים לפי סטטוס",
+        "header": "סטטוס ווידג'טים",
+        "report": "Demo_Reports/Demo_Widgets_By_Status"
+      }
+    ],
+    "middle": [
+      {
+        "type": "Metric",
+        "title": "סה\"כ ווידג'טים",
+        "header": "ווידג'טים במערכת",
+        "metric_label": "ווידג'טים",
+        "report": "Demo_Reports/Demo_Widgets_By_Status"
+      }
+    ],
+    "right": [
+      {
+        "type": "Column",
+        "title": "ווידג'טים לפי סטטוס",
+        "header": "פילוח",
+        "report": "Demo_Reports/Demo_Widgets_By_Status"
+      }
+    ]
+  }
+}

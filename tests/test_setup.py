@@ -1,9 +1,10 @@
 """
 בדיקות ל-setup (bootstrap) — בחירת הצעדים לפי קבצים קיימים, offline.
-מאמת שפרויקט מלא (motsf) מריץ את כל הצעדים ושפרויקט מינימלי (demo)
-מדלג ברוך על קבצים חסרים, בלי org.
+מאמת שפרויקט מלא (motsf/demo) מריץ את כל הצעדים, ושפרויקט מינימלי
+(רק fields.json) מדלג ברוך על הקבצים החסרים, בלי org.
 """
 
+import json
 from pathlib import Path
 
 import sf
@@ -23,15 +24,21 @@ def test_setup_steps_motsf_full():
     assert len(labels) == 6
 
 
-def test_setup_steps_demo_skips_missing():
-    """demo בלי quick_actions/dashboard — הצעדים האלה מדולגים."""
+def test_setup_steps_demo_full():
+    """demo מכסה את כל הגנרטורים (R4) — גם הוא מריץ את ששת הצעדים."""
     labels = _labels("demo")
-    joined = " ".join(labels)
-    assert "Quick Actions" not in joined
-    assert "dashboard" not in joined
-    # אבל שדות/זרימות/עמוד בית/דמו כן קיימים ב-demo
-    assert any("fields" in label for label in labels)
-    assert any("home" in label for label in labels)
+    assert labels == [label for label, _f, _fn in sf.SETUP_SEQUENCE]
+    assert len(labels) == 6
+
+
+def test_setup_steps_skips_missing(tmp_path):
+    """פרויקט מינימלי (רק project.json + fields.json) — שאר הצעדים מדולגים."""
+    (tmp_path / "project.json").write_text(
+        json.dumps({"name": "Tiny", "objects": ["Widget__c"]}), encoding="utf-8")
+    (tmp_path / "fields.json").write_text("[]", encoding="utf-8")
+    project = sf.load_project(tmp_path)
+    labels = [label for label, _func in sf.setup_steps(project)]
+    assert labels == ["שדות (fields)"]
 
 
 def test_setup_steps_preserve_sequence_order():

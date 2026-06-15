@@ -1,0 +1,21 @@
+[
+  {
+    "object": "Widget__c",
+    "sections": [
+      {
+        "label": "פרטי הווידג'ט",
+        "columns": [
+          ["Name", "StatusCd__c"],
+          ["ApproveButton__c", "Notes__c"]
+        ]
+      }
+    ],
+    "related_lists": [
+      {
+        "name": "WidgetLog__c.WidgetId__c",
+        "fields": ["NAME", "StatusCd__c", "LogDate__c"]
+      }
+    ],
+    "actions": ["Widget__c.Approve_Widget"]
+  }
+]

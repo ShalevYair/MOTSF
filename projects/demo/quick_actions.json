@@ -1,0 +1,8 @@
+[
+  {
+    "object": "Widget__c",
+    "name": "Approve_Widget",
+    "label": "אשר ווידג'ט",
+    "set": { "ApproveButton__c": "true" }
+  }
+]
