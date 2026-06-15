@@ -1,9 +1,15 @@
-"""שולף מה-org את ה-Metadata הפעיל של Submit_Request ומדפיס את Create_1."""
-import json
-from pathlib import Path
-from sftools import load_config, jwt_login, SfClient
+"""שולף מה-org את ה-Metadata הפעיל של Submit_Request ומדפיס את Create_1.
 
-cfg = load_config(Path(__file__).parent)
+נמצא ב-legacy/ — מריצים מכל מקום; השורש (sftools + Agentic.txt) מתווסף ל-path."""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from sftools import load_config, jwt_login, SfClient  # noqa: E402
+
+cfg = load_config(ROOT)
 url, tok = jwt_login(cfg)
 c = SfClient(url, tok)
 

@@ -93,9 +93,12 @@ CI מריץ את שניהם על כל push/PR. כל שינוי עתידי בגנ
       ומשורשר לכל הגנרטורים, ל-package.xml ול-SfClient (ברירת מחדל 60.0)
 - [x] סכמת JSON לקבצי הפרויקט (שגיאות קונפיג ברורות מוקדם) — `sftools/config.py`,
       רץ ראשון ב-`sf.py validate`; בדיקות מבנה לכל קובץ בלי תלות חיצונית
-- [ ] העברת `BRINGOBJECTS.py`/`CREATE_ENTITY.py`/`diag_flow.py` ל-`legacy/`
+- [x] ניקוי שורש הריפו: כפילויות מיושנות (`BRINGOBJECTS.py`/`CREATE_ENTITY.py`)
+      נמחקו (גרסאות מתוחזקות כבר ב-`legacy/`), `diag_flow.py` הועבר ל-`legacy/`
+      עם תיקון נתיב; נוסף `legacy/README.md`
 - [ ] השלמת 9 הזרימות הנדחות (מייל, PDF, אינטגרציות)
 
 | 2026-06-15 | 3.5 | `api_version` פרמטרי (project.json) + בדיקה | ✅ 18 בדיקות |
 | 2026-06-15 | 3.6 | `sftools/config.py` — ולידציית סכמה + חיבור ל-validate | ✅ 24 בדיקות |
+| 2026-06-15 | 3.7 | ניקוי שורש הריפו → `legacy/` + README | ✅ בשורש רק sf.py |
 </content>
