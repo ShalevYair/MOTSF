@@ -54,8 +54,9 @@ sf.py                     ← CLI: validate / inspect / fields / flows / home /
                             debug-fields / test / all
 
 tests/                    ← בדיקות יחידה (pytest) לגנרטורים — offline, בלי org
-.github/workflows/ci.yml  ← CI: pytest + sf.py validate על כל push/PR
-requirements.txt          ← תלויות (requests, PyJWT[crypto], pytest)
+.github/workflows/ci.yml  ← CI: ruff + pytest + sf.py validate על כל push/PR
+pyproject.toml            ← תצורת ruff (lint, line-length 100)
+requirements.txt          ← תלויות (requests, PyJWT[crypto], pytest, ruff)
 ```
 
 ---

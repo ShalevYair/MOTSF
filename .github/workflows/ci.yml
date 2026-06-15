@@ -1,8 +1,9 @@
 name: CI
 
 # בדיקות איכות offline — בלי org, בלי סודות. רץ על הגנרטורים הטהורים בלבד:
-#   1. pytest — בדיקות יחידה לגנרטורים
-#   2. sf.py validate — dry-run של כל פרויקט (מאמת שכל ה-XML well-formed)
+#   1. ruff — lint (ראו pyproject.toml)
+#   2. pytest — בדיקות יחידה לגנרטורים
+#   3. sf.py validate — dry-run של כל פרויקט (מאמת שכל ה-XML well-formed)
 
 on:
   push:
@@ -23,6 +24,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+
+      - name: Lint (ruff)
+        run: ruff check .
 
       - name: Unit tests (pytest)
         run: python -m pytest -q

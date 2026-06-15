@@ -50,7 +50,7 @@ class SfClient:
             if not isinstance(results, list):
                 failed.extend((rec, str(results or r.text[:300])) for rec in chunk)
                 continue
-            for rec, res in zip(chunk, results):
+            for rec, res in zip(chunk, results, strict=False):
                 if res.get("success"):
                     created += 1
                 else:

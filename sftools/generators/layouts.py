@@ -30,7 +30,8 @@ def _section(section):
         </layoutColumns>"""
         for col in section["columns"]
     )
-    style = section.get("style", "TwoColumnsTopToBottom" if len(section["columns"]) > 1 else "OneColumn")
+    default_style = "TwoColumnsTopToBottom" if len(section["columns"]) > 1 else "OneColumn"
+    style = section.get("style", default_style)
     return f"""    <layoutSections>
         <customLabel>true</customLabel>
         <detailHeading>true</detailHeading>

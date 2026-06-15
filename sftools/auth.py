@@ -26,14 +26,15 @@ def load_config(folder=None):
     if not key_file.exists():
         raise FileNotFoundError(f"server.key לא נמצא ב-{folder}")
 
-    lines = [l.strip() for l in config_file.read_text(encoding="utf-8").splitlines() if l.strip()]
+    raw = config_file.read_text(encoding="utf-8").splitlines()
+    lines = [ln.strip() for ln in raw if ln.strip()]
     cfg = {}
-    for i, l in enumerate(lines):
-        low = l.lower()
+    for i, ln in enumerate(lines):
+        low = ln.lower()
         if low.startswith("base url"):
-            cfg["base_url"] = l.split(":", 1)[1].strip().rstrip("/")
-        elif "@" in l and "url" not in low:
-            cfg["username"] = l
+            cfg["base_url"] = ln.split(":", 1)[1].strip().rstrip("/")
+        elif "@" in ln and "url" not in low:
+            cfg["username"] = ln
         elif low.startswith("consumer key"):
             cfg["consumer_key"] = lines[i + 1]
 
@@ -70,6 +71,7 @@ def jwt_login(cfg, verbose=True):
             return data["instance_url"], data["access_token"]
         last_error = f"[{resp.status_code}] {data.get('error')} - {data.get('error_description')}"
         err = data.get("error", "")
-        if err != "invalid_grant" or "audience" not in str(data.get("error_description", "")).lower():
+        desc = str(data.get("error_description", "")).lower()
+        if err != "invalid_grant" or "audience" not in desc:
             break
     raise ConnectionError(f"אימות נכשל: {last_error}")

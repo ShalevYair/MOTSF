@@ -1,0 +1,11 @@
+# תצורת כלים ל-sftools. ruff = linter יחיד (offline, מהיר) שרץ ב-CI.
+
+[tool.ruff]
+line-length = 100
+# legacy/ — סקריפטים היסטוריים ששוחררו (ראו legacy/README.md), לא נאכפים.
+extend-exclude = ["legacy", "retrieved"]
+
+[tool.ruff.lint]
+# E/W = pycodestyle, F = pyflakes, B = bugbear, BLE = blind-except
+# (ה-# noqa: BLE001 הקיימים בקוד), C4 = comprehensions.
+select = ["E", "W", "F", "B", "BLE", "C4"]

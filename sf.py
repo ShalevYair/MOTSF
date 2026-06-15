@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 from sftools.deploy import deploy_and_wait, warn_silent_failures
-from sftools.inventory import real_fields, visible_fields, fls_gaps, field_types
+from sftools.inventory import real_fields, visible_fields, field_types
 from sftools.fls import ensure_permission_set, profile_permission_set_id, grant_fls
 from sftools.generators.fields import build_fields_package
 from sftools.generators.flows import build_flows_package, verify_flows
@@ -586,10 +586,13 @@ def cmd_validate(project):
         return json.loads(path.read_text(encoding="utf-8"))
 
     av = api_version(project)
+    def _home_files():
+        infra, app = build_home_packages_split(opt("app_home.json"), av)
+        return {**infra, **app}
+
     run("fields", lambda: build_fields_package(opt("fields.json"), av))
     run("flows", lambda: build_flows_package(load_flow_specs(project), av))
-    run("home", lambda: dict(
-        (lambda infra, app: {**infra, **app})(*build_home_packages_split(opt("app_home.json"), av))))
+    run("home", _home_files)
 
     def _dashboard_files():
         d = opt("dashboard.json")

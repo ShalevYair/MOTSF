@@ -150,7 +150,8 @@ def _check_references(errors, project, loaded):
         key = (s.get("object"), s.get("name"))
         if None not in key:
             if key in seen:
-                errors.append(f"{where}: שדה כפול — '{key[1]}' על {key[0]} כבר הוגדר ב-fields.json[{seen[key]}]")
+                errors.append(f"{where}: שדה כפול — '{key[1]}' על {key[0]} "
+                              f"כבר הוגדר ב-fields.json[{seen[key]}]")
             else:
                 seen[key] = i
 

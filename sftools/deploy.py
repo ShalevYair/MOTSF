@@ -121,14 +121,17 @@ def check_deploy(client, pid, max_attempts=45, verbose=True):
             comp_ok = text.count("<componentSuccesses>")
             errors = []
             for part in text.split("<componentFailures>")[1:]:
-                msg = part.split("<problem>")[1].split("</problem>")[0] if "<problem>" in part else ""
-                name = part.split("<fullName>")[1].split("</fullName>")[0] if "<fullName>" in part else ""
+                msg = (part.split("<problem>")[1].split("</problem>")[0]
+                       if "<problem>" in part else "")
+                name = (part.split("<fullName>")[1].split("</fullName>")[0]
+                        if "<fullName>" in part else "")
                 errors.append((name, msg))
             if verbose:
                 if success and not errors:
                     print(f"  ✅ Deploy הצליח ({comp_ok} רכיבים)")
                 else:
-                    print(f"  {'⚠️' if success else '❌'} Deploy הסתיים: {comp_ok} הצליחו, {len(errors)} נכשלו")
+                    mark = "⚠️" if success else "❌"
+                    print(f"  {mark} Deploy הסתיים: {comp_ok} הצליחו, {len(errors)} נכשלו")
                     for name, msg in errors:
                         print(f"     ❌ {name}: {msg}")
             return success, errors

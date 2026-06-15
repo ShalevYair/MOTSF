@@ -49,7 +49,7 @@ def _prepare_flow_specs(project):
 
 def _assert_well_formed(files):
     """כל ערך שנראה כמו XML חייב להתפענח בלי שגיאה."""
-    for path, content in files.items():
+    for content in files.values():
         if str(content).lstrip().startswith("<"):
             parseString(content)  # זורק על XML פגום
 

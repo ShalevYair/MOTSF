@@ -6,6 +6,7 @@ PyJWT[crypto]>=2.6        # RS256 ל-JWT Bearer Flow דורש cryptography
 
 # בדיקות + ולידציה offline (sf.py validate, pytest)
 pytest>=7.0
+ruff>=0.4          # linter שרץ ב-CI (ראו pyproject.toml)
 
 # רק לסקריפטים ב-legacy/ (BRINGOBJECTS.py, CREATE_ENTITY.py)
 simple-salesforce>=1.12

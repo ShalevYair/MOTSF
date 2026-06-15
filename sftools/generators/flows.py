@@ -164,8 +164,9 @@ def action_flow_xml(spec, api_version="60.0"):
     for i, create in enumerate(creates):
         name = f"Create_{i+1}"
         next_ref = chain[i + 1] if i + 1 < len(chain) else None
-        connector = (f"\n        <connector>\n            <targetReference>{next_ref}</targetReference>\n        </connector>"
-                     if next_ref else "")
+        connector = (
+            f"\n        <connector>\n            <targetReference>{next_ref}</targetReference>"
+            "\n        </connector>" if next_ref else "")
         assignments = "\n".join(
             f"""        <inputAssignments>
             <field>{field}</field>
@@ -254,7 +255,8 @@ def verify_flows(client, flow_names, verbose=True):
     """בודק דרך Tooling שכל ה-Flows קיימים ופעילים. מחזיר True/False."""
     names = ",".join(f"'{n}'" for n in flow_names)
     found = {rec["DeveloperName"]: rec for rec in client.tooling_query(
-        f"SELECT DeveloperName, ActiveVersionId FROM FlowDefinition WHERE DeveloperName IN ({names})")}
+        "SELECT DeveloperName, ActiveVersionId FROM FlowDefinition "
+        f"WHERE DeveloperName IN ({names})")}
     all_ok = True
     for n in flow_names:
         rec = found.get(n)
