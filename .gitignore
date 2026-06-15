@@ -3,3 +3,9 @@ __pycache__/
 server.key
 Agentic.txt
 retrieved/
+
+# coverage artifacts (pytest-cov)
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
