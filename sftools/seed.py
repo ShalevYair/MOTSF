@@ -9,6 +9,8 @@ sftools.seed — יצירת רשומות דמו דרך REST.
 מקבל את ה-Id הקיים).
 """
 
+from .client import soql_quote
+
 
 def run_seed(client, records, verbose=True):
     aliases = {}
@@ -21,8 +23,7 @@ def run_seed(client, records, verbose=True):
         name = rec.get("Name")
 
         if name:
-            safe_name = name.replace("\\", "\\\\").replace("'", "\\'")
-            existing = client.soql(f"SELECT Id FROM {obj} WHERE Name = '{safe_name}'")
+            existing = client.soql(f"SELECT Id FROM {obj} WHERE Name = '{soql_quote(name)}'")
             if existing:
                 if alias:
                     aliases[alias] = existing[0]["Id"]

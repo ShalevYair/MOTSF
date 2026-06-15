@@ -5,12 +5,14 @@ sftools.fls — הרשאות אובייקט ושדה (ObjectPermissions / FieldP
 חובה להעניק FieldPermissions אחרי כל יצירת שדות, אחרת הם בלתי-נראים.
 """
 
+from .client import soql_quote
+
 
 def ensure_permission_set(client, name, label, objects=None, assign_to_username=None,
                           verbose=True):
     """יוצר/מאתר Permission Set, מוסיף ObjectPermissions ומשייך למשתמש.
     מחזיר את ה-Id או None."""
-    ps = client.soql(f"SELECT Id FROM PermissionSet WHERE Name = '{name}'")
+    ps = client.soql(f"SELECT Id FROM PermissionSet WHERE Name = '{soql_quote(name)}'")
     if ps:
         ps_id = ps[0]["Id"]
         if verbose:
@@ -44,7 +46,8 @@ def ensure_permission_set(client, name, label, objects=None, assign_to_username=
             print("  🛡️  ObjectPermissions: הכל קיים")
 
     if assign_to_username:
-        users = client.soql(f"SELECT Id FROM User WHERE Username = '{assign_to_username}'")
+        users = client.soql(
+            f"SELECT Id FROM User WHERE Username = '{soql_quote(assign_to_username)}'")
         if users:
             user_id = users[0]["Id"]
             assigned = client.soql(
@@ -65,7 +68,7 @@ def profile_permission_set_id(client, profile_name):
     """ה-Permission Set הפנימי של פרופיל — דרכו מעניקים FLS לפרופיל."""
     recs = client.soql(
         f"SELECT Id FROM PermissionSet "
-        f"WHERE IsOwnedByProfile = true AND Profile.Name = '{profile_name}'")
+        f"WHERE IsOwnedByProfile = true AND Profile.Name = '{soql_quote(profile_name)}'")
     return recs[0]["Id"] if recs else None
 
 

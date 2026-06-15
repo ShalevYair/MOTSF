@@ -2,6 +2,19 @@
 
 ---
 
+## 2026-06-15 — שיפורי איכות ושימושיות (שלב 4)
+- ולידציה חוצת-קבצים ב-`config.py`: כל אובייקט שמופנים אליו (זרימות, טאבים,
+  דוחות, actions, layouts, smoke_tests...) חייב להיות מוצהר ב-`objects` —
+  טעויות-כתיב נתפסות offline (רמת-אובייקט בלבד; fields.json מלאי חלקי)
+- `ruff` כ-linter ב-CI (`pyproject.toml`, line-length 100) — תוקנו 16 ממצאים
+- `sf.py setup` — bootstrap: מקים פרויקט שלם מ-JSON בפקודה אחת, עוצר על כשל,
+  מדלג על צעדים בלי קובץ קלט
+- `soql_quote()` ב-client.py — escaping עקבי ל-SOQL (seed/fls), מונע שבירה/הזרקה
+- היגיינת מסמכים: `NEXT_STEPS.md` רוענן (המשימה הישנה הושלמה)
+- `tests/` — 37 בדיקות (מ-24)
+
+---
+
 ## 2026-06-15 — רשת ביטחון: validate + בדיקות + CI (שלב 3)
 - `sf.py validate` — dry-run offline שמריץ את כל הגנרטורים ומאמת XML, בלי org
 - `sftools/__init__.py` הפך ל-lazy (PEP 562) — הגנרטורים מיובאים בלי `jwt`

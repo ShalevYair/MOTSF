@@ -8,6 +8,13 @@ from urllib.parse import quote
 API_VERSION = "60.0"
 
 
+def soql_quote(value):
+    """בורח מערך לפני שיבוצו בין גרשיים בודדים ב-SOQL: `WHERE Name = '{...}'`.
+    SOQL מחייב escape ל-backslash ואז לגרש בודד. בלי זה ערך עם `'` שובר את
+    השאילתה (ובמקרה הגרוע — הזרקת SOQL)."""
+    return str(value).replace("\\", "\\\\").replace("'", "\\'")
+
+
 class SfClient:
     def __init__(self, instance_url, access_token, api_version=API_VERSION):
         self.instance_url = instance_url
