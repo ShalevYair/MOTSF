@@ -51,7 +51,7 @@ projects/motsf/           ← הגדרות הפרויקט כדאטה (JSON)
 
 sf.py                     ← CLI: validate / inspect / fields / flows / home /
                             seed / layouts / actions / dashboard / retrieve /
-                            debug-fields / test / all
+                            debug-fields / test / setup / all
 
 tests/                    ← בדיקות יחידה (pytest) לגנרטורים — offline, בלי org
 .github/workflows/ci.yml  ← CI: ruff + pytest + sf.py validate על כל push/PR
@@ -74,6 +74,7 @@ python sf.py actions         # Quick Actions
 python sf.py dashboard       # דוחות + דשבורד
 python sf.py seed            # רשומות דמו
 python sf.py test            # בדיקת end-to-end (smoke_tests ב-project.json)
+python sf.py setup           # bootstrap: כל הצעדים מ-JSON בפקודה אחת (עוצר על כשל)
 python sf.py all             # fields → flows
 python sf.py retrieve Type:Member   # משיכת מטאדאטה מה-org
 python sf.py debug-fields    # טיפוסי שדות + ערכי picklist (debug_objects)

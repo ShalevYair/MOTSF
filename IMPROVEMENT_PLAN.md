@@ -193,3 +193,20 @@ log_objects = [
 | 2026-06-14 | 2.1 | cmd_test + smoke_tests ב-project.json | ✅ הושלם |
 | 2026-06-14 | 2.2 | פיצול CLAUDE.md → LESSONS + CHANGELOG + רזה | ✅ הושלם |
 | 2026-06-14 | 0 | projects/demo — dry-run על כל הגנרטורים | ✅ 2 באגים גולו ותוקנו |
+| 2026-06-15 | 2.3 | `sf.py setup` — bootstrap: כל הצעדים מ-JSON בפקודה אחת | ✅ |
+
+---
+
+## שלב 2.3 — `sf.py setup` (bootstrap)
+
+**הבעיה:** הקמת פרויקט דרשה רצף ידני (`fields → flows → home → actions →
+dashboard → seed`). `all` עשה רק `fields → flows`. זה נגד הבטחת ה-"פרויקט
+חדש = JSON בלבד".
+
+**התיקון:** פקודה `setup` שמריצה את הרצף המלא בסדר נכון, **עוצרת על הכשל
+הראשון**, ומדלגת ברוך על צעדים שקובץ הקלט שלהם חסר (demo בלי
+dashboard/actions מדלג אותם). הלוגיקה לבחירת צעדים חולצה ל-`setup_steps()`
+— פונקציה טהורה שנבדקת offline (3 בדיקות, סה"כ 33).
+
+**שימוש:** `python sf.py setup`
+**קובץ:** `sf.py`, `tests/test_setup.py`

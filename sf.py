@@ -10,6 +10,7 @@ sf.py — CLI אחד לכל פעולות ה-Salesforce, מבוסס על חביל
   python sf.py inspect              # מה קיים, ואילו שדות מוסתרים על ידי FLS
   python sf.py fields               # פריסת שדות חסרים + FLS + אימות
   python sf.py flows                # פריסת זרימות הולידציה + אימות
+  python sf.py setup                # bootstrap: כל הצעדים מ-JSON בפקודה אחת
   python sf.py all                  # fields ואז flows
   python sf.py --project projects/אחר fields
 """
@@ -614,6 +615,49 @@ def cmd_validate(project):
     return all_ok
 
 
+# ---------------------------------------------------------------------------
+# setup — bootstrap: מקים פרויקט שלם מ-JSON בפקודה אחת
+# ---------------------------------------------------------------------------
+
+# רצף ההקמה המלא: (label, קובץ-קלט, פונקציה). צעד רץ רק אם קובץ הקלט שלו
+# קיים — כך פרויקט מינימלי (כמו demo, בלי dashboard/actions) מדלג ברוך.
+# הסדר חשוב: שדות → זרימות → עמוד בית → Actions+Layouts → דשבורד → דמו.
+SETUP_SEQUENCE = [
+    ("שדות (fields)", "fields.json", cmd_fields),
+    ("זרימות (flows)", "flows_validations.json", cmd_flows),
+    ("עמוד בית (home)", "app_home.json", cmd_home),
+    ("Quick Actions + Layouts", "quick_actions.json", cmd_actions),
+    ("דשבורד (dashboard)", "dashboard.json", cmd_dashboard),
+    ("רשומות דמו (seed)", "seed.json", cmd_seed),
+]
+
+
+def setup_steps(project):
+    """הצעדים שירוצו ב-setup עבור הפרויקט — רק אלה שקובץ הקלט שלהם קיים.
+    מחזיר רשימת (label, func) בסדר הביצוע. פונקציה טהורה — נוחה לבדיקה offline."""
+    return [(label, func) for label, fname, func in SETUP_SEQUENCE
+            if (project["_dir"] / fname).exists()]
+
+
+def cmd_setup(client, project):
+    """bootstrap: מקים פרויקט שלם מ-JSON בפקודה אחת. מריץ את כל הצעדים
+    שקובץ הקלט שלהם קיים, בסדר נכון, ועוצר על הכשל הראשון. אידמפוטנטי —
+    אפשר להריץ שוב אחרי תיקון."""
+    steps = setup_steps(project)
+    header(f"🚀  Setup — {project['name']}: {len(steps)} צעדים")
+    for label, _fname, _func in SETUP_SEQUENCE:
+        mark = "▶️ " if any(label == s_label for s_label, _ in steps) else "⏭️ "
+        print(f"  {mark} {label}")
+
+    for i, (label, func) in enumerate(steps, 1):
+        header(f"▶️  צעד {i}/{len(steps)}: {label}")
+        if not func(client, project):
+            print(f"\n⛔  עצירה — '{label}' לא הושלם. תקן והרץ שוב (setup אידמפוטנטי).")
+            return False
+    print(f"\n🎉  Setup הושלם — כל {len(steps)} הצעדים עברו.")
+    return True
+
+
 COMMANDS = {
     "inspect": cmd_inspect,
     "fields": cmd_fields,
@@ -625,6 +669,7 @@ COMMANDS = {
     "dashboard": cmd_dashboard,
     "debug-fields": cmd_debug_fields,
     "test": cmd_test,
+    "setup": cmd_setup,
 }
 
 
