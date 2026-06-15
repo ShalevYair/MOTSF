@@ -15,6 +15,7 @@
 | `CHANGELOG.md` | היסטוריית אבני דרך עם תאריכים |
 | `IMPROVEMENT_PLAN.md` | תוכנית שיפור הערכה + לוג ביצוע (שלבים 1–2) |
 | `QUALITY_PLAN.md` | תוכנית איכות: validate + בדיקות + CI (שלב 3) |
+| `ROADMAP.md` | backlog מתועדף לשיחה הבאה (offline מול org) |
 | `MANUAL_STEPS.md` | צעדים ידניים חד-פעמיים שלא עוברים ב-API |
 
 ---
