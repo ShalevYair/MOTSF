@@ -101,4 +101,25 @@ CI מריץ את שניהם על כל push/PR. כל שינוי עתידי בגנ
 | 2026-06-15 | 3.5 | `api_version` פרמטרי (project.json) + בדיקה | ✅ 18 בדיקות |
 | 2026-06-15 | 3.6 | `sftools/config.py` — ולידציית סכמה + חיבור ל-validate | ✅ 24 בדיקות |
 | 2026-06-15 | 3.7 | ניקוי שורש הריפו → `legacy/` + README | ✅ בשורש רק sf.py |
+| 2026-06-15 | 3.8 | ולידציה חוצת-קבצים: שלמות הפניות ברמת האובייקט | ✅ 30 בדיקות |
+
+---
+
+## שלב 3.8 — ולידציה חוצת-קבצים (שלמות הפניות) ✅
+
+**הבעיה:** `config.py` אימת כל קובץ *בנפרד*. בפילוסופיית "פרויקט חדש = JSON
+בלבד", רוב הטעויות הן הפניות שבורות בין קבצים (טאב/זרימה/דוח שמפנה לאובייקט
+שלא ברשימת `objects`, או שם אובייקט עם טעות-כתיב).
+
+**התיקון:** `_check_references()` ב-`config.py`, רץ אחרי האימות המבני בתוך
+`validate_project_config` (כך ש-`sf.py validate`, CI והבדיקות מקבלים אותו חינם):
+- כל אובייקט שמופנים אליו (fields / flows.creates / tabs / create_tabs /
+  lists / list_views / quick_actions / layouts / dashboard.reports /
+  debug_objects / smoke_tests) חייב להיות מוצהר ב-`project.json.objects`
+- `fields.json`: יעד ה-Lookup (`reference_to`) מוצהר; כפילות `(object, name)`
+
+**גבול מודע:** `fields.json` הוא מלאי *חלקי* (רק שדות ש-sftools פורס; שאר
+ה-`__c` כבר קיימים ב-org). לכן בדיקת *קיום שדה* offline תייצר false-positives
+ואינה נעשית — רק רמת-אובייקט (אפס false-positives). תלות-השדות של זרימות
+נבדקת מול ה-org ב-`cmd_flows`. אובייקטים סטנדרטיים (User, `standard-home`) מדולגים.
 </content>

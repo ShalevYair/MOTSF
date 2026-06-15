@@ -111,6 +111,91 @@ def _check_layouts(errors, specs):
         _require(errors, f"layouts.json[{i}]", s, ("object", "sections"))
 
 
+# ---------------------------------------------------------------------------
+# ולידציה חוצת-קבצים: שלמות הפניות ברמת האובייקט
+#
+# הערה חשובה: fields.json הוא מלאי *חלקי* — הוא מצהיר רק על השדות ש-sftools
+# פורס (Lookup/Checkbox וכו'), בעוד layouts/quick_actions מפנים לעשרות שדות
+# שכבר קיימים ב-org. לכן בדיקת *קיום שדה* offline תייצר false-positives
+# המוניים ואינה נעשית כאן (תלות השדות של זרימות נבדקת מול ה-org ב-cmd_flows).
+# מה שכן בטוח ובעל-ערך: כל אובייקט שמופנים אליו חייב להיות מוצהר ב-objects.
+# ---------------------------------------------------------------------------
+
+def _obj_ref(errors, where, name, declared):
+    """מאמת שאובייקט מותאם (__c) שמופנים אליו מוצהר ב-project.json.objects.
+    אובייקטים סטנדרטיים (User, Account, standard-home) מדולגים — אינם מנוהלים
+    בפרויקט."""
+    if isinstance(name, str) and name.endswith("__c") and name not in declared:
+        errors.append(f"{where}: מפנה לאובייקט '{name}' שלא מוצהר ב-project.json.objects")
+
+
+def _iter_dicts(data):
+    """מחזיר את איברי-ה-dict מתוך רשימה (מתעלם מאיברים פגומים — דווחו כבר)."""
+    return [d for d in data if isinstance(d, dict)] if isinstance(data, list) else []
+
+
+def _check_references(errors, project, loaded):
+    """בדיקות חוצות-קבצים אחרי שכל קובץ אומת מבנית. `loaded` ממפה
+    שם-קובץ → JSON טעון (רק קבצים שקיימים ונטענו בהצלחה)."""
+    declared = set(project.get("objects", []) or [])
+
+    # fields.json — אובייקט היעד, יעד ה-Lookup, וכפילויות (object, name)
+    fields = loaded.get("fields.json")
+    seen = {}
+    for i, s in enumerate(_iter_dicts(fields)):
+        where = f"fields.json[{i}]"
+        _obj_ref(errors, where, s.get("object"), declared)
+        if s.get("type") == "Lookup":
+            _obj_ref(errors, f"{where} (reference_to)", s.get("reference_to"), declared)
+        key = (s.get("object"), s.get("name"))
+        if None not in key:
+            if key in seen:
+                errors.append(f"{where}: שדה כפול — '{key[1]}' על {key[0]} כבר הוגדר ב-fields.json[{seen[key]}]")
+            else:
+                seen[key] = i
+
+    # flows — אובייקט הזרימה + אובייקטי היעד של creates
+    for fname in ("flows_validations.json", "flows_actions.json"):
+        for i, f in enumerate(_iter_dicts(loaded.get(fname))):
+            _obj_ref(errors, f"{fname}[{i}]", f.get("object"), declared)
+            for j, c in enumerate(_iter_dicts(f.get("creates"))):
+                _obj_ref(errors, f"{fname}[{i}].creates[{j}]", c.get("object"), declared)
+
+    # app_home.json — טאבים, create_tabs, lists, list_views
+    home = loaded.get("app_home.json")
+    if isinstance(home, dict):
+        app = home.get("app") if isinstance(home.get("app"), dict) else {}
+        for t in (app.get("tabs") or []):
+            _obj_ref(errors, "app_home.json.app.tabs", t, declared)
+        for i, ct in enumerate(_iter_dicts(app.get("create_tabs"))):
+            _obj_ref(errors, f"app_home.json.app.create_tabs[{i}]", ct.get("name"), declared)
+        flexi = home.get("flexipage") if isinstance(home.get("flexipage"), dict) else {}
+        for i, lst in enumerate(_iter_dicts(flexi.get("lists"))):
+            _obj_ref(errors, f"app_home.json.flexipage.lists[{i}]", lst.get("object"), declared)
+        for i, lv in enumerate(_iter_dicts(home.get("list_views"))):
+            _obj_ref(errors, f"app_home.json.list_views[{i}]", lv.get("object"), declared)
+
+    # quick_actions.json / layouts.json — אובייקט אחד לכל פריט
+    for fname in ("quick_actions.json", "layouts.json"):
+        for i, s in enumerate(_iter_dicts(loaded.get(fname))):
+            _obj_ref(errors, f"{fname}[{i}]", s.get("object"), declared)
+
+    # dashboard.json — אובייקט של כל דוח
+    dash = loaded.get("dashboard.json")
+    if isinstance(dash, dict):
+        for i, r in enumerate(_iter_dicts(dash.get("reports"))):
+            _obj_ref(errors, f"dashboard.json.reports[{i}]", r.get("object"), declared)
+
+    # project.json — debug_objects + smoke_tests (אובייקטים ולוגים)
+    for o in (project.get("debug_objects") or []):
+        _obj_ref(errors, "project.json.debug_objects", o, declared)
+    for i, t in enumerate(_iter_dicts(project.get("smoke_tests"))):
+        fr = t.get("find_record") if isinstance(t.get("find_record"), dict) else {}
+        _obj_ref(errors, f"project.json.smoke_tests[{i}].find_record", fr.get("object"), declared)
+        el = t.get("expect_log") if isinstance(t.get("expect_log"), dict) else {}
+        _obj_ref(errors, f"project.json.smoke_tests[{i}].expect_log", el.get("object"), declared)
+
+
 def validate_project_config(project_dir):
     """מחזיר רשימת שגיאות קונפיג (ריקה = הכל תקין). קבצים אופציונליים
     שלא קיימים מדולגים. project.json חובה."""
@@ -135,6 +220,7 @@ def validate_project_config(project_dir):
         "layouts.json": _check_layouts,
     }
     # fields חובה; השאר אופציונליים
+    loaded = {}
     for filename, check in checks.items():
         path = p / filename
         if not path.exists():
@@ -146,6 +232,10 @@ def validate_project_config(project_dir):
         except json.JSONDecodeError as e:
             errors.append(f"{filename}: JSON לא תקין — {e}")
             continue
+        loaded[filename] = data
         check(errors, data)
+
+    # בדיקות חוצות-קבצים — אחרי שכל קובץ אומת מבנית
+    _check_references(errors, project, loaded)
 
     return errors

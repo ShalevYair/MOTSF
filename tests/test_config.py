@@ -60,3 +60,66 @@ def test_empty_objects_list_reported(tmp_path):
     _write(tmp_path, "fields.json", [])
     errors = validate_project_config(tmp_path)
     assert any("objects" in e for e in errors)
+
+
+# --- ולידציה חוצת-קבצים: שלמות הפניות ברמת האובייקט ---
+
+def test_field_references_undeclared_object(tmp_path):
+    """שדה על אובייקט שלא ברשימת objects — נתפס offline."""
+    _write(tmp_path, "project.json", {"name": "T", "objects": ["X__c"]})
+    _write(tmp_path, "fields.json", [
+        {"object": "Typo__c", "name": "A__c", "label": "A", "type": "Checkbox"}])
+    errors = validate_project_config(tmp_path)
+    assert any("Typo__c" in e and "objects" in e for e in errors)
+
+
+def test_lookup_reference_to_undeclared_object(tmp_path):
+    _write(tmp_path, "project.json", {"name": "T", "objects": ["X__c"]})
+    _write(tmp_path, "fields.json", [
+        {"object": "X__c", "name": "L__c", "label": "L", "type": "Lookup",
+         "reference_to": "Ghost__c"}])
+    errors = validate_project_config(tmp_path)
+    assert any("Ghost__c" in e for e in errors)
+
+
+def test_lookup_to_standard_object_is_ok(tmp_path):
+    """Lookup ל-User (אובייקט סטנדרטי, בלי __c) לא מדווח."""
+    _write(tmp_path, "project.json", {"name": "T", "objects": ["X__c"]})
+    _write(tmp_path, "fields.json", [
+        {"object": "X__c", "name": "Owner__c", "label": "O", "type": "Lookup",
+         "reference_to": "User"}])
+    assert validate_project_config(tmp_path) == []
+
+
+def test_duplicate_field_definition(tmp_path):
+    _write(tmp_path, "project.json", {"name": "T", "objects": ["X__c"]})
+    _write(tmp_path, "fields.json", [
+        {"object": "X__c", "name": "A__c", "label": "A", "type": "Checkbox"},
+        {"object": "X__c", "name": "A__c", "label": "A again", "type": "Checkbox"}])
+    errors = validate_project_config(tmp_path)
+    assert any("כפול" in e for e in errors)
+
+
+def test_flow_create_target_undeclared(tmp_path):
+    _write(tmp_path, "project.json", {"name": "T", "objects": ["X__c"]})
+    _write(tmp_path, "fields.json", [
+        {"object": "X__c", "name": "A__c", "label": "A", "type": "Checkbox"}])
+    _write(tmp_path, "flows_actions.json", [
+        {"kind": "action", "name": "F", "label": "F", "object": "X__c", "logic": "and",
+         "conditions": [["$Record.A__c", "EqualTo", ["boolean", True]]],
+         "creates": [{"object": "MissingLog__c", "fields": {}}]}])
+    errors = validate_project_config(tmp_path)
+    assert any("MissingLog__c" in e for e in errors)
+
+
+def test_app_home_tab_undeclared_object(tmp_path):
+    _write(tmp_path, "project.json", {"name": "T", "objects": ["X__c"]})
+    _write(tmp_path, "fields.json", [
+        {"object": "X__c", "name": "A__c", "label": "A", "type": "Checkbox"}])
+    _write(tmp_path, "app_home.json", {
+        "flexipage": {"name": "H", "label": "H"},
+        "app": {"name": "A", "label": "A", "tabs": ["standard-home", "X__c", "Nope__c"]}})
+    errors = validate_project_config(tmp_path)
+    # standard-home מדולג; Nope__c מדווח
+    assert any("Nope__c" in e for e in errors)
+    assert not any("standard-home" in e for e in errors)
