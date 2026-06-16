@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 from sftools.client import soql_quote
-from sftools.deploy import deploy_and_wait, warn_silent_failures
+from sftools.deploy import deploy_and_wait, warn_silent_failures, build_zip, package_xml
 from sftools.inventory import real_fields, visible_fields, field_types
 from sftools.fls import ensure_permission_set, profile_permission_set_id, grant_fls
 from sftools.generators.fields import build_fields_package
@@ -717,6 +717,72 @@ def cmd_diff(client, project):
 
 
 # ---------------------------------------------------------------------------
+# objects — יצירת Custom Objects חסרים ב-org דרך Metadata API
+# ---------------------------------------------------------------------------
+
+def _object_xml(api_name, label, plural_label, sharing_model="ReadWrite"):
+    """מחולל CustomObject XML למינימום הדרוש ליצירת אובייקט."""
+    name_label = label  # שדה Name יקבל את תווית האובייקט
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>{label}</label>
+    <pluralLabel>{plural_label}</pluralLabel>
+    <nameField>
+        <label>{name_label} שם</label>
+        <type>Text</type>
+    </nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>{sharing_model}</sharingModel>
+</CustomObject>"""
+
+
+def _infer_label(api_name):
+    """גזירת תווית מ-API name: 'RegistrationOrder__c' → 'Registration Order'."""
+    return api_name.replace("__c", "").replace("_", " ").strip()
+
+
+def cmd_objects(client, project):
+    """יוצר Custom Objects חסרים ב-org דרך Metadata ZIP deploy."""
+    objects = project["objects"]
+    object_meta = project.get("object_labels", {})
+
+    header("🔎  בדיקת אובייקטים קיימים ב-org")
+    inv = real_fields(client, objects)
+    missing_objects = [o for o in objects if inv.get(o) is None and o.endswith("__c")]
+    existing = [o for o in objects if inv.get(o) is not None]
+    print(f"  ✅ {len(existing)} אובייקטים קיימים, ❌ {len(missing_objects)} חסרים")
+    for o in missing_objects:
+        print(f"     ➕ חסר: {o}")
+
+    if not missing_objects:
+        print("\n  כל האובייקטים קיימים — אין מה ליצור.")
+        return True
+
+    header(f"🚀  יוצר {len(missing_objects)} אובייקטים חסרים (Metadata ZIP)")
+    files = {}
+    for obj in missing_objects:
+        meta = object_meta.get(obj, {})
+        label = meta.get("label", _infer_label(obj))
+        plural = meta.get("plural", label + "s")
+        sharing = meta.get("sharing_model", "ReadWrite")
+        xml = _object_xml(obj, label, plural, sharing)
+        files[f"objects/{obj}/{obj}.object-meta.xml"] = xml
+        print(f"  📦 {obj} → {label} / {plural}")
+
+    members = [o.replace("__c", "") for o in missing_objects]
+    files["package.xml"] = package_xml({"CustomObject": members},
+                                        api_version=str(api_version(project)))
+
+    ok, _ = deploy_and_wait(client, build_zip(files))
+    if ok:
+        warn_silent_failures(client, {"CustomObject": members})
+        print(f"\n  ✅ {len(missing_objects)} אובייקטים נוצרו")
+    else:
+        print(f"\n  ❌ Deploy נכשל — בדוק שגיאות למעלה")
+    return ok
+
+
+# ---------------------------------------------------------------------------
 # setup — bootstrap: מקים פרויקט שלם מ-JSON בפקודה אחת
 # ---------------------------------------------------------------------------
 
@@ -724,6 +790,7 @@ def cmd_diff(client, project):
 # קיים — כך פרויקט מינימלי (כמו demo, בלי dashboard/actions) מדלג ברוך.
 # הסדר חשוב: שדות → זרימות → עמוד בית → Actions+Layouts → דשבורד → דמו.
 SETUP_SEQUENCE = [
+    ("אובייקטים (objects)", "project.json", cmd_objects),
     ("שדות (fields)", "fields.json", cmd_fields),
     ("זרימות (flows)", "flows_validations.json", cmd_flows),
     ("עמוד בית (home)", "app_home.json", cmd_home),
@@ -762,6 +829,7 @@ def cmd_setup(client, project):
 # מיפוי שם-פקודה → פונקציה. הפקודות `all`, `retrieve`, `validate` מטופלות
 # בנפרד ב-main() כי החתימה/הזרימה שלהן שונה.
 COMMANDS = {
+    "objects": cmd_objects,
     "inspect": cmd_inspect,
     "fields": cmd_fields,
     "flows": cmd_flows,

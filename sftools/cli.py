@@ -38,6 +38,7 @@ from sftools.commands import (  # noqa: F401
     cmd_home,
     cmd_inspect,
     cmd_layouts,
+    cmd_objects,
     cmd_retrieve,
     cmd_seed,
     cmd_setup,

@@ -12,6 +12,15 @@
     "SubModelLog__c",
     "RegOrderDocLog__c"
   ],
+  "object_labels": {
+    "RegistrationOrder__c":   {"label": "הוראת רישום",        "plural": "הוראות רישום"},
+    "SubModel__c":            {"label": "תת-דגם",              "plural": "תתי-דגמים"},
+    "RegOrderDoc__c":         {"label": "מסמך",                "plural": "מסמכים"},
+    "RegOrderApproval__c":    {"label": "אישור הוראת רישום",   "plural": "אישורי הוראת רישום"},
+    "RegistrationOrderLog__c":{"label": "לוג הוראת רישום",     "plural": "לוגים"},
+    "SubModelLog__c":         {"label": "לוג תת-דגם",          "plural": "לוגי תת-דגם"},
+    "RegOrderDocLog__c":      {"label": "לוג מסמך",            "plural": "לוגי מסמכים"}
+  },
   "permission_set": {
     "name": "RegistrationRequirements_Full",
     "label": "Registration Requirements Full Access"
