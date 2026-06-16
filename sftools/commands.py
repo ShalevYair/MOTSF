@@ -768,9 +768,9 @@ def cmd_objects(client, project):
         sharing = meta.get("sharing_model", "ReadWrite")
         xml = _object_xml(obj, label, plural, sharing)
         # MDAPI format: objects/ObjectName__c.object (ללא תת-תיקייה, ללא -meta.xml)
+        # ה-member ב-package.xml חייב להיות זהה לשם הקובץ — כולל __c
         files[f"objects/{obj}.object"] = xml
-        member = obj.replace("__c", "")
-        members.append(member)
+        members.append(obj)
         print(f"  📦 {obj} → {label} / {plural}")
 
     files["package.xml"] = package_xml({"CustomObject": members},
