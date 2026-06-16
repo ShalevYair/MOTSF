@@ -184,10 +184,16 @@ def warn_silent_failures(client, deployed_types, verify_fn=None):
                 obj, field = m.split(".", 1)
                 by_obj.setdefault(obj, []).append(field)
             for obj, fields in by_obj.items():
+                # שני שלבים (כמו inventory.py) — semi-join על TableEnumOrId
+                # לא נתמך ב-Tooling API ומחזיר 400. קודם DurableId, ואז שאילתה ישירה.
+                ents = client.tooling_query(
+                    f"SELECT DurableId FROM EntityDefinition "
+                    f"WHERE QualifiedApiName = '{obj}'") or []
+                if not ents:
+                    continue
                 rows = client.tooling_query(
                     f"SELECT DeveloperName FROM CustomField "
-                    f"WHERE TableEnumOrId IN "
-                    f"(SELECT DurableId FROM EntityDefinition WHERE QualifiedApiName='{obj}')"
+                    f"WHERE TableEnumOrId = '{ents[0]['DurableId']}'"
                 ) or []
                 found = {r["DeveloperName"] + "__c" for r in rows}
                 for f in fields:
