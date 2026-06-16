@@ -2,6 +2,21 @@
 
 ---
 
+## 2026-06-16 — ROADMAP R6: `sf.py diff` (drift JSON↔org)
+
+- פקודה חדשה `sf.py diff` — מצליבה את ה-JSON של הפרויקט מול ה-org *לפני*
+  deploy ומדפיסה drift: שדות שב-JSON וחסרים ב-org, וזרימות חסרות/לא-פעילות.
+  בונה על `inventory.real_fields` ועל `FlowDefinition` (Tooling)
+- לוגיקת ה-drift חולצה לפונקציות טהורות (`field_drift`, `flow_drift`,
+  `diff_in_sync`) — נבדקות offline, כולל `cmd_diff` מקצה-לקצה עם client ממוקא
+  (11 בדיקות ב-`tests/test_diff.py`); אין צורך ב-org לבדיקה
+- מודע ל-`fields.json` כמלאי *חלקי*: מדווח רק על drift לכיוון deploy (JSON→org),
+  לא על שדות org שאינם ב-JSON (אלה צפויים)
+- **נותר:** אימות מול org חי (ראו `NEXT_STEPS.md`)
+- `tests/` — 64 בדיקות (מ-53); כיסוי 48%→50%
+
+---
+
 ## 2026-06-16 — פיצול `cli.py` + הרחבת כיסוי + ניקוי שורש
 
 - **פיצול `cli.py` (719 שורות):** מימוש הפקודות + ה-helpers עבר ל-`sftools/

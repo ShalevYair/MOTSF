@@ -616,6 +616,107 @@ def cmd_validate(project):
 
 
 # ---------------------------------------------------------------------------
+# diff — drift: מה ב-JSON של הפרויקט עדיין לא קיים/לא פעיל ב-org
+# ---------------------------------------------------------------------------
+
+def field_drift(field_specs, inv):
+    """מצליב את שדות ה-JSON מול מלאי ה-org (Tooling). פונקציה טהורה — נבדקת
+    offline. מחזיר {object: {object_missing, missing, present}} לפי שם אובייקט.
+
+    inv = {object: set(שמות שדות אמיתיים)} כפי שמחזיר inventory.real_fields;
+    ערך None לאובייקט = הישות לא קיימת ב-org. מודע לכך ש-fields.json הוא מלאי
+    *חלקי* — לכן מדווח רק על שדות-JSON-שחסרים-ב-org (drift לפריסה), לא על שדות
+    org שאינם ב-JSON (אלה צפויים ולא רלוונטיים לתמונת ה-drift)."""
+    by_obj = {}
+    for s in field_specs:
+        by_obj.setdefault(s["object"], set()).add(s["name"])
+    out = {}
+    for obj in sorted(by_obj):
+        expected = by_obj[obj]
+        real = inv.get(obj)
+        if real is None:
+            out[obj] = {"object_missing": True, "missing": sorted(expected), "present": []}
+        else:
+            out[obj] = {
+                "object_missing": False,
+                "missing": sorted(expected - real),
+                "present": sorted(expected & real),
+            }
+    return out
+
+
+def flow_drift(flow_specs, org_flows):
+    """מצליב את שמות הזרימות ב-JSON מול ה-org. פונקציה טהורה — נבדקת offline.
+
+    org_flows = {DeveloperName: is_active(bool)} כפי שנגזר מ-FlowDefinition.
+    מחזיר {missing, inactive, present} — missing = לא קיים ב-org כלל,
+    inactive = קיים אך ללא גרסה פעילה (Draft), present = קיים ופעיל."""
+    names = [f["name"] for f in flow_specs]
+    missing = [n for n in names if n not in org_flows]
+    inactive = [n for n in names if n in org_flows and not org_flows[n]]
+    present = [n for n in names if org_flows.get(n)]
+    return {"missing": missing, "inactive": inactive, "present": present}
+
+
+def diff_in_sync(fdrift, flodrift):
+    """True אם אין שום drift — כל השדות קיימים וכל הזרימות פעילות. טהורה."""
+    fields_ok = all(not d["object_missing"] and not d["missing"] for d in fdrift.values())
+    flows_ok = not flodrift["missing"] and not flodrift["inactive"]
+    return fields_ok and flows_ok
+
+
+def cmd_diff(client, project):
+    """מציג drift: מה שמוגדר ב-JSON של הפרויקט אך עדיין חסר/לא-פעיל ב-org —
+    *לפני* deploy. בונה על inventory.real_fields ועל FlowDefinition (Tooling).
+    מחזיר True אם הפרויקט מסונכרן (אין drift), אחרת False."""
+    objects = project["objects"]
+
+    header("🔀  Diff — JSON של הפרויקט מול ה-org")
+
+    # שדות
+    field_specs = load_json(project, "fields.json")
+    inv = real_fields(client, objects)
+    fdrift = field_drift(field_specs, inv)
+    print("\n  שדות (fields.json מול Tooling):")
+    for obj, d in fdrift.items():
+        if d["object_missing"]:
+            print(f"  ❌ {obj:<40} הישות לא קיימת ב-org ({len(d['missing'])} שדות ב-JSON)")
+            continue
+        if d["missing"]:
+            print(f"  ⚠️  {obj:<40} {len(d['missing'])} חסרים ב-org, {len(d['present'])} תואמים")
+            for m in d["missing"]:
+                print(f"        ➕ חסר ב-org: {m}")
+        else:
+            print(f"  ✅ {obj:<40} כל {len(d['present'])} השדות קיימים")
+
+    # זרימות
+    flow_specs = load_flow_specs(project)
+    flow_names = [f["name"] for f in flow_specs]
+    org_flows = {}
+    if flow_names:
+        names_in = ",".join(f"'{n}'" for n in flow_names)
+        recs = client.tooling_query(
+            "SELECT DeveloperName, ActiveVersionId FROM FlowDefinition "
+            f"WHERE DeveloperName IN ({names_in})") or []
+        org_flows = {r["DeveloperName"]: bool(r.get("ActiveVersionId")) for r in recs}
+    flodrift = flow_drift(flow_specs, org_flows)
+    print("\n  זרימות (flows מול FlowDefinition):")
+    print(f"  ✅ {len(flodrift['present'])} פעילות, "
+          f"⚠️  {len(flodrift['inactive'])} לא-פעילות, "
+          f"❌ {len(flodrift['missing'])} חסרות")
+    for n in flodrift["missing"]:
+        print(f"        ➕ חסרה ב-org: {n}")
+    for n in flodrift["inactive"]:
+        print(f"        💤 קיימת אך לא פעילה (Draft): {n}")
+
+    in_sync = diff_in_sync(fdrift, flodrift)
+    msg = ("✅ אין drift — הפרויקט מסונכרן עם ה-org" if in_sync
+           else "⚠️  יש drift — הרץ setup/fields/flows כדי לסנכרן")
+    print(f"\n  {msg}")
+    return in_sync
+
+
+# ---------------------------------------------------------------------------
 # setup — bootstrap: מקים פרויקט שלם מ-JSON בפקודה אחת
 # ---------------------------------------------------------------------------
 
@@ -672,4 +773,5 @@ COMMANDS = {
     "debug-fields": cmd_debug_fields,
     "test": cmd_test,
     "setup": cmd_setup,
+    "diff": cmd_diff,
 }

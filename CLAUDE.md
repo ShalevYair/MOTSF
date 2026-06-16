@@ -70,6 +70,7 @@ requirements-legacy.txt   ← simple-salesforce (legacy/ בלבד)
 
 ```bash
 python sf.py validate        # dry-run offline: מריץ את כל הגנרטורים, מאמת XML (בלי org)
+python sf.py diff            # drift: מה ב-JSON עדיין חסר/לא-פעיל ב-org (לפני deploy)
 python sf.py inspect         # מלאי שדות אמיתי מול נראה (FLS gaps)
 python sf.py fields          # פריסת שדות חסרים + FLS
 python sf.py flows           # פריסת זרימות
@@ -105,7 +106,7 @@ JWT Bearer Flow — `server.key` + `Agentic.txt` (Base URL, Username, Consumer K
 - ✅ sftools גנרית (שלבים 1+2 — ראו IMPROVEMENT_PLAN.md)
 - ✅ `projects/demo/` — פרויקט מבחן עשן גנרי (Widget__c) עבר dry-run
 - ✅ רשת ביטחון (שלב 3 — ראו QUALITY_PLAN.md): `sf.py validate` offline
-  (סכמה + הפניות חוצות-קבצים + dry-run), בדיקות יחידה (pytest, 53 בדיקות),
+  (סכמה + הפניות חוצות-קבצים + dry-run), בדיקות יחידה (pytest, 64 בדיקות),
   CI ב-GitHub Actions
 
 ### ישויות
