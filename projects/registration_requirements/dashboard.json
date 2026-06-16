@@ -13,10 +13,10 @@
       "columns": ["NAME", "StatusCd__c", "ImporterId__c", "ProductType__c", "CalendarYear__c", "CREATED_DATE"]
     },
     {
-      "name": "RR_Orders_By_Importer_Type",
-      "label": "הוראות רישום לפי סוג יבואן",
+      "name": "RR_Orders_By_Product_Type",
+      "label": "הוראות רישום לפי סוג תוצר",
       "object": "RegistrationOrder__c",
-      "group_by": "ImporterId__r.ImporterType__c",
+      "group_by": "ProductType__c",
       "columns": ["NAME", "StatusCd__c", "ImporterId__c"]
     },
     {
@@ -46,9 +46,9 @@
         "position": {"row": 1, "col": 1}
       },
       {
-        "report": "RR_Orders_By_Importer_Type",
+        "report": "RR_Orders_By_Product_Type",
         "type": "Bar",
-        "header": "הוראות לפי סוג יבואן",
+        "header": "הוראות לפי סוג תוצר",
         "position": {"row": 1, "col": 2}
       },
       {
