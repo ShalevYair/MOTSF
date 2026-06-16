@@ -3,7 +3,7 @@
     "_object": "Importer__c",
     "_alias": "importer_demo",
     "Name": "יבואן דמו בע\"מ (דמו)",
-    "ImporterType__c": "יבואן ישיר"
+    "ImporterTypeCd__c": "יבואן ישיר"
   },
   {
     "_object": "RegistrationOrder__c",
