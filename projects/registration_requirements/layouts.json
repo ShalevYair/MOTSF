@@ -5,7 +5,7 @@
       {
         "label": "נתונים כלליים",
         "columns": [
-          ["OrderNumber__c", "CalendarYear__c", "OrderType__c", "StatusCd__c"],
+          ["Name", "OrderNumber__c", "CalendarYear__c", "OrderType__c", "StatusCd__c"],
           ["ImporterId__c", "ProductType__c", "StandardType__c", "WvtaNumber__c"]
         ]
       },
@@ -37,7 +37,7 @@
       {
         "label": "פרטי תת-דגם",
         "columns": [
-          ["RegistrationOrderId__c", "TradeName__c", "TypeEurope__c", "Variant__c", "Version__c"],
+          ["Name", "RegistrationOrderId__c", "TradeName__c", "TypeEurope__c", "Variant__c", "Version__c"],
           ["StatusCd__c", "TypeFederal__c", "ChassisNumber__c", "Category__c", "Classification__c"]
         ]
       },
@@ -84,7 +84,7 @@
       {
         "label": "פרטי מסמך",
         "columns": [
-          ["RegistrationOrderId__c", "DocumentType__c", "FileName__c", "RequirementType__c"],
+          ["Name", "RegistrationOrderId__c", "DocumentType__c", "FileName__c", "RequirementType__c"],
           ["StatusCd__c", "StatusDate__c", "FilePath__c", "AddedByRole__c"]
         ]
       },
@@ -109,7 +109,7 @@
       {
         "label": "פרטי אישור",
         "columns": [
-          ["RegistrationOrderId__c", "ApprovalType__c"],
+          ["Name", "RegistrationOrderId__c", "ApprovalType__c"],
           ["ApprovingUserId__c", "ApprovalDate__c"]
         ]
       }
