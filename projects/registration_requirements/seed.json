@@ -2,7 +2,11 @@
   {
     "_object": "Importer__c",
     "_alias": "importer_demo",
-    "Name": "יבואן דמו בע\"מ (דמו)"
+    "Name": "יבואן דמו בע\"מ (דמו)",
+    "ImporterEntityCd__c": "תאגיד רשום",
+    "CompanyName__c": "יבואן דמו בעמ",
+    "CompanyIdentificationNumber__c": 515999888,
+    "ImporterEmail__c": "office@importer-demo.demo"
   },
   {
     "_object": "RegistrationOrder__c",
