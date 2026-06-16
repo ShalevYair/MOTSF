@@ -1,82 +1,68 @@
-{
-  "records": [
-    {
-      "object": "Importer__c",
-      "alias": "importer_demo",
-      "lookup_field": "Name",
-      "fields": {
-        "Name": "יבואן דמו בע\"מ (דמו)",
-        "ImporterType__c": "יבואן ישיר"
-      }
-    },
-    {
-      "object": "RegistrationOrder__c",
-      "alias": "reg_order_demo",
-      "lookup_field": "Name",
-      "fields": {
-        "Name": "הוראת רישום לדוגמה (דמו)",
-        "OrderNumber__c": "26-0001",
-        "CalendarYear__c": 2026,
-        "ImporterId__c": {"alias": "importer_demo"},
-        "ProductType__c": "רכב נוסעים",
-        "StandardType__c": "אירופאית",
-        "WvtaNumber__c": "e1*2018/858*12345*00",
-        "OrderType__c": "חדש",
-        "StatusCd__c": "טיוטה"
-      }
-    },
-    {
-      "object": "SubModel__c",
-      "alias": "sub_model_demo",
-      "lookup_field": "Name",
-      "fields": {
-        "Name": "תת-דגם לדוגמה (דמו)",
-        "RegistrationOrderId__c": {"alias": "reg_order_demo"},
-        "TypeEurope__c": "TYPE-001",
-        "Variant__c": "VAR-A",
-        "Version__c": "VER-1",
-        "ChassisNumber__c": "WDB1234567A000001",
-        "TradeName__c": "דגם דמו 2026",
-        "TypeFederal__c": "DEMO-2026",
-        "Category__c": "M1",
-        "Classification__c": "פרטי",
-        "TowingCapacityWithoutBrakes__c": 750,
-        "TowingCapacityWithBrakes__c": 1500,
-        "AuthorizedWeight__c": 2200,
-        "PermittedLoadFrontAxle__c": 1100,
-        "PermittedLoadRearAxle__c": 1100,
-        "AxleSpacing__c": 2750,
-        "PassengersWithoutDriver__c": 4,
-        "PassengersNearDriver__c": 0,
-        "NumberOfWheels__c": 4,
-        "NumberOfDoors__c": 4,
-        "NumberOfAxles__c": 2,
-        "EngineProduct__c": "Demo Engine Co.",
-        "PropulsionType__c": "בנזין",
-        "EngineVolume__c": 1998,
-        "EnginePowerHp__c": 150,
-        "EnginePowerKw__c": 110,
-        "PlaceVehicleIdPlate__c": "דופן ימין תא המנוע",
-        "PlaceChassisNumber__c": "רצפת הרכב, צד ימין קדמי",
-        "PlaceEngineModel__c": "גוף המנוע, צד ימין",
-        "PlaceEngineNumber__c": "גוף המנוע, צד שמאל",
-        "TechnicalConditions__c": "ללא הגבלה",
-        "StandardConditions__c": "ללא הגבלה",
-        "StatusCd__c": "טיוטה"
-      }
-    },
-    {
-      "object": "RegOrderDoc__c",
-      "alias": "doc_coc_demo",
-      "lookup_field": "Name",
-      "fields": {
-        "Name": "CoC - הוראת רישום לדוגמה (דמו)",
-        "RegistrationOrderId__c": {"alias": "reg_order_demo"},
-        "DocumentType__c": "CoC - תעודת התאמה",
-        "FileName__c": "CoC_DEMO_26-0001.pdf",
-        "RequirementType__c": "חובה",
-        "StatusCd__c": "לא מצורף"
-      }
-    }
-  ]
-}
+[
+  {
+    "_object": "Importer__c",
+    "_alias": "importer_demo",
+    "Name": "יבואן דמו בע\"מ (דמו)",
+    "ImporterType__c": "יבואן ישיר"
+  },
+  {
+    "_object": "RegistrationOrder__c",
+    "_alias": "reg_order_demo",
+    "Name": "הוראת רישום לדוגמה (דמו)",
+    "OrderNumber__c": "26-0001",
+    "CalendarYear__c": 2026,
+    "ImporterId__c": "@importer_demo",
+    "ProductType__c": "רכב נוסעים",
+    "StandardType__c": "אירופאית",
+    "WvtaNumber__c": "e1*2018/858*12345*00",
+    "OrderType__c": "חדש",
+    "StatusCd__c": "טיוטה"
+  },
+  {
+    "_object": "SubModel__c",
+    "_alias": "sub_model_demo",
+    "Name": "תת-דגם לדוגמה (דמו)",
+    "RegistrationOrderId__c": "@reg_order_demo",
+    "TypeEurope__c": "TYPE-001",
+    "Variant__c": "VAR-A",
+    "Version__c": "VER-1",
+    "ChassisNumber__c": "WDB1234567A000001",
+    "TradeName__c": "דגם דמו 2026",
+    "TypeFederal__c": "DEMO-2026",
+    "Category__c": "M1",
+    "Classification__c": "פרטי",
+    "TowingCapacityWithoutBrakes__c": 750,
+    "TowingCapacityWithBrakes__c": 1500,
+    "AuthorizedWeight__c": 2200,
+    "PermittedLoadFrontAxle__c": 1100,
+    "PermittedLoadRearAxle__c": 1100,
+    "AxleSpacing__c": 2750,
+    "PassengersWithoutDriver__c": 4,
+    "PassengersNearDriver__c": 0,
+    "NumberOfWheels__c": 4,
+    "NumberOfDoors__c": 4,
+    "NumberOfAxles__c": 2,
+    "EngineProduct__c": "Demo Engine Co.",
+    "PropulsionType__c": "בנזין",
+    "EngineVolume__c": 1998,
+    "EnginePowerHp__c": 150,
+    "EnginePowerKw__c": 110,
+    "PlaceVehicleIdPlate__c": "דופן ימין תא המנוע",
+    "PlaceChassisNumber__c": "רצפת הרכב, צד ימין קדמי",
+    "PlaceEngineModel__c": "גוף המנוע, צד ימין",
+    "PlaceEngineNumber__c": "גוף המנוע, צד שמאל",
+    "TechnicalConditions__c": "ללא הגבלה",
+    "StandardConditions__c": "ללא הגבלה",
+    "StatusCd__c": "טיוטה"
+  },
+  {
+    "_object": "RegOrderDoc__c",
+    "_alias": "doc_coc_demo",
+    "Name": "CoC - הוראת רישום לדוגמה (דמו)",
+    "RegistrationOrderId__c": "@reg_order_demo",
+    "DocumentType__c": "CoC - תעודת התאמה",
+    "FileName__c": "CoC_DEMO_26-0001.pdf",
+    "RequirementType__c": "חובה",
+    "StatusCd__c": "לא מצורף"
+  }
+]
