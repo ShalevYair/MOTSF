@@ -213,7 +213,9 @@ def cmd_home(client, project):
     header(f"🏠  שלב ב: שיוך עמוד הבית לאפליקציה ({cfg['app']['name']})")
     ok2, errors2 = deploy_and_wait(client, app_files)
     if ok2 and not errors2:
-        print("\n  🎉 עמוד הבית הוחלף! רענן את הדפדפן (ייתכן שיידרש ריענון מלא Ctrl+F5).")
+        print(f"\n  🎉 האפליקציה '{cfg['app']['name']}' נפרסה!")
+        print("     ⚠️  שיוך עמוד הבית (FlexiPage כ-App Default) ושייכות האפליקציה")
+        print("        לפרופיל הם צעדים ידניים חד-פעמיים — ראו MANUAL_STEPS.md.")
         return True
     if any("not a valid override" in msg for _, msg in errors2):
         # מגבלה ידועה: actionOverride על standard-home לא עובר ב-API, אבל

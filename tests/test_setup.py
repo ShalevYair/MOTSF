@@ -21,14 +21,14 @@ def test_setup_steps_motsf_full():
     """motsf כולל את כל קבצי הקלט — כל ששת הצעדים רצים, בסדר הנכון."""
     labels = _labels("motsf")
     assert labels == [label for label, _f, _fn in sf.SETUP_SEQUENCE]
-    assert len(labels) == 6
+    assert len(labels) == 7
 
 
 def test_setup_steps_demo_full():
     """demo מכסה את כל הגנרטורים (R4) — גם הוא מריץ את ששת הצעדים."""
     labels = _labels("demo")
     assert labels == [label for label, _f, _fn in sf.SETUP_SEQUENCE]
-    assert len(labels) == 6
+    assert len(labels) == 7
 
 
 def test_setup_steps_skips_missing(tmp_path):
@@ -38,7 +38,7 @@ def test_setup_steps_skips_missing(tmp_path):
     (tmp_path / "fields.json").write_text("[]", encoding="utf-8")
     project = sf.load_project(tmp_path)
     labels = [label for label, _func in sf.setup_steps(project)]
-    assert labels == ["שדות (fields)"]
+    assert labels == ["אובייקטים (objects)", "שדות (fields)"]
 
 
 def test_setup_steps_preserve_sequence_order():

@@ -132,18 +132,23 @@ def custom_tab_xml(label, motif="Custom53"):
 </CustomTab>"""
 
 
-def application_xml(app_cfg, home_flexipage_name):
+def application_xml(app_cfg, home_flexipage_name, with_home_override=True):
+    """with_home_override: כולל actionOverride על standard-home שמפנה ל-FlexiPage.
+    ה-override הזה אינו עובר ב-Metadata API (מגבלה ידועה — ראו MANUAL_STEPS.md),
+    ולכן עבור אפליקציה חדשה יש לפרוס בלעדיו, אחרת ה-deploy מתגלגל אחורה
+    והאפליקציה כלל לא נוצרת. שיוך עמוד הבית נעשה ידנית ב-Lightning App Builder."""
     tabs = "\n".join(f"    <tabs>{t}</tabs>" for t in app_cfg["tabs"])
-    return f"""<?xml version="1.0" encoding="UTF-8"?>
-<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
-    <actionOverrides>
+    override = f"""    <actionOverrides>
         <actionName>View</actionName>
         <content>{home_flexipage_name}</content>
         <formFactor>Large</formFactor>
         <pageOrSobjectType>standard-home</pageOrSobjectType>
         <type>Flexipage</type>
     </actionOverrides>
-    <formFactors>Large</formFactors>
+""" if with_home_override else ""
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+{override}    <formFactors>Large</formFactors>
     <label>{escape(app_cfg["label"])}</label>
     <navType>Standard</navType>
 {tabs}
@@ -263,8 +268,12 @@ def build_home_packages_split(cfg, api_version="60.0"):
         infra_types["ListView"] = lv
     infra_files["package.xml"] = package_xml(infra_types, api_version)
 
+    # האפליקציה נפרסת בלי ה-actionOverride על דף הבית — ה-override אינו עובר
+    # ב-API (מגבלה ידועה), ועבור אפליקציה חדשה הכשלתו תגלגל אחורה את כל ה-deploy
+    # והאפליקציה כלל לא תיווצר. שיוך עמוד הבית = צעד ידני (MANUAL_STEPS.md).
     app_files = {
         "package.xml": package_xml({"CustomApplication": [app_name]}, api_version),
-        app_path: all_files[app_path],
+        app_path: application_xml(cfg["app"], cfg["flexipage"]["name"],
+                                  with_home_override=False),
     }
     return infra_files, app_files

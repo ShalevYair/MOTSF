@@ -25,6 +25,18 @@ Setup → App Manager → New Connected App: OAuth scopes (`api`, `refresh_token
 **חשוב:** ההפעלה נשמרת לתמיד. עדכוני תוכן לעמוד (`python sf.py home`)
 עוברים דרך ה-API בלי קליקים נוספים — רק ההפעלה הראשונית ידנית.
 
+### 3. שיוך אפליקציה חדשה לפרופיל (חד-פעמי לכל אפליקציה)
+`CustomApplication` שנפרסת דרך Metadata API **אינה גלויה אוטומטית** לאף פרופיל,
+ולכן לא תופיע ב-App Launcher עד שמשייכים אותה ידנית:
+1. Setup → **App Manager** → ליד האפליקציה → ▼ → **Edit**
+2. **User Profiles** → סמן את הפרופיל שלך (System Administrator / מנהלת תחום יבוא) → Save
+(לחלופין: Setup → Profiles → הפרופיל → Custom App Settings → Visible.)
+
+> **הערה (registration_requirements):** ה-`actionOverride` על standard-home אינו
+> נפרס יותר יחד עם האפליקציה (גרם ל-rollback ולכך שאפליקציה חדשה לא נוצרה כלל).
+> `sf.py home` פורס כעת את האפליקציה בלי ה-override; שיוך עמוד הבית = צעד 2 למעלה
+> (Lightning App Builder → Activation → Assign as App Default).
+
 ## ⏳ אולי יידרשו בעתיד
 
 ### Deploy של Flows כפעילים
