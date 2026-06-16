@@ -760,16 +760,19 @@ def cmd_objects(client, project):
 
     header(f"🚀  יוצר {len(missing_objects)} אובייקטים חסרים (Metadata ZIP)")
     files = {}
+    members = []
     for obj in missing_objects:
         meta = object_meta.get(obj, {})
         label = meta.get("label", _infer_label(obj))
         plural = meta.get("plural", label + "s")
         sharing = meta.get("sharing_model", "ReadWrite")
         xml = _object_xml(obj, label, plural, sharing)
-        files[f"objects/{obj}/{obj}.object-meta.xml"] = xml
+        # MDAPI format: objects/ObjectName__c.object (ללא תת-תיקייה, ללא -meta.xml)
+        files[f"objects/{obj}.object"] = xml
+        member = obj.replace("__c", "")
+        members.append(member)
         print(f"  📦 {obj} → {label} / {plural}")
 
-    members = [o.replace("__c", "") for o in missing_objects]
     files["package.xml"] = package_xml({"CustomObject": members},
                                         api_version=str(api_version(project)))
 
