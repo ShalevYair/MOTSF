@@ -38,6 +38,7 @@ sftools/                  ← הערכה הגנרית
   generators/quickactions.py ← Quick Actions
   generators/reports.py   ← Reports + Dashboards
   seed.py                 ← רשומות דמו עם aliases, אידמפוטנטי
+  cli.py                  ← ה-CLI (כל הפקודות + main); נקודת כניסה `sf`
 
 projects/motsf/           ← הגדרות הפרויקט כדאטה (JSON)
   project.json            ← ישויות, Permission Set, פרופיל, smoke_tests
@@ -50,15 +51,17 @@ projects/motsf/           ← הגדרות הפרויקט כדאטה (JSON)
   layouts.json            ← Page Layouts
   seed.json               ← רשומות דמו
 
-sf.py                     ← CLI: validate / inspect / fields / flows / home /
-                            seed / layouts / actions / dashboard / retrieve /
-                            debug-fields / test / setup / all
+sf.py                     ← shim תאימות → sftools.cli.main (python sf.py עדיין עובד)
 
 tests/                    ← בדיקות יחידה (pytest) לגנרטורים — offline, בלי org
-.github/workflows/ci.yml  ← CI: ruff + pytest + sf.py validate על כל push/PR
-pyproject.toml            ← תצורת ruff (lint, line-length 100)
-requirements.txt          ← תלויות (requests, PyJWT[crypto], pytest, ruff)
+.github/workflows/ci.yml  ← CI: ruff + pytest(+cov) + validate; מטריצת Python 3.10–3.12
+pyproject.toml            ← אריזה ([project] + script `sf`) + תצורת ruff
+requirements.txt          ← תלויות ליבה+בדיקות; constraints.txt = נעילה ל-CI
+requirements-legacy.txt   ← simple-salesforce (legacy/ בלבד)
 ```
+
+> **אריזה:** `pip install -e .` מתקין את החבילה ויוצר את הפקודה `sf`
+> (זהה ל-`python sf.py`). הפקודות ב-CLI למטה עובדות בשתי הצורות.
 
 ---
 

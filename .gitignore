@@ -9,3 +9,8 @@ retrieved/
 .coverage.*
 htmlcov/
 coverage.xml
+
+# packaging build artifacts
+*.egg-info/
+build/
+dist/

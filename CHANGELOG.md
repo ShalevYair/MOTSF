@@ -2,6 +2,20 @@
 
 ---
 
+## 2026-06-16 — ROADMAP R7: אריזת sftools כחבילה
+- ה-CLI עבר מ-`sf.py` (סקריפט בודד) ל-`sftools/cli.py` (`git mv` — היסטוריה נשמרה)
+- `pyproject.toml` — `[build-system]` + `[project]` metadata + `[project.scripts]`
+  (`sf = sftools.cli:main`). `pip install -e .` יוצר את הפקודה `sf`
+- `sf.py` בשורש = shim דק → `sftools.cli.main` (תאימות: `python sf.py` עדיין עובד)
+- `load_config()` בלי ארגומנט — מאתר server.key/Agentic.txt מ-cwd (ואז ההורה),
+  נכון גם ל-entry point מותקן
+- בדיקות מייבאות `from sftools import cli` (במקום `import sf`); 42 בדיקות עוברות
+- `.gitignore` — ארטיפקטי אריזה (`*.egg-info/`, `build/`, `dist/`)
+- סף הכיסוי הותאם 50→40: `cli.py` (פקודות org, לא-נבדקות-offline) נכנס כעת
+  למדידת `--cov=sftools` (קודם היה מודול עליון מחוץ למדידה)
+
+---
+
 ## 2026-06-15 — ROADMAP גל 1+2 (offline): קשיחות, כיסוי, תיעוד
 - **R1** `README.md` בשורש — דף נחיתה (התקנה + quick-start), מפנה ל-`CLAUDE.md`
 - **R2** קשיחות CI: מטריצת Python `3.10–3.12` + `constraints.txt` (נעילת גרסאות

@@ -13,6 +13,9 @@ Quick Actions ו-Page Layouts — **מתוך קבצי JSON בלבד, בלי קו
 pip install -r requirements.txt          # ליבה + כלי בדיקה (offline)
 # התקנה רפרודוקטיבית (גרסאות נעולות, כמו ב-CI):
 pip install -r requirements.txt -c constraints.txt
+
+# התקנה כחבילה — יוצר את הפקודה `sf` (זהה ל-`python sf.py`):
+pip install -e .
 ```
 
 נדרש Python 3.10+ (ראו מטריצת ה-CI: 3.10–3.12).
@@ -24,6 +27,7 @@ pip install -r requirements.txt -c constraints.txt
 ```bash
 python sf.py validate                          # dry-run: מאמת את כל ה-JSON וה-XML שייווצר
 python sf.py --project projects/demo validate  # אותו דבר על פרויקט הדמו
+# אחרי pip install -e . אפשר גם: sf validate
 ```
 
 הקמה מלאה מול org (דורשת אימות — ראו למטה):

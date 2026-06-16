@@ -7,7 +7,7 @@
 import json
 from pathlib import Path
 
-import sf
+from sftools import cli as sf
 
 ROOT = Path(__file__).resolve().parent.parent
 
