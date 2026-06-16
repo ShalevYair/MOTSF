@@ -2,6 +2,23 @@
 
 ---
 
+## 2026-06-16 — פיצול `cli.py` + הרחבת כיסוי + ניקוי שורש
+
+- **פיצול `cli.py` (719 שורות):** מימוש הפקודות + ה-helpers עבר ל-`sftools/
+  commands.py`; `cli.py` נשאר דק (argparse + dispatch) ומייצא מחדש לשם תאימות
+  לאחור (`from sftools import cli` ואז `cli.cmd_validate` וכו') — בלי שינוי
+  התנהגות, ה-shim `sf.py` וה-entry point `sf` עובדים כרגיל
+- **בדיקות חדשות ל-helpers הטהורים** (`tests/test_cli.py`): `api_version`,
+  `load_project`, `load_json`, `header`, `load_flow_specs`, dispatch של
+  `main()` במסלול `validate` (offline) — `cli.py` 24%→52%, כיסוי כולל 44%→48%
+- **סף כיסוי ב-CI** הועלה 40→45 (רצפת רגרסיה אמיתית)
+- **ניקוי שורש הריפו:** קבצי האפיון הכבדים (`*.xlsx`/`*.csv`/`WHATISPOSSIBLE.txt`/
+  `objectsandfields.md`) הועברו ל-`docs/` — דף הנחיתה ב-GitHub נקי (`git mv`,
+  ההיסטוריה נשמרה)
+- `tests/` — 53 בדיקות (מ-42)
+
+---
+
 ## 2026-06-16 — ROADMAP R7: אריזת sftools כחבילה
 - ה-CLI עבר מ-`sf.py` (סקריפט בודד) ל-`sftools/cli.py` (`git mv` — היסטוריה נשמרה)
 - `pyproject.toml` — `[build-system]` + `[project]` metadata + `[project.scripts]`

@@ -38,7 +38,8 @@ sftools/                  ← הערכה הגנרית
   generators/quickactions.py ← Quick Actions
   generators/reports.py   ← Reports + Dashboards
   seed.py                 ← רשומות דמו עם aliases, אידמפוטנטי
-  cli.py                  ← ה-CLI (כל הפקודות + main); נקודת כניסה `sf`
+  commands.py             ← מימוש הפקודות (cmd_*) + helpers משותפים
+  cli.py                  ← נקודת כניסה דקה: argparse + dispatch; נקודת כניסה `sf`
 
 projects/motsf/           ← הגדרות הפרויקט כדאטה (JSON)
   project.json            ← ישויות, Permission Set, פרופיל, smoke_tests
@@ -104,7 +105,7 @@ JWT Bearer Flow — `server.key` + `Agentic.txt` (Base URL, Username, Consumer K
 - ✅ sftools גנרית (שלבים 1+2 — ראו IMPROVEMENT_PLAN.md)
 - ✅ `projects/demo/` — פרויקט מבחן עשן גנרי (Widget__c) עבר dry-run
 - ✅ רשת ביטחון (שלב 3 — ראו QUALITY_PLAN.md): `sf.py validate` offline
-  (סכמה + הפניות חוצות-קבצים + dry-run), בדיקות יחידה (pytest, 30 בדיקות),
+  (סכמה + הפניות חוצות-קבצים + dry-run), בדיקות יחידה (pytest, 53 בדיקות),
   CI ב-GitHub Actions
 
 ### ישויות

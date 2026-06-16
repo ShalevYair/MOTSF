@@ -36,10 +36,11 @@ jobs:
         run: ruff check .
 
       - name: Unit tests (pytest + coverage gate)
-        # רצפת רגרסיה. הסף שמרני (40) כי חלק נרחב מהחבילה הוא קוד תלוי-org
-        # (cli.py פקודות, deploy, fls, inventory, seed, retrieve) שאינו ניתן
-        # לבדיקה offline. הגנרטורים + config מכוסים ~90%+.
-        run: python -m pytest -q --cov=sftools --cov-fail-under=40
+        # רצפת רגרסיה. הסף שמרני (45) כי חלק נרחב מהחבילה הוא קוד תלוי-org
+        # (commands.py פקודות org, deploy, fls, inventory, seed, retrieve) שאינו
+        # ניתן לבדיקה offline. הגנרטורים + config + ה-helpers הטהורים (cli/
+        # commands) מכוסים היטב.
+        run: python -m pytest -q --cov=sftools --cov-fail-under=45
 
       - name: Validate projects (offline dry-run)
         run: |
