@@ -7,8 +7,7 @@
       "RegistrationOrder__c",
       "SubModel__c",
       "RegOrderDoc__c",
-      "Importer__c",
-      "RegOrderApproval__c"
+      "Importer__c"
     ],
     "create_tabs": [
       {
