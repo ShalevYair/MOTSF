@@ -773,7 +773,7 @@ def cmd_objects(client, project):
     files["package.xml"] = package_xml({"CustomObject": members},
                                         api_version=str(api_version(project)))
 
-    ok, _ = deploy_and_wait(client, build_zip(files))
+    ok, _ = deploy_and_wait(client, files)
     if ok:
         warn_silent_failures(client, {"CustomObject": members})
         print(f"\n  ✅ {len(missing_objects)} אובייקטים נוצרו")
