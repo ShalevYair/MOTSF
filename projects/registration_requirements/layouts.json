@@ -1,0 +1,118 @@
+[
+  {
+    "object": "RegistrationOrder__c",
+    "sections": [
+      {
+        "label": "נתונים כלליים",
+        "columns": [
+          ["OrderNumber__c", "CalendarYear__c", "OrderType__c", "StatusCd__c"],
+          ["ImporterId__c", "ProductType__c", "StandardType__c", "WvtaNumber__c"]
+        ]
+      },
+      {
+        "label": "פרטים נוספים",
+        "columns": [
+          ["PaymentApprovalNumber__c", "IsPreProduced__c"],
+          []
+        ]
+      },
+      {
+        "label": "הערה פנימית",
+        "columns": [
+          ["InternalRemark__c"]
+        ]
+      },
+      {
+        "label": "פעולות",
+        "columns": [
+          ["SubmitButton__c", "RequestDataCompletionButton__c", "RejectButton__c", "ApproveImportDeptButton__c", "PreProduceButton__c"],
+          ["ApproveManagerButton__c", "RejectManagerButton__c", "PaymentConfirmed__c", "ProduceAndSendButton__c"]
+        ]
+      }
+    ]
+  },
+  {
+    "object": "SubModel__c",
+    "sections": [
+      {
+        "label": "פרטי תת-דגם",
+        "columns": [
+          ["RegistrationOrderId__c", "TradeName__c", "TypeEurope__c", "Variant__c", "Version__c"],
+          ["StatusCd__c", "TypeFederal__c", "ChassisNumber__c", "Category__c", "Classification__c"]
+        ]
+      },
+      {
+        "label": "נתוני משקל ומבנה",
+        "columns": [
+          ["TowingCapacityWithoutBrakes__c", "TowingCapacityWithBrakes__c", "AuthorizedWeight__c", "AxleSpacing__c", "NumberOfAxles__c"],
+          ["PermittedLoadFrontAxle__c", "PermittedLoadRearAxle__c", "PassengersWithoutDriver__c", "PassengersNearDriver__c", "NumberOfWheels__c", "NumberOfDoors__c"]
+        ]
+      },
+      {
+        "label": "נתוני מנוע",
+        "columns": [
+          ["EngineProduct__c", "PropulsionType__c", "FrontEngineModel__c", "EngineVolume__c", "EnginePowerHp__c"],
+          ["BackEngineModel__c", "EnginePowerKw__c"]
+        ]
+      },
+      {
+        "label": "מיקומי הטבעה",
+        "columns": [
+          ["PlaceVehicleIdPlate__c", "PlaceChassisNumber__c"],
+          ["PlaceEngineModel__c", "PlaceEngineNumber__c"]
+        ]
+      },
+      {
+        "label": "הגבלות",
+        "columns": [
+          ["TechnicalConditions__c"],
+          ["StandardConditions__c"]
+        ]
+      },
+      {
+        "label": "פעולות",
+        "columns": [
+          ["ApproveButton__c", "RejectButton__c"],
+          ["RequestCompletionButton__c", "DuplicateButton__c"]
+        ]
+      }
+    ]
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "sections": [
+      {
+        "label": "פרטי מסמך",
+        "columns": [
+          ["RegistrationOrderId__c", "DocumentType__c", "FileName__c", "RequirementType__c"],
+          ["StatusCd__c", "StatusDate__c", "FilePath__c", "AddedByRole__c"]
+        ]
+      },
+      {
+        "label": "הערת בדיקה",
+        "columns": [
+          ["StatusComment__c"]
+        ]
+      },
+      {
+        "label": "פעולות",
+        "columns": [
+          ["ApproveDocButton__c"],
+          ["RejectDocButton__c"]
+        ]
+      }
+    ]
+  },
+  {
+    "object": "RegOrderApproval__c",
+    "sections": [
+      {
+        "label": "פרטי אישור",
+        "columns": [
+          ["RegistrationOrderId__c", "ApprovalType__c"],
+          ["ApprovingUserId__c", "ApprovalDate__c"]
+        ]
+      }
+    ]
+  }
+]

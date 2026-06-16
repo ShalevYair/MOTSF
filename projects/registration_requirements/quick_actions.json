@@ -1,0 +1,92 @@
+[
+  {
+    "object": "RegistrationOrder__c",
+    "name": "Submit_Order",
+    "label": "הגש הוראת רישום",
+    "set": { "SubmitButton__c": "true" }
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "Request_Data_Completion",
+    "label": "שלח להשלמת נתונים/מסמכים",
+    "set": { "RequestDataCompletionButton__c": "true" }
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "Reject_Order",
+    "label": "דחה הוראת רישום",
+    "set": { "RejectButton__c": "true" }
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "Approve_Import_Dept",
+    "label": "אשר — תחום ייבוא",
+    "set": { "ApproveImportDeptButton__c": "true" }
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "Approve_Manager",
+    "label": "אשר — מנהל אגף",
+    "set": { "ApproveManagerButton__c": "true" }
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "Reject_Manager",
+    "label": "דחה — מנהל אגף",
+    "set": { "RejectManagerButton__c": "true" }
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "Confirm_Payment",
+    "label": "אשר תשלום אגרה",
+    "set": { "PaymentConfirmed__c": "true" }
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "Pre_Produce",
+    "label": "הפק PDF לתצוגה מקדימה",
+    "set": { "PreProduceButton__c": "true" }
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "Produce_And_Send",
+    "label": "שדר מסמך הרישום ליבואן",
+    "set": { "ProduceAndSendButton__c": "true" }
+  },
+  {
+    "object": "SubModel__c",
+    "name": "Approve_SubModel",
+    "label": "אשר תת-דגם",
+    "set": { "ApproveButton__c": "true" }
+  },
+  {
+    "object": "SubModel__c",
+    "name": "Reject_SubModel",
+    "label": "דחה תת-דגם",
+    "set": { "RejectButton__c": "true" }
+  },
+  {
+    "object": "SubModel__c",
+    "name": "Request_SubModel_Completion",
+    "label": "השלמת נתונים/מסמכים לתת-דגם",
+    "set": { "RequestCompletionButton__c": "true" }
+  },
+  {
+    "object": "SubModel__c",
+    "name": "Duplicate_SubModel",
+    "label": "שכפל תת-דגם",
+    "set": { "DuplicateButton__c": "true" }
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "name": "Approve_Document",
+    "label": "אשר מסמך",
+    "set": { "ApproveDocButton__c": "true" }
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "name": "Reject_Document",
+    "label": "דחה מסמך",
+    "set": { "RejectDocButton__c": "true" }
+  }
+]

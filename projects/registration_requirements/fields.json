@@ -1,0 +1,719 @@
+[
+  {
+    "object": "RegistrationOrder__c",
+    "name": "OrderNumber__c",
+    "label": "מספר הוראת רישום",
+    "type": "Text",
+    "length": 50,
+    "required": true
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "CalendarYear__c",
+    "label": "שנה קלנדרית",
+    "type": "Number",
+    "precision": 4,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "ImporterId__c",
+    "label": "יבואן",
+    "type": "Lookup",
+    "reference_to": "Importer__c",
+    "relationship_name": "RegistrationOrder_ImporterId"
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "ProductType__c",
+    "label": "סוג תוצר",
+    "type": "Picklist",
+    "picklist_values": [
+      "רכב נוסעים",
+      "רכב מסחרי קל",
+      "רכב מסחרי כבד",
+      "אוטובוס",
+      "משאית",
+      "אופנוע",
+      "טרקטור",
+      "נגרר"
+    ],
+    "required": true
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "StandardType__c",
+    "label": "סוג תקינה",
+    "type": "Picklist",
+    "picklist_values": [
+      "אירופאית",
+      "פדרלית",
+      "קנדית"
+    ],
+    "required": true
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "WvtaNumber__c",
+    "label": "מספר WVTA",
+    "type": "Text",
+    "length": 50
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "OrderType__c",
+    "label": "סוג הוראת רישום",
+    "type": "Picklist",
+    "picklist_values": [
+      "חדש",
+      "הרחבה באותה שנה קלנדרית",
+      "הרחבה בשנה קלנדרית שונה",
+      "חידוש"
+    ]
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "StatusCd__c",
+    "label": "סטטוס",
+    "type": "Picklist",
+    "picklist_values": [
+      "טיוטה",
+      "נקלטה",
+      "בטיפול מחלקת תקינה",
+      "ממתינה להשלמת נתונים/מסמכים",
+      "ממתינה לאישור מנהל",
+      "ממתינה לתשלום אגרה",
+      "ממתינה להפקה",
+      "הפקה מאושרת",
+      "נדחתה"
+    ],
+    "default": "טיוטה"
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "InternalRemark__c",
+    "label": "הערה פנימית",
+    "type": "LongTextArea",
+    "visible_lines": 5
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "PaymentApprovalNumber__c",
+    "label": "מספר אישור תשלום",
+    "type": "Text",
+    "length": 50
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "IsPreProduced__c",
+    "label": "הופק לתצוגה מקדימה",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "SubmitButton__c",
+    "label": "כפתור הגשת הוראת רישום",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "RequestDataCompletionButton__c",
+    "label": "כפתור שלח להשלמת נתונים/מסמכים",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "RejectButton__c",
+    "label": "כפתור דחיית הוראת רישום",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "ApproveImportDeptButton__c",
+    "label": "כפתור אישור תחום ייבוא",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "ApproveManagerButton__c",
+    "label": "כפתור אישור מנהל אגף",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "RejectManagerButton__c",
+    "label": "כפתור דחייה ע\"י מנהל אגף",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "PaymentConfirmed__c",
+    "label": "אושר תשלום אגרה",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "PreProduceButton__c",
+    "label": "כפתור הפקת PDF לתצוגה מקדימה",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RegistrationOrder__c",
+    "name": "ProduceAndSendButton__c",
+    "label": "כפתור שידור מסמך הרישום ליבואן",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "SubModel__c",
+    "name": "RegistrationOrderId__c",
+    "label": "הוראת רישום",
+    "type": "Lookup",
+    "reference_to": "RegistrationOrder__c",
+    "relationship_name": "SubModel_RegistrationOrderId"
+  },
+  {
+    "object": "SubModel__c",
+    "name": "TypeEurope__c",
+    "label": "דגם TYPE (אירופאי)",
+    "type": "Text",
+    "length": 100,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "Variant__c",
+    "label": "VARIANT",
+    "type": "Text",
+    "length": 100,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "Version__c",
+    "label": "VERSION",
+    "type": "Text",
+    "length": 100,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "ChassisNumber__c",
+    "label": "מספר שלדה לדוגמה",
+    "type": "Text",
+    "length": 50,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "TradeName__c",
+    "label": "כינוי מסחרי",
+    "type": "Text",
+    "length": 255,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "TypeFederal__c",
+    "label": "דגם רכב (פדרלי)",
+    "type": "Text",
+    "length": 100,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "Category__c",
+    "label": "קטגוריה",
+    "type": "Picklist",
+    "picklist_values": ["M1", "M2", "M3", "N1", "N2", "N3", "L1", "L2", "L3", "L4", "L5", "T1", "T2", "O1", "O2", "O3", "O4"],
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "Classification__c",
+    "label": "סיווג",
+    "type": "Picklist",
+    "picklist_values": ["פרטי", "מסחרי", "ציבורי", "חקלאי", "מיוחד"],
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "TowingCapacityWithoutBrakes__c",
+    "label": "כושר גרירה ללא בלמים (ק\"ג)",
+    "type": "Number",
+    "precision": 8,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "TowingCapacityWithBrakes__c",
+    "label": "כושר גרירה עם בלמים (ק\"ג)",
+    "type": "Number",
+    "precision": 8,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "AuthorizedWeight__c",
+    "label": "משקל כולל מורשה (ק\"ג)",
+    "type": "Number",
+    "precision": 8,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "PermittedLoadFrontAxle__c",
+    "label": "עומס מורשה על סרן קדמי (ק\"ג)",
+    "type": "Number",
+    "precision": 8,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "PermittedLoadRearAxle__c",
+    "label": "עומס מורשה על סרן אחורי (ק\"ג)",
+    "type": "Number",
+    "precision": 8,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "AxleSpacing__c",
+    "label": "רוחק סרנים (מ\"מ)",
+    "type": "Number",
+    "precision": 6,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "PassengersWithoutDriver__c",
+    "label": "מספר נוסעים ללא הנהג",
+    "type": "Number",
+    "precision": 3,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "PassengersNearDriver__c",
+    "label": "מספר נוסעים ליד הנהג",
+    "type": "Number",
+    "precision": 3,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "NumberOfWheels__c",
+    "label": "מספר גלגלים",
+    "type": "Number",
+    "precision": 2,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "NumberOfDoors__c",
+    "label": "מספר דלתות",
+    "type": "Number",
+    "precision": 2,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "NumberOfAxles__c",
+    "label": "מספר סרנים",
+    "type": "Number",
+    "precision": 2,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "EngineProduct__c",
+    "label": "תוצר מנוע",
+    "type": "Text",
+    "length": 100,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "PropulsionType__c",
+    "label": "קוד סוג הנעה",
+    "type": "Picklist",
+    "picklist_values": [
+      "בנזין",
+      "דיזל",
+      "היברידי בנזין-חשמל",
+      "היברידי דיזל-חשמל",
+      "חשמל",
+      "גז טבעי (CNG)",
+      "גז נוזלי (LPG)",
+      "מימן"
+    ],
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "FrontEngineModel__c",
+    "label": "דגם מנוע קדמי",
+    "type": "Text",
+    "length": 100
+  },
+  {
+    "object": "SubModel__c",
+    "name": "BackEngineModel__c",
+    "label": "דגם מנוע אחורי",
+    "type": "Text",
+    "length": 100
+  },
+  {
+    "object": "SubModel__c",
+    "name": "EngineVolume__c",
+    "label": "נפח מנוע (סמ\"ק)",
+    "type": "Number",
+    "precision": 8,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "EnginePowerHp__c",
+    "label": "הספק מנוע (כ\"ס)",
+    "type": "Number",
+    "precision": 6,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "EnginePowerKw__c",
+    "label": "הספק מנוע (קו\"ט)",
+    "type": "Number",
+    "precision": 6,
+    "scale": 0,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "PlaceVehicleIdPlate__c",
+    "label": "מיקום טבלת זיהוי רכב",
+    "type": "Text",
+    "length": 255,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "PlaceChassisNumber__c",
+    "label": "מיקום הטבעת מספר שלדה",
+    "type": "Text",
+    "length": 255,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "PlaceEngineModel__c",
+    "label": "מיקום הטבעת דגם מנוע",
+    "type": "Text",
+    "length": 255,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "PlaceEngineNumber__c",
+    "label": "מיקום הטבעת מספר מנוע",
+    "type": "Text",
+    "length": 255,
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "TechnicalConditions__c",
+    "label": "הגבלה טכנית",
+    "type": "Picklist",
+    "picklist_values": [
+      "ללא הגבלה",
+      "הגבלת מהירות",
+      "הגבלת משקל",
+      "הגבלת תאורה",
+      "הגבלה אחרת"
+    ],
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "StandardConditions__c",
+    "label": "הגבלה תקינה",
+    "type": "Picklist",
+    "picklist_values": [
+      "ללא הגבלה",
+      "פטור חלקי",
+      "הגבלת שימוש",
+      "הגבלה אחרת"
+    ],
+    "required": true
+  },
+  {
+    "object": "SubModel__c",
+    "name": "StatusCd__c",
+    "label": "סטטוס",
+    "type": "Picklist",
+    "picklist_values": ["טיוטה", "מאושר", "לא מאושר", "נדחה"],
+    "default": "טיוטה"
+  },
+  {
+    "object": "SubModel__c",
+    "name": "ApproveButton__c",
+    "label": "כפתור אישור תת-דגם",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "SubModel__c",
+    "name": "RejectButton__c",
+    "label": "כפתור דחיית תת-דגם",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "SubModel__c",
+    "name": "RequestCompletionButton__c",
+    "label": "כפתור השלמת נתונים/מסמכים לתת-דגם",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "SubModel__c",
+    "name": "DuplicateButton__c",
+    "label": "כפתור שיכפול תת-דגם",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "name": "RegistrationOrderId__c",
+    "label": "הוראת רישום",
+    "type": "Lookup",
+    "reference_to": "RegistrationOrder__c",
+    "relationship_name": "RegOrderDoc_RegistrationOrderId"
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "name": "DocumentType__c",
+    "label": "סוג מסמך",
+    "type": "Picklist",
+    "picklist_values": [
+      "CoC - תעודת התאמה",
+      "דו\"ח בדיקה טכנית",
+      "תעודת ייצוא",
+      "ייפוי כוח",
+      "תעודת מקור",
+      "תמונות רכב",
+      "ספציפיקציה טכנית",
+      "אישור כלכלי",
+      "אחר"
+    ],
+    "required": true
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "name": "FileName__c",
+    "label": "שם הקובץ",
+    "type": "Text",
+    "length": 255,
+    "required": true
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "name": "FilePath__c",
+    "label": "נתיב קובץ",
+    "type": "Url",
+    "length": 2048
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "name": "RequirementType__c",
+    "label": "סוג דרישה",
+    "type": "Picklist",
+    "picklist_values": ["חובה", "רשות"],
+    "default": "חובה"
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "name": "StatusDate__c",
+    "label": "תאריך קליטה",
+    "type": "DateTime"
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "name": "StatusCd__c",
+    "label": "סטטוס",
+    "type": "Picklist",
+    "picklist_values": ["לא מצורף", "מצורף", "לא מאושר", "מאושר"],
+    "default": "לא מצורף"
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "name": "StatusComment__c",
+    "label": "הערת בדיקה",
+    "type": "LongTextArea",
+    "visible_lines": 5
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "name": "AddedByRole__c",
+    "label": "הוסף ע\"י תפקיד",
+    "type": "Text",
+    "length": 50
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "name": "ApproveDocButton__c",
+    "label": "כפתור אישור מסמך",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RegOrderDoc__c",
+    "name": "RejectDocButton__c",
+    "label": "כפתור דחיית מסמך",
+    "type": "Checkbox",
+    "default": false
+  },
+  {
+    "object": "RegOrderApproval__c",
+    "name": "RegistrationOrderId__c",
+    "label": "הוראת רישום",
+    "type": "Lookup",
+    "reference_to": "RegistrationOrder__c",
+    "relationship_name": "RegOrderApproval_RegistrationOrderId"
+  },
+  {
+    "object": "RegOrderApproval__c",
+    "name": "ApprovalType__c",
+    "label": "סוג אישור",
+    "type": "Picklist",
+    "picklist_values": [
+      "אישור כלכלן",
+      "אישור תחום מוסכים",
+      "אישור תחום ייבוא",
+      "אישור מנהל אגף"
+    ],
+    "required": true
+  },
+  {
+    "object": "RegOrderApproval__c",
+    "name": "ApprovalDate__c",
+    "label": "תאריך אישור",
+    "type": "DateTime"
+  },
+  {
+    "object": "RegOrderApproval__c",
+    "name": "ApprovingUserId__c",
+    "label": "משתמש מאשר",
+    "type": "Lookup",
+    "reference_to": "User",
+    "relationship_name": "RegOrderApproval_ApprovingUserId"
+  },
+  {
+    "object": "RegistrationOrderLog__c",
+    "name": "RegistrationOrderId__c",
+    "label": "הוראת רישום",
+    "type": "Lookup",
+    "reference_to": "RegistrationOrder__c",
+    "relationship_name": "RegistrationOrderLog_RegistrationOrderId"
+  },
+  {
+    "object": "RegistrationOrderLog__c",
+    "name": "StatusCd__c",
+    "label": "סטטוס",
+    "type": "Text",
+    "length": 100
+  },
+  {
+    "object": "RegistrationOrderLog__c",
+    "name": "StatusDate__c",
+    "label": "תאריך סטטוס",
+    "type": "DateTime"
+  },
+  {
+    "object": "RegistrationOrderLog__c",
+    "name": "Comment__c",
+    "label": "הערה",
+    "type": "LongTextArea",
+    "visible_lines": 3
+  },
+  {
+    "object": "SubModelLog__c",
+    "name": "SubModelId__c",
+    "label": "תת-דגם",
+    "type": "Lookup",
+    "reference_to": "SubModel__c",
+    "relationship_name": "SubModelLog_SubModelId"
+  },
+  {
+    "object": "SubModelLog__c",
+    "name": "StatusCd__c",
+    "label": "סטטוס",
+    "type": "Text",
+    "length": 100
+  },
+  {
+    "object": "SubModelLog__c",
+    "name": "StatusDate__c",
+    "label": "תאריך סטטוס",
+    "type": "DateTime"
+  },
+  {
+    "object": "SubModelLog__c",
+    "name": "Comment__c",
+    "label": "הערה",
+    "type": "LongTextArea",
+    "visible_lines": 3
+  },
+  {
+    "object": "RegOrderDocLog__c",
+    "name": "RegOrderDocId__c",
+    "label": "מסמך",
+    "type": "Lookup",
+    "reference_to": "RegOrderDoc__c",
+    "relationship_name": "RegOrderDocLog_RegOrderDocId"
+  },
+  {
+    "object": "RegOrderDocLog__c",
+    "name": "StatusCd__c",
+    "label": "סטטוס",
+    "type": "Text",
+    "length": 100
+  },
+  {
+    "object": "RegOrderDocLog__c",
+    "name": "StatusDate__c",
+    "label": "תאריך סטטוס",
+    "type": "DateTime"
+  },
+  {
+    "object": "RegOrderDocLog__c",
+    "name": "Comment__c",
+    "label": "הערה",
+    "type": "LongTextArea",
+    "visible_lines": 3
+  }
+]

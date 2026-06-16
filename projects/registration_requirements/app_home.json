@@ -1,0 +1,101 @@
+{
+  "app": {
+    "name": "RegistrationRequirements_App",
+    "label": "הוראות רישום",
+    "tabs": [
+      "standard-home",
+      "RegistrationOrder__c",
+      "SubModel__c",
+      "RegOrderDoc__c",
+      "Importer__c",
+      "RegOrderApproval__c"
+    ],
+    "create_tabs": [
+      {
+        "name": "RegistrationOrder__c",
+        "label": "הוראות רישום",
+        "motif": "Custom74"
+      },
+      {
+        "name": "SubModel__c",
+        "label": "תתי-דגמים",
+        "motif": "Custom13"
+      },
+      {
+        "name": "RegOrderDoc__c",
+        "label": "מסמכים",
+        "motif": "Custom85"
+      }
+    ]
+  },
+  "flexipage": {
+    "name": "RegistrationRequirements_Home",
+    "label": "הוראות רישום — דף בית",
+    "template": "home",
+    "regions": [
+      {
+        "name": "main",
+        "components": [
+          {"type": "ListView", "object": "RegistrationOrder__c", "view": "my_registration_orders"},
+          {"type": "ListView", "object": "RegistrationOrder__c", "view": "orders_awaiting_my_treatment"}
+        ]
+      }
+    ]
+  },
+  "list_views": [
+    {
+      "object": "RegistrationOrder__c",
+      "name": "my_registration_orders",
+      "label": "הוראות הרישום שלי",
+      "filter_scope": "Mine",
+      "columns": ["OrderNumber__c", "StatusCd__c", "CalendarYear__c", "ProductType__c", "StandardType__c", "CreatedDate"]
+    },
+    {
+      "object": "RegistrationOrder__c",
+      "name": "orders_awaiting_my_treatment",
+      "label": "הוראות ממתינות לטיפולי",
+      "filter_scope": "Mine",
+      "filters": [
+        {"field": "StatusCd__c", "operator": "equals", "value": "בטיפול מחלקת תקינה"}
+      ],
+      "columns": ["OrderNumber__c", "ImporterId__c", "ProductType__c", "StatusCd__c", "CreatedDate"]
+    },
+    {
+      "object": "RegistrationOrder__c",
+      "name": "all_registration_orders",
+      "label": "כל הוראות הרישום",
+      "filter_scope": "Everything",
+      "columns": ["OrderNumber__c", "StatusCd__c", "CalendarYear__c", "ImporterId__c", "ProductType__c", "StandardType__c", "CreatedDate"]
+    },
+    {
+      "object": "RegistrationOrder__c",
+      "name": "draft_orders",
+      "label": "טיוטות",
+      "filter_scope": "Everything",
+      "filters": [
+        {"field": "StatusCd__c", "operator": "equals", "value": "טיוטה"}
+      ],
+      "columns": ["OrderNumber__c", "ImporterId__c", "CalendarYear__c", "ProductType__c", "CreatedDate"]
+    },
+    {
+      "object": "RegistrationOrder__c",
+      "name": "approved_orders",
+      "label": "הפקה מאושרת",
+      "filter_scope": "Everything",
+      "filters": [
+        {"field": "StatusCd__c", "operator": "equals", "value": "הפקה מאושרת"}
+      ],
+      "columns": ["OrderNumber__c", "ImporterId__c", "CalendarYear__c", "ProductType__c", "StandardType__c", "LastModifiedDate"]
+    },
+    {
+      "object": "RegistrationOrder__c",
+      "name": "pending_payment_orders",
+      "label": "ממתינות לתשלום אגרה",
+      "filter_scope": "Everything",
+      "filters": [
+        {"field": "StatusCd__c", "operator": "equals", "value": "ממתינה לתשלום אגרה"}
+      ],
+      "columns": ["OrderNumber__c", "ImporterId__c", "CalendarYear__c", "ProductType__c", "LastModifiedDate"]
+    }
+  ]
+}

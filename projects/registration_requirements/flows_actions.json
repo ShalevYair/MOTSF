@@ -1,0 +1,454 @@
+[
+  {
+    "kind": "action",
+    "name": "Submit_RegistrationOrder",
+    "label": "הגשת הוראת רישום",
+    "object": "RegistrationOrder__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.SubmitButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ]
+    ],
+    "logic": "1",
+    "creates": [
+      {
+        "object": "RegistrationOrderLog__c",
+        "fields": {
+          "RegistrationOrderId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "נקלטה"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"]
+        }
+      },
+      {
+        "object": "RegistrationOrderLog__c",
+        "fields": {
+          "RegistrationOrderId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "בטיפול מחלקת תקינה"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "בטיפול מחלקת תקינה"],
+      "SubmitButton__c": ["boolean", false]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "RequestDataCompletion",
+    "label": "שלח להשלמת נתונים/מסמכים",
+    "object": "RegistrationOrder__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.RequestDataCompletionButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ]
+    ],
+    "logic": "1",
+    "creates": [
+      {
+        "object": "RegistrationOrderLog__c",
+        "fields": {
+          "RegistrationOrderId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "ממתינה להשלמת נתונים/מסמכים"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "ממתינה להשלמת נתונים/מסמכים"],
+      "RequestDataCompletionButton__c": ["boolean", false]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Reject_RegistrationOrder",
+    "label": "דחיית הוראת רישום",
+    "object": "RegistrationOrder__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.RejectButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ]
+    ],
+    "logic": "1",
+    "creates": [
+      {
+        "object": "RegistrationOrderLog__c",
+        "fields": {
+          "RegistrationOrderId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "נדחתה"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"],
+          "Comment__c": ["ref", "$Record.InternalRemark__c"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "נדחתה"],
+      "RejectButton__c": ["boolean", false]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "ApproveByImportDept",
+    "label": "אישור הוראת רישום ע\"י תחום ייבוא",
+    "object": "RegistrationOrder__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ApproveImportDeptButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ]
+    ],
+    "logic": "1",
+    "creates": [
+      {
+        "object": "RegOrderApproval__c",
+        "fields": {
+          "RegistrationOrderId__c": ["ref", "$Record.Id"],
+          "ApprovalType__c": ["string", "אישור תחום ייבוא"],
+          "ApprovalDate__c": ["ref", "$Flow.CurrentDateTime"],
+          "ApprovingUserId__c": ["ref", "$User.Id"]
+        }
+      },
+      {
+        "object": "RegistrationOrderLog__c",
+        "fields": {
+          "RegistrationOrderId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "ממתינה לאישור מנהל"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "ממתינה לאישור מנהל"],
+      "ApproveImportDeptButton__c": ["boolean", false]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "ApproveByManager",
+    "label": "אישור הוראת רישום ע\"י מנהל אגף",
+    "object": "RegistrationOrder__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ApproveManagerButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        ["string", "ממתינה לאישור מנהל"]
+      ]
+    ],
+    "logic": "1 AND 2",
+    "creates": [
+      {
+        "object": "RegOrderApproval__c",
+        "fields": {
+          "RegistrationOrderId__c": ["ref", "$Record.Id"],
+          "ApprovalType__c": ["string", "אישור מנהל אגף"],
+          "ApprovalDate__c": ["ref", "$Flow.CurrentDateTime"],
+          "ApprovingUserId__c": ["ref", "$User.Id"]
+        }
+      },
+      {
+        "object": "RegistrationOrderLog__c",
+        "fields": {
+          "RegistrationOrderId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "ממתינה לתשלום אגרה"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "ממתינה לתשלום אגרה"],
+      "ApproveManagerButton__c": ["boolean", false]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "RejectByManager",
+    "label": "דחיית הוראת רישום ע\"י מנהל אגף",
+    "object": "RegistrationOrder__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.RejectManagerButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        ["string", "ממתינה לאישור מנהל"]
+      ]
+    ],
+    "logic": "1 AND 2",
+    "creates": [
+      {
+        "object": "RegistrationOrderLog__c",
+        "fields": {
+          "RegistrationOrderId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "נדחתה"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"],
+          "Comment__c": ["ref", "$Record.InternalRemark__c"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "נדחתה"],
+      "RejectManagerButton__c": ["boolean", false]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "ConfirmPayment",
+    "label": "קבלת אישור תשלום אגרה",
+    "object": "RegistrationOrder__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.PaymentConfirmed__c",
+        "EqualTo",
+        ["boolean", true]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        ["string", "ממתינה לתשלום אגרה"]
+      ]
+    ],
+    "logic": "1 AND 2",
+    "creates": [
+      {
+        "object": "RegistrationOrderLog__c",
+        "fields": {
+          "RegistrationOrderId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "ממתינה להפקה"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "ממתינה להפקה"],
+      "PaymentConfirmed__c": ["boolean", false]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "PreProduceDocument",
+    "label": "הפקת מסמך לתצוגה מקדימה",
+    "object": "RegistrationOrder__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.PreProduceButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ],
+      [
+        "$Record.StatusCd__c",
+        "EqualTo",
+        ["string", "ממתינה להפקה"]
+      ]
+    ],
+    "logic": "1 AND 2",
+    "updates": {
+      "IsPreProduced__c": ["boolean", true],
+      "PreProduceButton__c": ["boolean", false]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "ProduceAndSendDocument",
+    "label": "הפקה ושידור מסמך הוראת רישום ליבואן",
+    "object": "RegistrationOrder__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ProduceAndSendButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ],
+      [
+        "$Record.IsPreProduced__c",
+        "EqualTo",
+        ["boolean", true]
+      ]
+    ],
+    "logic": "1 AND 2",
+    "creates": [
+      {
+        "object": "RegistrationOrderLog__c",
+        "fields": {
+          "RegistrationOrderId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "הפקה מאושרת"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "הפקה מאושרת"],
+      "ProduceAndSendButton__c": ["boolean", false]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Approve_SubModel",
+    "label": "אישור תת-דגם",
+    "object": "SubModel__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ApproveButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ]
+    ],
+    "logic": "1",
+    "creates": [
+      {
+        "object": "SubModelLog__c",
+        "fields": {
+          "SubModelId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "מאושר"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "מאושר"],
+      "ApproveButton__c": ["boolean", false]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Reject_SubModel",
+    "label": "דחיית תת-דגם",
+    "object": "SubModel__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.RejectButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ]
+    ],
+    "logic": "1",
+    "creates": [
+      {
+        "object": "SubModelLog__c",
+        "fields": {
+          "SubModelId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "נדחה"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "נדחה"],
+      "RejectButton__c": ["boolean", false]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "RequestSubModelCompletion",
+    "label": "בקשה להשלמת נתונים/מסמכים לתת-דגם",
+    "object": "SubModel__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.RequestCompletionButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ]
+    ],
+    "logic": "1",
+    "creates": [
+      {
+        "object": "SubModelLog__c",
+        "fields": {
+          "SubModelId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "לא מאושר"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "לא מאושר"],
+      "RequestCompletionButton__c": ["boolean", false]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Approve_Document",
+    "label": "אישור מסמך",
+    "object": "RegOrderDoc__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.ApproveDocButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ]
+    ],
+    "logic": "1",
+    "creates": [
+      {
+        "object": "RegOrderDocLog__c",
+        "fields": {
+          "RegOrderDocId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "מאושר"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "מאושר"],
+      "StatusDate__c": ["ref", "$Flow.CurrentDateTime"],
+      "ApproveDocButton__c": ["boolean", false]
+    }
+  },
+  {
+    "kind": "action",
+    "name": "Reject_Document",
+    "label": "דחיית מסמך",
+    "object": "RegOrderDoc__c",
+    "trigger": "Update",
+    "conditions": [
+      [
+        "$Record.RejectDocButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ]
+    ],
+    "logic": "1",
+    "creates": [
+      {
+        "object": "RegOrderDocLog__c",
+        "fields": {
+          "RegOrderDocId__c": ["ref", "$Record.Id"],
+          "StatusCd__c": ["string", "לא מאושר"],
+          "StatusDate__c": ["ref", "$Flow.CurrentDateTime"],
+          "Comment__c": ["ref", "$Record.StatusComment__c"]
+        }
+      }
+    ],
+    "updates": {
+      "StatusCd__c": ["string", "לא מאושר"],
+      "StatusDate__c": ["ref", "$Flow.CurrentDateTime"],
+      "RejectDocButton__c": ["boolean", false]
+    }
+  }
+]

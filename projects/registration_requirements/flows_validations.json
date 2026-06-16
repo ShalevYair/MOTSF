@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Validate_OrderNumber_On_Submit",
+    "label": "ולידציה: מספר הוראת רישום חובה בהגשה",
+    "object": "RegistrationOrder__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.SubmitButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ],
+      [
+        "$Record.OrderNumber__c",
+        "IsNull",
+        ["boolean", true]
+      ]
+    ],
+    "logic": "1 AND 2",
+    "error": "לא ניתן להגיש הוראת רישום ללא מספר הוראת רישום."
+  },
+  {
+    "name": "Validate_WVTA_For_European_Standard",
+    "label": "ולידציה: מספר WVTA חובה לתקינה אירופאית",
+    "object": "RegistrationOrder__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.StandardType__c",
+        "EqualTo",
+        ["string", "אירופאית"]
+      ],
+      [
+        "$Record.WvtaNumber__c",
+        "IsNull",
+        ["boolean", true]
+      ]
+    ],
+    "logic": "1 AND 2",
+    "error": "מספר WVTA הוא שדה חובה עבור תקינה אירופאית."
+  },
+  {
+    "name": "Validate_Doc_Rejection_Comment",
+    "label": "ולידציה: הערה חובה בדחיית מסמך",
+    "object": "RegOrderDoc__c",
+    "trigger": "CreateAndUpdate",
+    "conditions": [
+      [
+        "$Record.RejectDocButton__c",
+        "EqualTo",
+        ["boolean", true]
+      ],
+      [
+        "$Record.StatusComment__c",
+        "IsNull",
+        ["boolean", true]
+      ]
+    ],
+    "logic": "1 AND 2",
+    "error": "חובה למלא הערת בדיקה בעת דחיית מסמך."
+  }
+]

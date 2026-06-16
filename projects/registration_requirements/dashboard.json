@@ -1,0 +1,68 @@
+{
+  "report_folder": "RegistrationRequirements_Reports",
+  "report_folder_label": "הוראות רישום — דוחות",
+  "dashboard_folder": "RegistrationRequirements_Dashboards",
+  "dashboard_folder_label": "הוראות רישום — דשבורדים",
+
+  "reports": [
+    {
+      "name": "RR_Orders_By_Status",
+      "label": "הוראות רישום לפי סטטוס",
+      "object": "RegistrationOrder__c",
+      "group_by": "StatusCd__c",
+      "columns": ["NAME", "StatusCd__c", "ImporterId__c", "ProductType__c", "CalendarYear__c", "CREATED_DATE"]
+    },
+    {
+      "name": "RR_Orders_By_Importer_Type",
+      "label": "הוראות רישום לפי סוג יבואן",
+      "object": "RegistrationOrder__c",
+      "group_by": "ImporterId__r.ImporterType__c",
+      "columns": ["NAME", "StatusCd__c", "ImporterId__c"]
+    },
+    {
+      "name": "RR_Orders_By_Standard_Type",
+      "label": "הוראות רישום לפי סוג תקינה",
+      "object": "RegistrationOrder__c",
+      "group_by": "StandardType__c",
+      "columns": ["NAME", "StatusCd__c", "ImporterId__c", "CalendarYear__c"]
+    },
+    {
+      "name": "RR_My_Pending_Orders",
+      "label": "הוראות ממתינות לטיפולי",
+      "object": "RegistrationOrder__c",
+      "group_by": "StatusCd__c",
+      "columns": ["NAME", "ImporterId__c", "ProductType__c", "StandardType__c", "CREATED_DATE"]
+    }
+  ],
+
+  "dashboard": {
+    "name": "RR_Home_Dashboard",
+    "label": "הוראות רישום — דשבורד ראשי",
+    "components": [
+      {
+        "report": "RR_Orders_By_Status",
+        "type": "Pie",
+        "header": "הוראות רישום לפי סטטוס",
+        "position": {"row": 1, "col": 1}
+      },
+      {
+        "report": "RR_Orders_By_Importer_Type",
+        "type": "Bar",
+        "header": "הוראות לפי סוג יבואן",
+        "position": {"row": 1, "col": 2}
+      },
+      {
+        "report": "RR_Orders_By_Standard_Type",
+        "type": "Bar",
+        "header": "הוראות לפי סוג תקינה",
+        "position": {"row": 1, "col": 3}
+      },
+      {
+        "report": "RR_My_Pending_Orders",
+        "type": "Table",
+        "header": "הוראות ממתינות לטיפולי",
+        "position": {"row": 2, "col": 1}
+      }
+    ]
+  }
+}

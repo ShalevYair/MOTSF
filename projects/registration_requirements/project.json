@@ -1,0 +1,55 @@
+{
+  "name": "RegistrationRequirements",
+  "description": "מערכת ניהול הוראות רישום",
+  "api_version": 60.0,
+  "objects": [
+    "Importer__c",
+    "RegistrationOrder__c",
+    "SubModel__c",
+    "RegOrderDoc__c",
+    "RegOrderApproval__c",
+    "RegistrationOrderLog__c",
+    "SubModelLog__c",
+    "RegOrderDocLog__c"
+  ],
+  "permission_set": {
+    "name": "RegistrationRequirements_Full",
+    "label": "Registration Requirements Full Access"
+  },
+  "admin_profile": "System Administrator",
+  "debug_objects": [
+    "RegistrationOrderLog__c",
+    "SubModelLog__c",
+    "RegOrderDocLog__c"
+  ],
+  "smoke_tests": [
+    {
+      "name": "הגשת הוראת רישום",
+      "find_record": {
+        "object": "RegistrationOrder__c",
+        "where": "Name = 'הוראת רישום לדוגמה (דמו)'"
+      },
+      "trigger_field": "SubmitButton__c",
+      "expect_field": "StatusCd__c",
+      "expect_value": "בטיפול מחלקת תקינה",
+      "expect_log": {
+        "object": "RegistrationOrderLog__c",
+        "link_field": "RegistrationOrderId__c"
+      }
+    },
+    {
+      "name": "אישור מנהל אגף",
+      "find_record": {
+        "object": "RegistrationOrder__c",
+        "where": "StatusCd__c = 'ממתינה לאישור מנהל' AND Name LIKE '%(דמו)'"
+      },
+      "trigger_field": "ApproveManagerButton__c",
+      "expect_field": "StatusCd__c",
+      "expect_value": "ממתינה לתשלום אגרה",
+      "expect_log": {
+        "object": "RegistrationOrderLog__c",
+        "link_field": "RegistrationOrderId__c"
+      }
+    }
+  ]
+}
