@@ -2,6 +2,24 @@
 
 ---
 
+## 2026-06-16 — פרויקט `registration_requirements` + שיפורים גנריים
+
+- **פרויקט חדש `projects/registration_requirements`** (הוראות רישום) — 7 אובייקטים
+  מותאמים + `Importer__c` בשימוש חוזר מ-MOTSF, 103 שדות, 3 ולידציות + 14 פעולות,
+  אפליקציה + עמוד בית + 6 List Views, 4 דוחות + דשבורד, 15 Quick Actions, seed דמו.
+  נפרס מלא ל-org
+- **פקודה גנרית חדשה `sf.py objects`** — יצירת `CustomObject` חדש דרך Metadata API
+  (קודם הערכה ידעה לפרוס רק שדות). רצה ראשונה ב-`setup`, מדלגת על אובייקטים קיימים
+- **תיקון גנרי ב-`warn_silent_failures`** — Tooling API לא תומך ב-semi-join; הוחלף
+  בשאילתה דו-שלבית (DurableId → CustomField). היה מפיל את בדיקת הכשלים אחרי כל deploy
+- **תיקון גנרי ב-`generators/app.py`** — `CustomApplication` נפרסת בלי ה-actionOverride
+  על דף הבית (`with_home_override=False`). הכשל של ה-override גלגל אחורה את כל ה-deploy
+  וגרם לכך שאפליקציה *חדשה* כלל לא נוצרה ב-org
+- `MANUAL_STEPS.md` — נוסף צעד שיוך אפליקציה חדשה לפרופיל (App Manager → User Profiles)
+- `tests/` — עודכנו בדיקות ה-setup לצעד ה-objects החדש (64 בדיקות עוברות)
+
+---
+
 ## 2026-06-16 — ROADMAP R6: `sf.py diff` (drift JSON↔org)
 
 - פקודה חדשה `sf.py diff` — מצליבה את ה-JSON של הפרויקט מול ה-org *לפני*

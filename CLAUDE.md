@@ -72,6 +72,7 @@ requirements-legacy.txt   ← simple-salesforce (legacy/ בלבד)
 python sf.py validate        # dry-run offline: מריץ את כל הגנרטורים, מאמת XML (בלי org)
 python sf.py diff            # drift: מה ב-JSON עדיין חסר/לא-פעיל ב-org (לפני deploy)
 python sf.py inspect         # מלאי שדות אמיתי מול נראה (FLS gaps)
+python sf.py objects         # יצירת CustomObject חדשים מ-project.json (מדלג על קיימים)
 python sf.py fields          # פריסת שדות חסרים + FLS
 python sf.py flows           # פריסת זרימות
 python sf.py home            # עמוד בית + טאבים + List Views

@@ -23,6 +23,10 @@
 - סטטוס `Queued` = תקין, ממשיכים ל-`checkDeployStatus`
 - אסור `<runTests/>` ב-DeployOptions — שגיאה `INVALID_OPERATION`
 - פריסת שדות בודדים: ב-package.xml לרשום `CustomField` עם `Obj__c.Field__c` (לא `CustomObject`)
+- **יצירת אובייקט מותאם:** `sf.py objects` פורס `CustomObject` חדש דרך MDAPI.
+  פורמט ה-ZIP: `objects/Obj__c.object` (עם `__c`, בלי תת-תיקייה ובלי `-meta.xml`),
+  ושם החבר ב-package.xml **כולל** `__c`. תוויות מ-`object_labels` ב-project.json.
+  הצעד רץ ראשון ב-`setup` (לפני fields), מדלג על אובייקטים שכבר קיימים ב-org
 
 ### כשלים שקטים ידועים של SF Metadata API
 
@@ -41,6 +45,9 @@
 - שדה שנוצר דרך ה-API (כל דרך) נוצר **ללא FLS לאף פרופיל** — גם לא ל-System Administrator
 - `describe` של REST **מסתיר** שדות ללא FLS — שדה יכול להתקיים ולא להופיע
 - **Tooling API עוקף FLS**: `SELECT DeveloperName FROM CustomField WHERE TableEnumOrId=<DurableId>`
+  - **semi-join לא נתמך ב-Tooling** — `WHERE TableEnumOrId IN (SELECT DurableId FROM EntityDefinition ...)`
+    מחזיר 400. חובה שתי שאילתות: קודם `DurableId` מ-`EntityDefinition`, ואז שאילתה שנייה.
+    (תוקן ב-`warn_silent_failures` — היה מפיל את בדיקת הכשלים השקטים אחרי כל deploy)
 - הפתרון: הוספת `FieldPermissions` דרך REST על Permission Set של הפרופיל
   (`IsOwnedByProfile=true AND Profile.Name='System Administrator'`)
 - שדות חובה (required) ו-Master-Detail לא ניתנים ל-FLS — שגיאה צפויה ולא מזיקה
@@ -65,6 +72,12 @@
 - ישות שנוצרת דרך API לא מקבלת List View "All" אוטומטית — חייבים לפרוס `ListView`
 - **שיוך עמוד בית לאפליקציה (actionOverride על standard-home) לא עובר ב-API** —
   מגבלה ידועה. הפעלה ידנית חד-פעמית ב-App Builder; עדכוני תוכן אחרי ההפעלה כן עוברים
+- **קריטי לאפליקציה חדשה:** אסור לפרוס את ה-`CustomApplication` *יחד* עם ה-actionOverride —
+  כשל ה-override מגלגל אחורה את כל ה-deploy והאפליקציה כלל לא נוצרת. `sf.py home`
+  פורס את האפליקציה בלי ה-override (`application_xml(..., with_home_override=False)`),
+  ושיוך עמוד הבית נשאר ידני
+- **CustomApplication חדשה אינה גלויה לאף פרופיל אוטומטית** — לא תופיע ב-App Launcher
+  עד שמשייכים ידנית: App Manager → Edit → User Profiles (או Profile → Custom App Settings)
 - דשבורד בעמוד בית: `desktopDashboards:embeddedDashboard` עם `dashboardName` (DeveloperName)
   (`wave:waveDashboard` = CRM Analytics בלבד)
 
