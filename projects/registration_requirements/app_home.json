@@ -31,71 +31,70 @@
   "flexipage": {
     "name": "RegistrationRequirements_Home",
     "label": "הוראות רישום — דף בית",
-    "template": "home",
-    "regions": [
+    "welcome_html": "<h2>מערכת ניהול הוראות רישום</h2><p>ניהול הוראות רישום, תתי-דגמים ומסמכים. הוראת רישום חדשה נוצרת בסטטוס <b>טיוטה</b>; לחיצה על <b>כפתור הגשה</b> מעבירה אותה לטיפול מחלקת תקינה.</p>",
+    "lists": [
       {
-        "name": "main",
-        "components": [
-          {"type": "ListView", "object": "RegistrationOrder__c", "view": "my_registration_orders"},
-          {"type": "ListView", "object": "RegistrationOrder__c", "view": "orders_awaiting_my_treatment"}
-        ]
+        "object": "RegistrationOrder__c",
+        "filter": "All",
+        "filter_label": "כל הוראות הרישום",
+        "columns": ["NAME", "OrderNumber__c", "StatusCd__c", "CalendarYear__c", "ProductType__c", "StandardType__c"]
+      },
+      {
+        "object": "SubModel__c",
+        "filter": "All",
+        "filter_label": "כל תתי הדגמים",
+        "columns": ["NAME", "TradeName__c", "TypeEurope__c", "Category__c", "StatusCd__c"]
+      },
+      {
+        "object": "RegOrderDoc__c",
+        "filter": "All",
+        "filter_label": "כל המסמכים",
+        "columns": ["NAME", "DocumentType__c", "StatusCd__c", "RequirementType__c"]
       }
-    ]
+    ],
+    "sidebar_html": "<h3>מקרא סטטוסים — הוראת רישום</h3><p>טיוטה → נקלטה → בטיפול מחלקת תקינה → ממתינה לאישור מנהל → ממתינה לתשלום אגרה → ממתינה להפקה → הפקה מאושרת</p><h3>תת-דגם</h3><p>טיוטה → מאושר / לא מאושר / נדחה</p>"
   },
   "list_views": [
     {
       "object": "RegistrationOrder__c",
       "name": "my_registration_orders",
       "label": "הוראות הרישום שלי",
-      "filter_scope": "Mine",
-      "columns": ["OrderNumber__c", "StatusCd__c", "CalendarYear__c", "ProductType__c", "StandardType__c", "CreatedDate"]
+      "columns": ["NAME", "OrderNumber__c", "StatusCd__c", "CalendarYear__c", "ProductType__c", "StandardType__c"]
     },
     {
       "object": "RegistrationOrder__c",
       "name": "orders_awaiting_my_treatment",
       "label": "הוראות ממתינות לטיפולי",
-      "filter_scope": "Mine",
-      "filters": [
-        {"field": "StatusCd__c", "operator": "equals", "value": "בטיפול מחלקת תקינה"}
-      ],
-      "columns": ["OrderNumber__c", "ImporterId__c", "ProductType__c", "StatusCd__c", "CreatedDate"]
-    },
-    {
-      "object": "RegistrationOrder__c",
-      "name": "all_registration_orders",
-      "label": "כל הוראות הרישום",
-      "filter_scope": "Everything",
-      "columns": ["OrderNumber__c", "StatusCd__c", "CalendarYear__c", "ImporterId__c", "ProductType__c", "StandardType__c", "CreatedDate"]
+      "columns": ["NAME", "OrderNumber__c", "ImporterId__c", "ProductType__c", "StatusCd__c"],
+      "filters": [["StatusCd__c", "equals", "בטיפול מחלקת תקינה"]]
     },
     {
       "object": "RegistrationOrder__c",
       "name": "draft_orders",
       "label": "טיוטות",
-      "filter_scope": "Everything",
-      "filters": [
-        {"field": "StatusCd__c", "operator": "equals", "value": "טיוטה"}
-      ],
-      "columns": ["OrderNumber__c", "ImporterId__c", "CalendarYear__c", "ProductType__c", "CreatedDate"]
+      "columns": ["NAME", "OrderNumber__c", "ImporterId__c", "CalendarYear__c", "ProductType__c"],
+      "filters": [["StatusCd__c", "equals", "טיוטה"]]
     },
     {
       "object": "RegistrationOrder__c",
-      "name": "approved_orders",
-      "label": "הפקה מאושרת",
-      "filter_scope": "Everything",
-      "filters": [
-        {"field": "StatusCd__c", "operator": "equals", "value": "הפקה מאושרת"}
-      ],
-      "columns": ["OrderNumber__c", "ImporterId__c", "CalendarYear__c", "ProductType__c", "StandardType__c", "LastModifiedDate"]
+      "name": "pending_manager_approval",
+      "label": "ממתינות לאישור מנהל",
+      "columns": ["NAME", "OrderNumber__c", "ImporterId__c", "ProductType__c"],
+      "filters": [["StatusCd__c", "equals", "ממתינה לאישור מנהל"]]
     },
     {
       "object": "RegistrationOrder__c",
       "name": "pending_payment_orders",
       "label": "ממתינות לתשלום אגרה",
-      "filter_scope": "Everything",
-      "filters": [
-        {"field": "StatusCd__c", "operator": "equals", "value": "ממתינה לתשלום אגרה"}
-      ],
-      "columns": ["OrderNumber__c", "ImporterId__c", "CalendarYear__c", "ProductType__c", "LastModifiedDate"]
+      "columns": ["NAME", "OrderNumber__c", "ImporterId__c", "CalendarYear__c"],
+      "filters": [["StatusCd__c", "equals", "ממתינה לתשלום אגרה"]]
+    },
+    {
+      "object": "RegistrationOrder__c",
+      "name": "approved_orders",
+      "label": "הפקה מאושרת",
+      "columns": ["NAME", "OrderNumber__c", "ImporterId__c", "CalendarYear__c", "StandardType__c"],
+      "filters": [["StatusCd__c", "equals", "הפקה מאושרת"]]
     }
   ]
 }
