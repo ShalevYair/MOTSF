@@ -46,3 +46,4 @@ jobs:
         run: |
           python sf.py --project projects/motsf validate
           python sf.py --project projects/demo validate
+          python sf.py --project projects/registration_requirements validate
