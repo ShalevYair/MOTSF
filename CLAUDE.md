@@ -52,6 +52,9 @@ projects/motsf/           ← הגדרות הפרויקט כדאטה (JSON)
   layouts.json            ← Page Layouts
   seed.json               ← רשומות דמו
 
+projects/demo/            ← פרויקט מבחן עשן גנרי (Widget__c)
+projects/registration_requirements/ ← מערכת ניהול הוראות רישום (8 אובייקטים)
+
 sf.py                     ← shim תאימות → sftools.cli.main (python sf.py עדיין עובד)
 
 tests/                    ← בדיקות יחידה (pytest) לגנרטורים — offline, בלי org

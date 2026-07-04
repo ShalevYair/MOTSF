@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 from sftools.client import soql_quote
-from sftools.deploy import deploy_and_wait, warn_silent_failures, build_zip, package_xml
+from sftools.deploy import deploy_and_wait, warn_silent_failures, package_xml
 from sftools.inventory import real_fields, visible_fields, field_types
 from sftools.fls import ensure_permission_set, profile_permission_set_id, grant_fls
 from sftools.generators.fields import build_fields_package
@@ -783,7 +783,7 @@ def cmd_objects(client, project):
         warn_silent_failures(client, {"CustomObject": members})
         print(f"\n  ✅ {len(missing_objects)} אובייקטים נוצרו")
     else:
-        print(f"\n  ❌ Deploy נכשל — בדוק שגיאות למעלה")
+        print("\n  ❌ Deploy נכשל — בדוק שגיאות למעלה")
     return ok
 
 
